@@ -1,0 +1,32 @@
+name: laws
+on:
+  push:
+    branches: [master]
+    paths: ["examples/laws/**", ".github/workflows/laws.yml"]
+  pull_request:
+    paths: ["examples/laws/**", ".github/workflows/laws.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check-laws:
+    name: cuni check money laws (py seat)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build cuni
+        run: cargo build --release --locked
+      - name: Run + exactness-check every law
+        run: |
+          set -euo pipefail
+          for law in examples/laws/*.cuni; do
+            ./target/release/cuni check "$law" --only py
+          done
+      - name: Suite-meter output must match JS gold
+        run: |
+          set -euo pipefail
+          ./target/release/cuni run examples/laws/suite-meter.cuni > /tmp/got.txt
+          diff -u examples/laws/suite-meter.gold.txt /tmp/got.txt
