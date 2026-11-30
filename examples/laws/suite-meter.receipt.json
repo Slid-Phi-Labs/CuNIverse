@@ -1,0 +1,11 @@
+{
+  "path": "examples/laws/suite-meter.cuni",
+  "source_hash": "a2b882f4fc97bc2ed77d6e535b53ba881877b89a83100358b33487d7c0925c50",
+  "cuni_version": "0.10.2",
+  "exact": true,
+  "summary": "exactness: PASS (1 native seats)",
+  "langs": 1,
+  "seats_ran": ["py"],
+  "stdout_hash": "724fcf81cdf9ad76faa29a3790bfc15a2094b11aeaf43b77c58132a22726185d",
+  "seats": [{"id":"py","seat":"native","emit":true,"run":true}]
+}

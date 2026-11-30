@@ -1,8 +1,9 @@
 # Lab suite meter — the charge the user actually pays.
-# First 2 GiB / calendar month free, then tiered by op cost:
-# compress 8¢/GiB (×1), decompress 3.2¢/GiB (×2/5), roundtrip 9.2¢/GiB (×23/20).
-# $1 card minimum. Integer cents only.
-# Must match packages/spl-pay-per-suite and the site API.
+# First 1 GiB free once per address (lifetime, no monthly reset),
+# then 5¢/GiB (bulk 4¢/GiB after 100 paid GiB). $0.05 minimum.
+# Integer cents only. Op does not change the price (flat per input byte).
+# Must match packages/spl-pay-per-suite (src/quote.mjs) and the site API.
+# Gold fixtures: packages/spl-pay-per-suite/test/print-suite-meter.mjs
 
 def max0(x: int) -> int do
     if x < 0 do
@@ -15,26 +16,29 @@ def billable(bytes: int, used: int, free_cap: int) -> int do
     ret max0(bytes - max0(free_cap - used))
 end
 
-# Round-half-up of (billable GiB × 8¢ × mult_num/mult_den), integer math.
-# Mirrors JS: Math.round(usageFeeCents(billable) * num/den).
-def usage_cents_op(billable_bytes: int, mult_num: int, mult_den: int) -> int do
+# Round-half-up of billable GiB at 5¢/GiB, then 4¢/GiB past 100 paid GiB.
+# Mirrors JS usageFeeCents for the unpaid (non-Pro) meter.
+def usage_cents(billable_bytes: int) -> int do
     let gib = 1073741824
     if billable_bytes <= 0 do
         ret 0
     end
-    let u1 = (billable_bytes * 8 + gib / 2) / gib
-    ret (u1 * mult_num * 2 + mult_den) / (mult_den * 2)
+    let bulk_after = gib * 100
+    if billable_bytes <= bulk_after do
+        ret (billable_bytes * 5 + gib / 2) / gib
+    end
+    ret 500 + ((billable_bytes - bulk_after) * 4 + gib / 2) / gib
 end
 
-def quote_cents_op(bytes: int, used: int, mult_num: int, mult_den: int) -> int do
-    let free_cap = 2147483648
+def quote_cents(bytes: int, used: int) -> int do
+    let free_cap = 1073741824
     let b = billable(bytes, used, free_cap)
     if b <= 0 do
         ret 0
     end
-    let u = usage_cents_op(b, mult_num, mult_den)
-    if u < 100 do
-        ret 100
+    let u = usage_cents(b)
+    if u < 5 do
+        ret 5
     end
     if u > 1000000 do
         ret 1000000
@@ -42,14 +46,17 @@ def quote_cents_op(bytes: int, used: int, mult_num: int, mult_den: int) -> int d
     ret u
 end
 
-def quote_cents(bytes: int, used: int) -> int do
-    ret quote_cents_op(bytes, used, 1, 1)
+# Op multipliers are informational only since the 2026-11-26 truth
+# resolution: the meter prices input bytes at one flat rate, so every
+# op quotes identically. Kept for call-shape compatibility.
+def quote_cents_op(bytes: int, used: int, mult_num: int, mult_den: int) -> int do
+    ret quote_cents(bytes, used)
 end
 
 let gib = 1073741824
 say(quote_cents(0, 0))
+say(quote_cents(gib, 0))
 say(quote_cents(gib * 2, 0))
-say(quote_cents(gib * 3, 0))
 say(quote_cents(gib * 20, 0))
 say(quote_cents_op(gib * 20, 0, 2, 5))
 say(quote_cents_op(gib * 20, 0, 23, 20))
