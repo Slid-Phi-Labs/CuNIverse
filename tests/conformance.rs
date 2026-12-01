@@ -85,6 +85,25 @@ fn sanitize(s: &str) -> String {
 }
 
 #[test]
+fn python_say_writes_canonical_lf_bytes() {
+    let py = tmp_path("python_lf_bytes.py");
+    emit("examples/compute/fib.cuni", "py", &py).expect("py emit should succeed");
+    let source = std::fs::read_to_string(&py).expect("emitted Python should be readable");
+    assert!(
+        source.contains("sys.stdout.buffer.write"),
+        "Python say() must bypass Windows text-mode CRLF translation:\n{}",
+        source
+    );
+    let output = Command::new("python3")
+        .arg(&py)
+        .output()
+        .expect("failed to run emitted Python");
+    assert!(output.status.success(), "emitted Python exited non-zero");
+    assert_eq!(output.stdout, b"55\n");
+    let _ = std::fs::remove_file(&py);
+}
+
+#[test]
 fn emit_all_writes_every_catalog_language() {
     // NOTE: uses the int-only dice example, not full.cuni — full.cuni uses
     // floats, which the sol seat honestly refuses (Solidity has no float
