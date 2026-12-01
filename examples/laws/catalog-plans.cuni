@@ -1,19 +1,18 @@
-# Public SKU prices in integer cents. Site copy must match these.
-# Canonical source: SlidPhiLabs docs/site/pricing.json (math + rule),
-# chamber values synced 2026-11-30 ($20/mo, $200/yr).
-# OWNER DECISION PENDING: aware (1-3, retired PCC alias) and rider
-# (6-7) values predate current pricing.json tiers (rider Solo $12/mo,
-# Team $49/mo) and have no unambiguous mapping; left unchanged.
+# Current sellable plan prices in integer cents.
+# State of truth: live catalog at slidphilabs.fly.dev/api/x402-products,
+# cross-checked against SlidPhiLabs docs/site/pricing.json on 2026-11-30.
+# Old AWARE and generic Rider prices are removed, not remapped: AWARE is a
+# retired PCC alias, and Rider is sold only as Solo/Team/Fleet tiers.
 
 def sku_cents(sku: int) -> int do
     if sku == 1 do
-        ret 900
+        ret 0
     end
     if sku == 2 do
-        ret 4900
+        ret 2500
     end
     if sku == 3 do
-        ret 49000
+        ret 25000
     end
     if sku == 4 do
         ret 2000
@@ -22,24 +21,39 @@ def sku_cents(sku: int) -> int do
         ret 20000
     end
     if sku == 6 do
-        ret 7900
+        ret 1200
     end
     if sku == 7 do
-        ret 79000
+        ret 12000
     end
     if sku == 8 do
-        ret 0
+        ret 4900
     end
     if sku == 9 do
+        ret 49000
+    end
+    if sku == 10 do
+        ret 19900
+    end
+    if sku == 11 do
+        ret 199000
+    end
+    if sku == 12 do
+        ret 0
+    end
+    if sku == 13 do
         ret 49000
     end
     ret 0
 end
 
-# 1 aware-day 2 aware-month 3 aware-year
+# 1 suite (metered; live catalog list price is 0 before usage)
+# 2 pcc-pro (monthly) 3 pcc-pro-year
 # 4 chamber-month 5 chamber-year
-# 6 rider-month 7 rider-year
-# 8 cuni-studio 9 cuni-exception
+# 6 rider-solo-month 7 rider-solo-year
+# 8 rider-team-month 9 rider-team-year
+# 10 rider-fleet-month 11 rider-fleet-year
+# 12 cuni-studio 13 cuni-exception
 say(sku_cents(1))
 say(sku_cents(2))
 say(sku_cents(3))
@@ -49,3 +63,7 @@ say(sku_cents(6))
 say(sku_cents(7))
 say(sku_cents(8))
 say(sku_cents(9))
+say(sku_cents(10))
+say(sku_cents(11))
+say(sku_cents(12))
+say(sku_cents(13))

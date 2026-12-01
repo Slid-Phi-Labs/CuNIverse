@@ -25,8 +25,10 @@ jobs:
           for law in examples/laws/*.cuni; do
             ./target/release/cuni check "$law" --only py
           done
-      - name: Suite-meter output must match JS gold
+      - name: Law outputs must match gold files
         run: |
           set -euo pipefail
           ./target/release/cuni run examples/laws/suite-meter.cuni > /tmp/got.txt
           diff -u examples/laws/suite-meter.gold.txt /tmp/got.txt
+          ./target/release/cuni run examples/laws/catalog-plans.cuni > /tmp/got.txt
+          diff -u examples/laws/catalog-plans.gold.txt /tmp/got.txt
