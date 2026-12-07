@@ -1,5 +1,9 @@
 # Removed Catalog Entries ("Fat Trim") — 2026-10-02
 
+> **Archive note (2026-12-07):** after later cuts the live catalog is **53**
+> entries. This file records the 144→113 fat-trim step; do not cite 144 as
+> current SoT (`LANGS.len()` / `TOP50_AUDIT.md` archive banner).
+
 The CuNi catalog listed 144 languages. 31 entries were removed because they
 can **never** be natively supported: no real, installable toolchain exists
 anywhere (dead dialects, proprietary platform-only languages, duplicates,
