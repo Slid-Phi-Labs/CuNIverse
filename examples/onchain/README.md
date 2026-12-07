@@ -1,4 +1,4 @@
-# examples/onchain — Onchain Division demo fixtures (CuNi 0.8.0)
+# examples/onchain — Onchain Division demo fixtures (CuNi 0.10.0)
 
 One law, two chains. Each directory holds the same demo fixture, stated once
 in CuNi and emitted per chain:
