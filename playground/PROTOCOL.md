@@ -12,7 +12,7 @@ A CuNi program with no `ext` blocks **emits and runs** on every language in the 
 
 `cuni run` evaluates in-process (no emit). That runner is a **seat**: `cuni check` also runs it and refuses if it diverges from catalog gold. Programs with `ext` skip the in-process seat (they already left the portable core).
 
-Native seats today: Python, Go, JavaScript, TypeScript, C, C++, Rust. Other catalog ids still emit+run (Python lowering until that seat is native). `--receipt` records `native` vs `lowering`.
+Native seats today: Python, Go, JavaScript, TypeScript, C, C++, Rust, Ruby, Lua, Solidity (plus Java/SQL and other quality natives in the catalog). Install tag: **v0.10.0**. Other catalog ids still emit+run (Python lowering until that seat is native). `--receipt` records `native` vs `lowering`.
 
 A citizen receipt (`cuni check --receipt`) carries `source_hash`: SHA-256 of the `.cuni` bytes. The program is that hash, not the path. Agent-Rider refuses register if a claimed hash does not match the source.
 
