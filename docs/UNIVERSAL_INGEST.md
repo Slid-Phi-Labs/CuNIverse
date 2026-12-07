@@ -45,9 +45,29 @@ py, go, js/ts, c/cpp, rs, rb, lua, sol, java, awk, pl, sh, sql, plus CuNi-loweri
 cuni in path/to/file.py                 # stdout .cuni or refuse
 cuni in file.go -o out.cuni             # write .cuni
 cuni in file.py --check                 # ingest + money-seat check
+cuni in file.py --check --receipt       # same + write <stem>.in.receipt.json
+cuni in file.py --check --receipt r.json
 cuni in file.py --to js -o out.js       # ingest + emit one seat
 cuni in file.py --from py --check       # declare seat (no guess theater)
 ```
+
+### `--receipt` (with `--check`)
+
+Writes a Kingdom ingest receipt on exactness **pass or fail**:
+
+| Field | Meaning |
+|-------|---------|
+| `ok` | true only when the money-seat (or `--all`) gate passed |
+| `cuni_version` | compiler version pinned in the receipt |
+| `source_path` | foreign input path |
+| `source_hash` | SHA-256 of the **foreign** file bytes |
+| `seats` | per-seat `{id, seat, emit, run}` (same shape as `cuni check` receipts) |
+| `stdout_hash` | SHA-256 of gold stdout when available, else `""` |
+| `summary` | exactness summary line |
+| `refuse` | null on pass; otherwise the refusal / fail reason |
+| `command` | always `"in"` |
+
+Default path: `<stem>.in.receipt.json` next to `-o` when given, otherwise under the system temp directory. An explicit path after `--receipt` overrides.
 
 ## Non-goals (this forge)
 

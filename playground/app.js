@@ -38,10 +38,15 @@ const els = {
   agentAdopt: $("agent-adopt"),
   modePlay: $("mode-play"),
   modeBank: $("mode-bank"),
+  modeIn: $("mode-in"),
   modeAgent: $("mode-agent"),
   bankFrom: $("bank-from"),
   bankTo: $("bank-to"),
   bankPaste: $("bank-paste"),
+  inFrom: $("in-from"),
+  inIngest: $("in-ingest"),
+  inCheck: $("in-check"),
+  inReceiptDl: $("in-receipt-dl"),
   out: {
     py: $("out-py"),
     go: $("out-go"),
@@ -87,6 +92,8 @@ const DEFAULT_SOURCE =
 
 const BANK_SOURCE =
   "def add(a, b):\n    return a + b\n\nprint(add(2, 3))\n";
+
+const IN_SOURCE = BANK_SOURCE;
 
 function actionButtons() {
   return [els.run, els.emit, els.check, els.exec, els.publish].filter(Boolean);
@@ -722,13 +729,16 @@ function setMode(next) {
   });
   els.modePlay.classList.toggle("hidden", next !== "play");
   if (els.modeBank) els.modeBank.classList.toggle("hidden", next !== "bank");
+  if (els.modeIn) els.modeIn.classList.toggle("hidden", next !== "in");
   els.modeAgent.classList.toggle("hidden", next !== "agent");
-  if (next === "bank" && prev !== "bank" && els.source.value === DEFAULT_SOURCE) {
-    els.source.value = BANK_SOURCE;
+  const foreignModes = ["bank", "in"];
+  if (foreignModes.includes(next) && !foreignModes.includes(prev) && els.source.value === DEFAULT_SOURCE) {
+    els.source.value = next === "in" ? IN_SOURCE : BANK_SOURCE;
   }
-  if (next !== "bank" && prev === "bank" && els.source.value === BANK_SOURCE) {
+  if (!foreignModes.includes(next) && foreignModes.includes(prev) && (els.source.value === BANK_SOURCE || els.source.value === IN_SOURCE)) {
     els.source.value = DEFAULT_SOURCE;
   }
+  if (els.inReceiptDl) els.inReceiptDl.classList.add("hidden");
 }
 
 async function bankPaste() {
@@ -773,6 +783,80 @@ async function bankPaste() {
       b.disabled = false;
     });
     if (els.bankPaste) els.bankPaste.disabled = false;
+  }
+}
+
+function setReceiptDownload(receipt) {
+  if (!els.inReceiptDl) return;
+  if (!receipt) {
+    els.inReceiptDl.classList.add("hidden");
+    els.inReceiptDl.removeAttribute("href");
+    return;
+  }
+  const blob = new Blob([JSON.stringify(receipt, null, 2) + "\n"], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  els.inReceiptDl.href = url;
+  els.inReceiptDl.download = "in.receipt.json";
+  els.inReceiptDl.classList.remove("hidden");
+}
+
+async function kingdomIn(doCheck) {
+  if (running) return;
+  running = true;
+  actionButtons().forEach((b) => {
+    b.disabled = true;
+  });
+  if (els.inIngest) els.inIngest.disabled = true;
+  if (els.inCheck) els.inCheck.disabled = true;
+  setStatus("run", doCheck ? "in+check…" : "in…");
+  setStamp("run", "…", "kingdom");
+  showError("");
+  setReceiptDownload(null);
+  try {
+    const r = await fetch("/api/in", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: els.source.value,
+        from: (els.inFrom && els.inFrom.value) || "py",
+        check: !!doCheck,
+      }),
+    });
+    const data = await r.json();
+    setSummary(data.summary || data.error || "", data.ok ? "pass" : "fail");
+    if (els.out.lang) els.out.lang.textContent = data.cuni || "";
+    if (els.out.stdout) {
+      els.out.stdout.textContent = doCheck
+        ? (data.summary || "") +
+          (data.receipt ? "\n\n" + JSON.stringify(data.receipt, null, 2) : "")
+        : data.error || data.summary || "";
+    }
+    selectTab(data.cuni ? "lang" : "stdout");
+    if (data.receipt) {
+      setReceiptDownload(data.receipt);
+      if (data.receipt.source_hash) renderHash(data.receipt.source_hash, "checked");
+    }
+    if (data.ok) {
+      setStamp("pass", "PASS", doCheck ? "in+check" : "in");
+      setStatus("pass", doCheck ? "in check PASS" : "in PASS");
+    } else {
+      setStamp("fail", "FAIL", "in");
+      setStatus("fail", "in refuse");
+      showError(data.error || "cuni in refuse");
+      if (data.receipt) setReceiptDownload(data.receipt);
+    }
+  } catch (e) {
+    setStamp("fail", "FAIL", "in");
+    showError(String(e));
+  } finally {
+    running = false;
+    actionButtons().forEach((b) => {
+      b.disabled = false;
+    });
+    if (els.inIngest) els.inIngest.disabled = false;
+    if (els.inCheck) els.inCheck.disabled = false;
   }
 }
 
@@ -1041,12 +1125,22 @@ function wire() {
       if (t.dataset.mode === "bank" && location.hash !== "#bank") {
         history.replaceState(null, "", "#bank");
       }
+      if (t.dataset.mode === "in" && location.hash !== "#in") {
+        history.replaceState(null, "", "#in");
+      }
     });
   });
   if (els.bankPaste) {
     els.bankPaste.addEventListener("click", () => void bankPaste());
   }
+  if (els.inIngest) {
+    els.inIngest.addEventListener("click", () => void kingdomIn(false));
+  }
+  if (els.inCheck) {
+    els.inCheck.addEventListener("click", () => void kingdomIn(true));
+  }
   if (location.hash === "#bank") setMode("bank");
+  if (location.hash === "#in") setMode("in");
 
   els.run.addEventListener("click", () => void invoke("/api/run", "exactness"));
   if (els.exec) {
@@ -1062,6 +1156,7 @@ function wire() {
       ev.preventDefault();
       if (mode === "agent") void agentRun();
       else if (mode === "bank") void bankPaste();
+      else if (mode === "in") void kingdomIn(true);
       else void invoke("/api/run", "exactness");
     }
   });

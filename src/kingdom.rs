@@ -4,6 +4,8 @@ use crate::check;
 use crate::emit;
 use crate::ingest;
 use crate::langs;
+use crate::said;
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -15,7 +17,7 @@ const DEFAULT_CHECK_SEATS: &[&str] = &["py", "rs", "go", "java", "sql", "js"];
 fn usage() {
     eprintln!(
         "\
-cuni in <file> [-o out.cuni] [--from seat] [--check] [--all] [--to seat]
+cuni in <file> [-o out.cuni] [--from seat] [--check] [--all] [--to seat] [--receipt [path]]
 cuni in --help
 
 Kingdom front gate: foreign code → .cuni (or refuse). See docs/KINGDOM.md,
@@ -27,9 +29,16 @@ docs/UNIVERSAL_INGEST.md.
   --check       after ingest, run the money-seat exactness gate (exit 0/1)
   --all         with --check, run the full catalog instead of money seats
   --to seat     emit one catalog seat to stdout (after ingest)
+  --receipt [path]
+                with --check, write Kingdom ingest receipt JSON (pass or fail).
+                Default path: <stem>.in.receipt.json next to -o, else under the
+                system temp dir. Explicit path overrides.
 
 Without -o / --check / --to, prints .cuni on stdout.
 Refuse taxonomy codes: UNKNOWN_SEAT, OUTSIDE_SUBSET, UNINFERABLE, SELF_CHECK, IO, EMPTY.
+
+Receipt fields: ok, cuni_version, source_path, source_hash (sha256 of foreign
+bytes), seats, stdout_hash, summary, refuse (null on pass), command \"in\".
 "
     );
 }
@@ -40,6 +49,95 @@ fn work_dir(prefix: &str) -> PathBuf {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     std::env::temp_dir().join(format!("{}_{}_{}", prefix, std::process::id(), nanos))
+}
+
+/// Default receipt path: `<stem>.in.receipt.json` beside `-o`, else system temp.
+fn default_receipt_path(input: &str, output: Option<&str>) -> PathBuf {
+    let stem = Path::new(input)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("in");
+    let name = format!("{stem}.in.receipt.json");
+    if let Some(out) = output {
+        let parent = Path::new(out).parent().unwrap_or_else(|| Path::new("."));
+        parent.join(name)
+    } else {
+        std::env::temp_dir().join(name)
+    }
+}
+
+fn hex_sha256(bytes: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(bytes);
+    format!("{:x}", h.finalize())
+}
+
+/// Kingdom `cuni in --check` receipt. Seats / stdout_hash / summary come from
+/// the check report (same contract shape as `cuni check --receipt` seats).
+fn kingdom_receipt_json(
+    ok: bool,
+    source_path: &str,
+    foreign_hash: &str,
+    report: &check::CheckReport,
+    refuse: Option<&str>,
+) -> String {
+    let mut seats = Vec::new();
+    for t in &report.targets {
+        let kind = langs::LANGS
+            .iter()
+            .find(|l| l.id == t.target)
+            .map(emit::seat_kind)
+            .unwrap_or(emit::SeatKind::Lowering);
+        let kind = match kind {
+            emit::SeatKind::Native => "native",
+            emit::SeatKind::Lowering => "lowering",
+        };
+        seats.push(serde_json::json!({
+            "id": t.target,
+            "seat": kind,
+            "emit": t.emit_ok,
+            "run": t.run_ok,
+        }));
+    }
+    let stdout_hash = check::gold_stdout(report)
+        .map(|g| hex_sha256(g.as_bytes()))
+        .or_else(|| {
+            report
+                .targets
+                .iter()
+                .find(|t| t.compares_stdout)
+                .and_then(|t| t.stdout.as_deref())
+                .map(|g| hex_sha256(g.as_bytes()))
+        })
+        .unwrap_or_default();
+    let refuse_val = match refuse {
+        Some(s) => serde_json::Value::String(s.to_string()),
+        None => serde_json::Value::Null,
+    };
+    let body = serde_json::json!({
+        "ok": ok,
+        "cuni_version": env!("CARGO_PKG_VERSION"),
+        "source_path": source_path,
+        "source_hash": foreign_hash,
+        "seats": seats,
+        "stdout_hash": stdout_hash,
+        "summary": report.summary,
+        "refuse": refuse_val,
+        "command": "in",
+    });
+    format!(
+        "{}\n",
+        serde_json::to_string_pretty(&body).unwrap_or_else(|_| "{}".into())
+    )
+}
+
+fn write_receipt(path: &Path, body: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|e| format!("receipt {}: {e}", path.display()))?;
+        }
+    }
+    fs::write(path, body).map_err(|e| format!("receipt {}: {e}", path.display()))
 }
 
 pub fn cmd_in(args: &[String]) -> ExitCode {
@@ -59,6 +157,8 @@ pub fn cmd_in(args: &[String]) -> ExitCode {
     let mut to: Option<String> = None;
     let mut do_check = false;
     let mut all = false;
+    let mut want_receipt = false;
+    let mut receipt_path: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -94,6 +194,17 @@ pub fn cmd_in(args: &[String]) -> ExitCode {
                 all = true;
                 i += 1;
             }
+            "--receipt" => {
+                want_receipt = true;
+                if let Some(v) = args.get(i + 1) {
+                    if !v.starts_with('-') {
+                        receipt_path = Some(v.clone());
+                        i += 2;
+                        continue;
+                    }
+                }
+                i += 1;
+            }
             s if s.starts_with('-') => {
                 eprintln!("cuni in: unknown flag `{s}` (try --help)");
                 return ExitCode::from(2);
@@ -119,6 +230,10 @@ pub fn cmd_in(args: &[String]) -> ExitCode {
         eprintln!("cuni in: --all requires --check");
         return ExitCode::from(2);
     }
+    if want_receipt && !do_check {
+        eprintln!("cuni in: --receipt requires --check");
+        return ExitCode::from(2);
+    }
 
     if let Some(ref seat) = from {
         if !ingest::is_ingest_seat(seat) {
@@ -126,6 +241,15 @@ pub fn cmd_in(args: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     }
+
+    let foreign_bytes = match fs::read(&input) {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!("cuni in: ingest: refuse IO — couldn't read {input}: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let foreign_hash = said::sha256_hex(&foreign_bytes);
 
     let cuni = match &from {
         Some(seat) => ingest::ingest_from(Path::new(&input), seat),
@@ -202,7 +326,38 @@ pub fn cmd_in(args: &[String]) -> ExitCode {
             only.as_deref(),
         );
         check::print_report(&report, false);
-        if !report.toolchain_missing.is_empty() {
+
+        let toolchain_miss = !report.toolchain_missing.is_empty();
+        let ok = report.passed() && !toolchain_miss;
+        let refuse = if ok {
+            None
+        } else if toolchain_miss {
+            Some(format!(
+                "toolchain missing: {}",
+                report.toolchain_missing.join(", ")
+            ))
+        } else {
+            Some(report.summary.clone())
+        };
+
+        if want_receipt {
+            let path = match &receipt_path {
+                Some(p) => PathBuf::from(p),
+                None => default_receipt_path(&input, output.as_deref()),
+            };
+            let body =
+                kingdom_receipt_json(ok, &input, &foreign_hash, &report, refuse.as_deref());
+            match write_receipt(&path, &body) {
+                Ok(()) => eprintln!("cuni in: wrote receipt {}", path.display()),
+                Err(e) => {
+                    eprintln!("cuni in: {e}");
+                    let _ = fs::remove_dir_all(&work);
+                    return ExitCode::FAILURE;
+                }
+            }
+        }
+
+        if toolchain_miss {
             eprintln!(
                 "cuni in: toolchain missing: {} — install the seat toolchain or narrow seats",
                 report.toolchain_missing.join(", ")

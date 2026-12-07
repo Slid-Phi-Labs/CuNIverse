@@ -180,6 +180,7 @@
         <div class="mode-tabs" role="tablist" aria-label="Studio mode">
           <button type="button" class="mode-tab active" data-mode="play" role="tab" aria-selected="true">Play</button>
           <button type="button" class="mode-tab" data-mode="bank" role="tab" aria-selected="false">Bank</button>
+          <button type="button" class="mode-tab" data-mode="in" role="tab" aria-selected="false">Kingdom / In</button>
           <button type="button" class="mode-tab" data-mode="agent" role="tab" aria-selected="false">Agent</button>
         </div>
         <a
@@ -280,6 +281,35 @@
         <span class="btn-sub">N → X or refuse</span>
       </button>
       <a class="btn-link" href="/bank">/bank</a>
+    </div>
+
+    <div id="mode-in" class="mode-bar hidden">
+      <label class="example-label">
+        Seat
+        <select id="in-from" aria-label="Kingdom ingest seat">
+          <option value="py" selected>Python</option>
+          <option value="go">Go</option>
+          <option value="js">JavaScript</option>
+          <option value="ts">TypeScript</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="rs">Rust</option>
+          <option value="rb">Ruby</option>
+          <option value="lua">Lua</option>
+          <option value="java">Java</option>
+          <option value="sol">Solidity</option>
+          <option value="sql">SQL</option>
+        </select>
+      </label>
+      <button id="in-ingest" type="button" title="cuni in — foreign → .cuni or refuse">
+        Ingest
+        <span class="btn-sub">→ .cuni</span>
+      </button>
+      <button id="in-check" class="primary" type="button" title="cuni in --check --receipt — ingest + exactness">
+        Ingest+Check
+        <span class="btn-sub">receipt</span>
+      </button>
+      <a id="in-receipt-dl" class="btn-link hidden" href="#" download="in.receipt.json">Receipt JSON</a>
     </div>
 
     <div id="mode-agent" class="mode-bar hidden">
