@@ -221,12 +221,6 @@ fn run_blocking(cmd: &str, args: &[String], timeout: Duration) -> Result<String,
     }
 }
 
-/// Check one `.cuni` source for cross-target exactness.
-#[allow(dead_code)]
-pub fn check_file(path: &Path, work_dir: &Path, timeout: Duration) -> CheckReport {
-    check_file_only(path, work_dir, timeout, None)
-}
-
 /// A seat counts toward the exactness verdict only when its catalog mark
 /// is `native`. Lowering seats (m, vb, swift, hack, st) may run under
 /// `--all` for information, but neither their passes nor their failures
