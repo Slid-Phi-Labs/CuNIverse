@@ -13,6 +13,9 @@ session  →  examples/agent/sessions/*.jsonl
 
 ## Quick start
 
+Requires CuNi **0.10.0** (`cargo build --release` or a prebuilt `cuni` on PATH).
+On Windows, `python` may substitute for `python3`.
+
 ```bash
 cargo build --release
 
