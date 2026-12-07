@@ -184,13 +184,19 @@ fn cmd_emit(args: &[String]) -> ExitCode {
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args.is_empty() || args.iter().any(|a| a == "--help" || a == "-h") {
+    if args.is_empty() {
         print_usage();
-        return if args.is_empty() {
-            ex_usage()
-        } else {
-            ExitCode::SUCCESS
-        };
+        return ex_usage();
+    }
+    // Subcommands that own their --help (e.g. `cuni bank --help` → exit 2)
+    // must see the flag after dispatch. Global --help/-h still prints usage.
+    let sub_owns_help = matches!(
+        args[0].as_str(),
+        "bank" | "check" | "emit" | "run" | "ingest" | "prove" | "audit" | "version"
+    );
+    if !sub_owns_help && args.iter().any(|a| a == "--help" || a == "-h") {
+        print_usage();
+        return ExitCode::SUCCESS;
     }
 
     if args.iter().any(|a| a == "--version" || a == "-V") {
