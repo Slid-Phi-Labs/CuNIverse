@@ -12,14 +12,16 @@ Exactness refuse is sacred. There is **no approximate mode**. Prefer **hard-fail
 
 ## Honesty (do not soft-claim)
 
-| Tier | Fact |
+> **Archive note (2026-12-07):** live catalog is **53** entries (`LANGS.len()`), not the historical **144** figures in the table below. Keep this milestone card as parser-fidelity history; trust `src/langs.rs` + `arms.json` for current SoT.
+
+| Tier | Fact (historical at M1 writing) |
 |------|------|
-| Catalog | **144** seat ids in `src/langs.rs` |
-| Native | **~7:** `py`, `go`, `js`, `ts`, `c`, `cpp`, `rs` |
-| Studio / Publish gate | **`py`, `go`, `js` only** (Fly image) |
+| Catalog | **144** seat ids in `src/langs.rs` (now **53**) |
+| Native | **~7:** `py`, `go`, `js`, `ts`, `c`, `cpp`, `rs` (now 45 native + 5 Python lowerings + 3 onchain profiles) |
+| Studio / Publish gate | **`py`, `go`, `js` only** (Fly image) — money-seat CLI default is py/rs/go/java/sql/js |
 | Rest | **Majority lowering** (Python until native); receipt marks `native` vs `lowering` |
 
-Do **not** claim soft “120 languages” 1-for-1.
+Do **not** claim soft “120 languages” 1-for-1. Do **not** revive the 144 catalog claim.
 
 ---
 
