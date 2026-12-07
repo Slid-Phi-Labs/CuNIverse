@@ -194,7 +194,8 @@ Top-50 native seats + honest catalog. Seven new native emitters — PHP, R, Perl
 
 ---
 
-[Unreleased]: https://github.com/ceedot-rock/cuni/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/ceedot-rock/cuni/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/ceedot-rock/cuni/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/ceedot-rock/cuni/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/ceedot-rock/cuni/releases/tag/v0.8.0
 [0.7.0]: https://github.com/ceedot-rock/cuni/releases/tag/v0.7.0

@@ -5,8 +5,7 @@
 A Homebrew tap for **CuNi** — write once, print many languages.
 
 ```sh
-brew tap ceedot-rock/cuni
-brew install cuni
+brew install ceedot-rock/cuni/cuni
 ```
 
 The tap currently carries one formula, `Formula/cuni.rb`, which builds CuNi from

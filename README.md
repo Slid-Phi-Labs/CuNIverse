@@ -182,8 +182,10 @@ One program → Python / Go / JavaScript / Java / C / C++ / Rust — identical `
 
 **Requirements:** `python3`, `rustc`, `go`, `javac`/`java`, `sqlite3`, and `node` to run the default `cuni check` gate (py, rs, go, java, sql, js). The prebuilt binary needs no Rust toolchain.
 
+**Windows note:** release assets today are Linux/macOS tarballs. On Windows, use `cargo install cuni` / `cargo install --git … --tag v0.10.0` (needs a working MSVC or GNU Rust toolchain), or WSL with the Linux tarball / Homebrew-on-Linux path. There is no official `.msi`/`.exe` installer yet.
+
 ```bash
-# Prebuilt binary (recommended) — pick your platform tarball from
+# Prebuilt binary (recommended on Linux/macOS) — pick your platform tarball from
 # https://github.com/ceedot-rock/cuni/releases
 #   cuni-0.10.0-x86_64-unknown-linux-gnu.tar.gz
 #   cuni-0.10.0-aarch64-unknown-linux-gnu.tar.gz
@@ -195,8 +197,8 @@ tar xzf cuni-0.10.0-<target>.tar.gz
 # or via cargo-binstall (installs the prebuilt binary, no rustup needed)
 cargo binstall --git https://github.com/ceedot-rock/cuni --version 0.10.0
 
-# Homebrew (tap not yet created; the formula tracks the prebuilt binary)
-# brew install ceedot-rock/tap/cuni
+# Homebrew (canonical one-liner)
+brew install ceedot-rock/cuni/cuni
 
 # or clone and build from source (needs Rust stable)
 git clone https://github.com/ceedot-rock/cuni.git
@@ -215,10 +217,11 @@ cuni run examples/compute/fib.cuni
 # → 55
 # optional: emit a native seat instead
 cuni run examples/compute/fib.cuni --lang py
-# exactness gate — 53 entries, emit+run, identical stdout or refuse
+# default exactness gate — money seats (py, rs, go, java, sql, js)
 cuni check examples/full.cuni
-# → exactness: PASS (53 entries)   exit 0
-cuni check examples/full.cuni --only py,go,js,c,cpp,rs,rb,lua   # native seats
+# → exactness: PASS (N native seats)   exit 0
+cuni check examples/full.cuni --all                      # full 53-entry catalog
+cuni check examples/full.cuni --only py,go,js,c,cpp,rs,rb,lua   # native seats subset
 cuni check examples/casino/provably-fair-dice.cuni --only py,js,ts,c,cpp,sol  # + Solidity contract
 cuni check examples/compute --timeout 180
 cuni ingest impl.py -o impl.cuni                         # reverse, or refuse
@@ -226,7 +229,7 @@ cuni bank paste impl.py --from py --to js                # paste N, get X, prove
 cuni prove examples/full.cuni --against impl.py          # foreign code must match
 # → exactness: FAIL — …         exit 1
 
-cuni check examples/          # all .cuni under a directory
+cuni check examples/          # all .cuni under a directory (money seats each)
 cuni check examples/full.cuni --verbose --timeout 120
 
 # type errors include file:line:col (platform step 2)

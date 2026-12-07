@@ -141,7 +141,7 @@ https://github.com/ceedot-rock/cuni
 ### This Week in Rust
 Submit via PR to https://github.com/rust-lang/this-week-in-rust `drafts/`  
 **Project/Tooling** needs more than a bare repo link — use release notes + tutorial as the link text, e.g.  
-“CuNi 0.1.6: exact multi-target compile to Python/Go/JS + link interop demo”
+“CuNi 0.10.0: exact multi-target compile to Python/Go/JS + link interop demo”
 
 ### Product Hunt
 Launch as a developer tool when you have a short video (link-demo.gif is a start).

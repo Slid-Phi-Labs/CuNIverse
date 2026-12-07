@@ -9,9 +9,9 @@
 #      (https://github.com/ceedot-rock/cuni/releases/download/v<version>/CHECKSUMS.txt).
 #   3. `brew audit --strict cuni` and `brew test cuni` before pushing.
 #
-# NOTE: this file lives in the main repo for now. Once a tap exists
-# (github.com/ceedot-rock/homebrew-tap — NOT created yet), move it there
-# and point install docs at `brew install ceedot-rock/tap/cuni`.
+# Canonical install: `brew install ceedot-rock/cuni/cuni`
+# (tap: github.com/ceedot-rock/homebrew-cuni). This in-tree copy tracks the
+# same prebuilt binary formula for docs/CI reference.
 class Cuni < Formula
   desc "CuNi (Code:uNiTY) — one source, exact on every target or refuse"
   homepage "https://github.com/ceedot-rock/cuni"
