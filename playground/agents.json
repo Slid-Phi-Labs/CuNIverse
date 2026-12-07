@@ -22,7 +22,7 @@
   "arms": 7,
   "bank": "https://spl-cuni-studio.fly.dev/bank",
   "bank_api": "https://spl-cuni-studio.fly.dev/api/bank",
-  "github": "https://github.com/ceedot-rock/cuni",
+  "github": "https://github.com/Slid-Phi-Labs/CuNIverse",
   "protocol": "https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json",
   "agent_rider": "https://agentrider.fly.dev/.well-known/agent.json",
   "lab_commerce": "https://www.slidphilabs.com/api/agent",
