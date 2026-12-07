@@ -1,6 +1,6 @@
 # Conversation scout report — 2026-07-26
 
-**Product:** CuNi (v0.1.6) — exact multi-target language → Python + Go + JS from one source (or refuse).  
+**Product:** CuNi (v0.10.0) — exact multi-target language → Python + Go + JS from one source (or refuse).  
 `cuni check` · `link` cross-language HTTP contracts · MIT · https://github.com/ceedot-rock/cuni  
 
 **Mission:** live/recent public threads where a helpful, non-spammy CuNi mention is on-topic.  

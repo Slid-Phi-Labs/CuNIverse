@@ -30,7 +30,7 @@ one_liner = "CuNi Protocol https://spl-cuni-studio.fly.dev/.well-known/cuni-prot
 
 [package.metadata.binstall]
 pkg-url = "{ repo }/releases/download/v{ version }/cuni-{ version }-{ target }.tar.gz"
-bin-dir = "{ bin }"
+bin-dir = "{ bin }{ binary-ext }"
 pkg-fmt = "tgz"
 
 [dependencies]

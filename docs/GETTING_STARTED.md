@@ -42,7 +42,7 @@ exactness: PASS (3 langs)
 `cuni check` emits your program in each target language, runs each one
 with that language's real toolchain, and compares stdout byte-for-byte.
 `--only` limits the gate to the seats you have installed; without it,
-`check` runs all 53 catalog entries.
+`check` defaults to the money seats (py, rs, go, java, sql, js). Use `--all` for the full 53-entry catalog.
 
 ## What "exactness or refuse" means
 
@@ -65,7 +65,7 @@ This is the product: the refusal *is* the guarantee.
 
 ## The 53-entry catalog
 
-`cuni check` without `--only` runs the full catalog: 53 language ids.
+`cuni check` without `--only` runs the money-seat set (6 seats). `cuni check --all` runs the full catalog: 53 language ids.
 45 native seats — each with a real emitter run through that language's own
 toolchain. The remaining 8 emit Python under a language-specific file
 extension and run under `python3`, so every seat's stdout can actually be

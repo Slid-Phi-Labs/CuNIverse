@@ -1,7 +1,7 @@
 # CuNi user-growth outreach
 
 **Owner:** Corey (ceedotrock@gmail.com)  
-**Product:** https://github.com/ceedot-rock/cuni · tag `v0.1.6`  
+**Product:** https://github.com/ceedot-rock/cuni · tag `v0.10.0`  
 **Primary CTA (always first):** https://spl-cuni-studio.fly.dev/
 
 ## Positioning (one line)
@@ -12,7 +12,7 @@
 
 1. **Studio** — https://spl-cuni-studio.fly.dev/ (no install)  
 2. **Repo** — https://github.com/ceedot-rock/cuni  
-3. **Install** — `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`  
+3. **Install** — `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`  
 4. **Link tutorial** — deeper interop  
 
 ## Proof links
@@ -21,10 +21,10 @@
 |-------|----------------|
 | **Studio (primary)** | https://spl-cuni-studio.fly.dev/ |
 | Repo | https://github.com/ceedot-rock/cuni |
-| Release | https://github.com/ceedot-rock/cuni/releases/tag/v0.1.6 |
+| Release | https://github.com/ceedot-rock/cuni/releases/tag/v0.10.0 |
 | Exactness CI | https://github.com/ceedot-rock/cuni/actions/workflows/exactness.yml |
 | Link tutorial | https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md |
-| Install | `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6` |
+| Install | `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0` |
 | Demo | `./examples/link/demo.sh` |
 
 ## Email log (2026-07-26)
@@ -116,7 +116,7 @@ Try: https://spl-cuni-studio.fly.dev/
 Repo: https://github.com/ceedot-rock/cuni
 Link interop tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md
 
-CLI: cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6
+CLI: cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0
 ```
 
 Post at: https://news.ycombinator.com/submit
@@ -156,7 +156,7 @@ Launch as a developer tool when you have a short video (link-demo.gif is a start
 ## Growth exec session — 2026-07-26 (posts-ready)
 
 **Agent:** cuni-growth-exec  
-**Metrics at session start:** **1★** · **0 forks** · **0 open issues** · tag `v0.1.6`  
+**Metrics at session start:** **1★** · **0 forks** · **0 open issues** · tag `v0.10.0`  
 **Goal:** ship ready-to-paste community posts + TWiR blurb; log next human submits (no drive-by spam).
 
 ### Actions completed
@@ -203,7 +203,7 @@ Other: ptasz13@hotmail.com, neatmoon@zo.computer, rustaceanseditors@gmail.com
 ## Growth exec session — 2026-07-26 (scout merge + action queue)
 
 **Agent:** cuni-growth-exec  
-**Metrics at session start:** **1★** · **0 forks** · **0 open issues** · tag `v0.1.6`  
+**Metrics at session start:** **1★** · **0 forks** · **0 open issues** · tag `v0.10.0`  
 **Goal:** merge scout P0/P1 into action-queue with final copy-paste; refresh posts-ready; no public posts, no bulk cold email.
 
 ### Actions completed

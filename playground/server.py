@@ -677,7 +677,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path == "/api/health":
+        if path in ("/api/health", "/health"):
             try:
                 bin_path = str(find_cuni())
                 ok = True
@@ -686,13 +686,27 @@ class Handler(SimpleHTTPRequestHandler):
                 bin_path = None
                 ok = False
                 err = str(e)
+            cuni_version = None
+            if bin_path:
+                try:
+                    ver = subprocess.run(
+                        [bin_path, "version"],
+                        capture_output=True,
+                        text=True,
+                        timeout=5,
+                        check=False,
+                    )
+                    cuni_version = (ver.stdout or ver.stderr or "").strip() or None
+                except Exception:  # noqa: BLE001
+                    cuni_version = None
             return self._json(
                 200,
                 {
                     "ok": ok,
                     "cuni": bin_path,
+                    "cuni_version": cuni_version,
                     "error": err,
-                    "python": shutil.which("python3"),
+                    "python": shutil.which("python3") or shutil.which("python"),
                     "go": shutil.which("go"),
                     "node": shutil.which("node"),
                     "lang_count": len(list_langs()),

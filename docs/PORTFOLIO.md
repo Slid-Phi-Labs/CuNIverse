@@ -7,15 +7,15 @@
 ## Primary convert path
 
 1. **[CuNi Studio](https://spl-cuni-studio.fly.dev/)** — free browser playground + **Agent** mode  
-2. **[Repo](https://github.com/ceedot-rock/cuni)** · tag `v0.1.6`  
-3. Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`
+2. **[Repo](https://github.com/ceedot-rock/cuni)** · tag `v0.10.0`  
+3. Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`
 
 ## Live projects
 
 | Project | One line | Status | Links |
 |---------|----------|--------|-------|
 | **CuNi Studio** | Exact multi-target playground: one source → identical py/go/js or refuse. **Agent** skills (speech routes; law is CuNi). Notelog + Critic Book. | **Live** (Fly) | https://spl-cuni-studio.fly.dev/ · https://github.com/ceedot-rock/cuni |
-| **CuNi (language)** | Code:uNiTY — exactness compiler + `link` interop | **v0.1.6** open source | https://github.com/ceedot-rock/cuni · [AI is CuNi](AI_IS_CUNI.md) |
+| **CuNi (language)** | Code:uNiTY — exactness compiler + `link` interop | **v0.10.0** open source | https://github.com/ceedot-rock/cuni · [AI is CuNi](AI_IS_CUNI.md) |
 | **$CuNi** | Community signal token for the language (not a product, not financial advice) | **Live on pump** · thin curve after creator bag sold to SOL 2026-07-27 · do **not** lead with this | https://pump.fun/62U1zus7pQfpjsq5xW7DiF6MebtThDeRitaqKBM5jgnd |
 | **Quikgater** | Pay-per-fetch for agents (x402 / USDC on Base) | **Repo live** · worker responds (needs `url` param) | https://github.com/ceedot-rock/quikgater · https://quikgater-worker.ceedotrock.workers.dev |
 | **Pinata Pools** | Farcaster miniapp — USDC threshold pots on Base (90/10 burst) | **Live** (Pages) | https://pinata-pools.pages.dev/ |

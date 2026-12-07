@@ -133,7 +133,8 @@ Commands:
           cuni version, seat list, pass/fail, stdout hash) — no human output.
           --receipt also writes <file>.receipt.json.
           --sign <keyfile> adds Ed25519 signature fields to the receipt
-          (keypair from `cuni audit --gen-key`); combines with --json.  emit    The compiler: emit catalog seats for a .cuni file. Same flags as
+          (keypair from `cuni audit --gen-key`); combines with --json.
+  emit    The compiler: emit catalog seats for a .cuni file. Same flags as
           the bare-file form. Refuses instead of emitting a wrong seat.
   run     Evaluate in-process (no emit). Optional `--lang py|go|js|…` emits a seat.
           Not a substitute for check.

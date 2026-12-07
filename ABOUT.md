@@ -1,21 +1,21 @@
-# CuNi — Trust Provable, in all things.
+# CuNi â€” Trust Provable, in all things.
 
 ## What it is
 
 CuNi is a programming language with one law: **the same output on every
-target, or refuse.** Write once in `.cuni`. It runs exact on 53 catalog entries —
-45 native seats, 5 Python lowerings, 3 onchain profiles — or it refuses to
+target, or refuse.** Write once in `.cuni`. It runs exact on 53 catalog entries â€”
+45 native seats, 5 Python lowerings, 3 onchain profiles â€” or it refuses to
 run at all. No approximate mode. No silent rounding. No drift.
 
-Money gets exact math (`dec`, fixed scale 10⁴, scaled integers — never
+Money gets exact math (`dec`, fixed scale 10â´, scaled integers â€” never
 float) and exact time (`time`, int64 unix timestamps, UTC only). The same
 source emits contracts for six chains: ink!, Move, Vyper, Cairo, Clarity,
-Cadence — plus Solana and Solidity.
+Cadence â€” plus Solana and Solidity.
 
 ## How to use it
 
 ```sh
-cargo install cuni          # 0.9.0 on crates.io
+cargo install cuni          # 0.10.0 on crates.io
 
 cuni check law.cuni         # prove it exact across the seats
 cuni run law.cuni            # run it
@@ -25,18 +25,18 @@ cuni --emit-vyper law.cuni   # emit for a chain
 
 Three divisions, one law:
 
-- **Code** — the machine. Exact types, stdlib, 45 native seats.
-- **Financial** — `cuni audit`. Hand it a financial law and an
+- **Code** â€” the machine. Exact types, stdlib, 45 native seats.
+- **Financial** â€” `cuni audit`. Hand it a financial law and an
   implementation, get back a signed receipt. The disagreement itself is
-  fileable. Hosted verification at $0.10/check.
-- **Onchain** — one law written once, emitted for six chains,
+  fileable. Hosted verification at $0.10.05/check.
+- **Onchain** â€” one law written once, emitted for six chains,
   byte-identical numbers everywhere.
 
 Emission is free. Proof is the product.
 
 ## What we're about
 
-Slid Phi Labs builds computation you don't have to trust — because you can
+Slid Phi Labs builds computation you don't have to trust â€” because you can
 prove it. Every claim we ship is gated: tests green, numbers verified,
 refusals loud. We don't do approximate. We don't do mock. What's live is
 real, what's unproven is labeled, and what can't be exact refuses.
