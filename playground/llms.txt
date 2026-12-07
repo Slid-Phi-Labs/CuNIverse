@@ -5,14 +5,14 @@
 ## Protocol
 - JSON: https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json
 - Text: https://spl-cuni-studio.fly.dev/PROTOCOL.md
-- GitHub: https://github.com/ceedot-rock/cuni/blob/master/PROTOCOL.md
-- Install tag: v0.10.0 (`cargo install cuni` or `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`)
+- GitHub: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/PROTOCOL.md
+- Install tag: v0.10.0 (`cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`)
 
 ## Agent discovery
 - Studio (free): https://spl-cuni-studio.fly.dev/
 - agents.txt: https://spl-cuni-studio.fly.dev/agents.txt
 - agents.json: https://spl-cuni-studio.fly.dev/agents.json
-- GitHub: https://github.com/ceedot-rock/cuni
+- GitHub: https://github.com/Slid-Phi-Labs/CuNIverse
 - Agent^Rider: https://agentrider.fly.dev/.well-known/agent.json
 - Agent^Rider MCP: https://agentrider.fly.dev/api/mcp
 - Lab commerce (meter tokens): https://www.slidphilabs.com/api/agent
