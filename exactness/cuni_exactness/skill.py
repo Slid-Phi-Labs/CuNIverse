@@ -57,6 +57,8 @@ _SEAT_TOOLCHAIN = {
 }
 
 # Default candidates (stable order). Actual run set is filtered by toolchain.
+# Optional note: CLI `cuni check` money seats are py/rs/go/java/sql/js —
+# a different, broader gate than this skill's local DEFAULT_SEATS list.
 DEFAULT_SEATS = ["py", "js", "rb", "lua", "c", "cpp"]
 
 # File extension the compiler writes per seat.
