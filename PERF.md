@@ -1,11 +1,11 @@
-﻿# PERF — CuNi
+# PERF — CuNi
 
 Measured on this tree only when a local binary exists. Studio facts below are config SoT (fly.toml / playground), not a load test.
 
 ## Studio (spl-cuni-studio)
 - Timeout: 45s (CUNI_PLAYGROUND_TIMEOUT)
 - Max concurrent: 2
-- Always-on: min_machines_running = 1, uto_stop_machines = off (iad)
+- Always-on: min_machines_running = 1, auto_stop_machines = off (iad)
 - Catalog: 53 entries; default money-seat check is six seats (py, rs, go, java, sql, js)
 
 ## CLI

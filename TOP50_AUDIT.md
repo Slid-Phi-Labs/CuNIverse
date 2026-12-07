@@ -1,6 +1,8 @@
-# CuNi Top-50 Audit â€” native vs Python-lowered (2026-10-02)
+# CuNi Top-50 Audit — native vs Python-lowered (2026-10-02)
 
-`--emit-top50` boundary confirmed: `src/main.rs:955` â€” `langs::LANGS.iter().take(50)`.
+> **Archive note (2026-12-07):** live catalog is **53** entries (`src/langs.rs`), not the historical 144/113 figures in the body below. Keep this file as a seat-promotion audit; trust `LANGS.len() == 53` and `arms.json` for current SoT.
+
+`--emit-top50` boundary confirmed: `src/main.rs:955` — `langs::LANGS.iter().take(50)`.
 Catalog total: 53 entries (`src/langs.rs`).
 
 ## Current native seats (12)
@@ -22,7 +24,7 @@ Real `codegen_*.rs` emitter + real toolchain + `SeatKind::Native` in `src/emit.r
 | 38 | sql | SQL | sqlite3 |
 | 40 | sol | Solidity | solc (compile-only, no stdout) |
 
-## Top-50 Python-lowered seats â†’ native candidates
+## Top-50 Python-lowered seats → native candidates
 
 | # | id | Language | Toolchain (verify) | Verdict |
 |---|----|----------|-------------------|---------|
@@ -51,7 +53,7 @@ Real `codegen_*.rs` emitter + real toolchain + `SeatKind::Native` in `src/emit.r
 | 33 | pas | Pascal | fpc | CANDIDATE |
 | 34 | f90 | Fortran | gfortran | CANDIDATE |
 | 35 | cob | COBOL | gnucobol (cobc) | CANDIDATE |
-| 36 | m | MATLAB | **none free** (proprietary) | BLOCKED â€” no free MATLAB toolchain exists; Octave is a separate seat (#89) |
+| 36 | m | MATLAB | **none free** (proprietary) | BLOCKED — no free MATLAB toolchain exists; Octave is a separate seat (#89) |
 | 37 | pro | Prolog | swipl | CANDIDATE |
 | 39 | asm | Assembly | as/gcc (x86-64) | CANDIDATE (emit real asm, non-trivial) |
 | 41 | groovy | Groovy | groovy (JVM) | CANDIDATE |
@@ -65,7 +67,7 @@ Real `codegen_*.rs` emitter + real toolchain + `SeatKind::Native` in `src/emit.r
 | 49 | hx | Haxe | haxe --interp | CANDIDATE |
 | 50 | hack | Hack | hhvm (heavy) | CANDIDATE (toolchain heavy; may defer) |
 
-**Counts:** 12 native already Â· 36 candidates with real toolchains Â· 2 blocked (MATLAB proprietary, VB no Linux toolchain).
+**Counts:** 12 native already · 36 candidates with real toolchains · 2 blocked (MATLAB proprietary, VB no Linux toolchain).
 
 ## Emitter contract (new native seats)
 
@@ -76,7 +78,7 @@ Each new `src/codegen_<id>.rs` implements the **core subset** and honestly refus
   the language differs, comparisons, `and`/`or`/`not`, str literals +
   concatenation, int/str/bool params and returns.
 - REFUSED (Err, never approximated): `float` literals/ops (unless the
-  language provably prints shortest-round-trip like Python â€” evaluated per
+  language provably prints shortest-round-trip like Python — evaluated per
   seat), `typ`, `enum`, `iface`, generics, `opt`/`none`, fallible `?` /
   `fail` / `??`, `link`, `ext`, `dec`, `time`, lists, maps, and everything else.
 - Verification: `cuni check --only <id>` over `tests/fixtures-core/*.cuni`
@@ -88,7 +90,7 @@ semantics in `tests/check_cmd.rs`).
 
 ## Build results (2026-10-02)
 
-### Newly native seats â€” verified 8/8 on core fixtures (byte-identical to py gold)
+### Newly native seats — verified 8/8 on core fixtures (byte-identical to py gold)
 
 | # | id | Language | Toolchain | Evidence |
 |---|----|----------|-----------|----------|
@@ -120,7 +122,7 @@ to Python gold via `diff`.
 ### Not attempted (stay Python-lowered)
 
 sh, awk, kt, scala, zig, ada, v, cs, fs, hx, hack, dart, jl, swift, groovy,
-cr, nim, d, ps1, cob â€” emitters not written or toolchains not available.
+cr, nim, d, ps1, cob — emitters not written or toolchains not available.
 They remain in the catalog as Python-lowered seats.
 
 ### Blocked (no toolchain anywhere)
@@ -133,6 +135,6 @@ They remain in the catalog as Python-lowered seats.
 ## Final counts
 
 - **Native seats**: 19 (12 original + 7 new)
-- **Python-lowered**: 94 (113 total âˆ’ 19 native)
+- **Python-lowered**: 94 (113 total − 19 native)
 - **Removed**: 31 (see REMOVED_FAT.md)
 - **Catalog total**: 113 (was 144)
