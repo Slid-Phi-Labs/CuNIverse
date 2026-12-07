@@ -12,6 +12,7 @@ Protocol v1.1.1 · Install: `cargo install cuni` · Studio: https://spl-cuni-stu
 - Hosted discovery files (`.well-known/cuni-protocol.json`, `protocol.json`, `agents.json`, `llms.txt`) now state the real 53-entry catalog instead of the stale 144 count.
 - Studio default `spend-control` is portable: the flagship law no longer uses `link`, so the money-seat gate and `--emit-all` pass. The `link` interop form remains in `examples/link.cuni` and the Agent pack.
 - Audited CI checks (version/license coherence, secret scan) — workflow staged; requires a token with `workflow` scope to land
+- **Windows release matrix honesty:** `.github/workflows/release.yml` builds five targets (Linux/macOS × x86_64/aarch64 **plus** `x86_64-pc-windows-msvc`). Shipped **v0.10.0** GitHub Release assets are still the four Linux/macOS tarballs; the Windows artifact appears on the next tag that runs that job. Docs that said “Linux/macOS only” were describing shipped assets, not the workflow.
 
 ---
 
