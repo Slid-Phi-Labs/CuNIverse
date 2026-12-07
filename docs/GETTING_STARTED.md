@@ -9,7 +9,7 @@ or it refuses to compile.** No approximate mode.
 You need Rust (https://rustup.rs). Then:
 
 ```sh
-git clone https://github.com/ceedot-rock/cuni.git
+git clone https://github.com/Slid-Phi-Labs/CuNIverse.git
 cd cuni
 cargo install --path .
 ```
