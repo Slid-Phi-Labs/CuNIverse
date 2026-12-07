@@ -1,5 +1,7 @@
 # CuNi Financial Division — Trust Provable, in all things
 
+**Install pin:** tag **v0.10.0** — `cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`. Hosted verification SoT: **$0.05/check**.
+
 The Financial Division turns CuNi's exactness guarantee into audit
 infrastructure. The problem it solves is old and expensive: a financial law
 is stated once (in a spec, a spreadsheet, a regulator's PDF), then
