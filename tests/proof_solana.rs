@@ -22,6 +22,8 @@
 //! on this machine, no `anchor-lang` vendored); nothing has executed
 //! on-chain. No mocked toolchains, no skipped asserts.
 
+mod common;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -38,17 +40,18 @@ fn cuni_bin() -> PathBuf {
 /// `rustc` and `go` directly, and this suite compiles the extracted logic
 /// core with `rustc` itself, so the test prefixes every plausible location
 /// onto PATH for the child processes (grandchildren inherit it).
-fn toolchain_path() -> String {
-    let home = std::env::var("HOME").expect("HOME must be set to locate toolchains");
+fn toolchain_path() -> std::ffi::OsString {
+    let home = common::home_dir();
     let extra = [
-        format!("{home}/toolchains/go/bin"),
-        format!("{home}/go/bin"),
-        format!("{home}/.cargo/bin"),
-        format!("{home}/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin"),
-        format!("{home}/toolchains/bin"),
+        home.join("toolchains").join("go").join("bin"),
+        home.join("go").join("bin"),
+        home.join(".cargo").join("bin"),
+        home.join(".rustup").join("toolchains").join("stable-x86_64-unknown-linux-gnu").join("bin"),
+        home.join("toolchains").join("bin"),
     ];
-    let cur = std::env::var("PATH").unwrap_or_default();
-    format!("{}:{cur}", extra.join(":"))
+    let mut paths: Vec<std::path::PathBuf> = extra.into_iter().collect();
+    paths.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
+    common::join_path_env(paths)
 }
 
 fn workdir() -> PathBuf {

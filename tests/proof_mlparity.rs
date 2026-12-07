@@ -6,6 +6,8 @@
 //! cannot be guaranteed, so a float kernel is refused rather than faked.
 //! See examples/proof-mlparity/README.md for the plain-English version.
 
+mod common;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -15,12 +17,27 @@ fn cuni_bin() -> PathBuf {
 
 /// The rust seat shells out to `rustc`, which lives in the rustup toolchain
 /// dir — not on the default PATH in this environment. Every child command
-/// gets a PATH that includes it.
-fn path_with_rustc() -> String {
-    let rustup_bin = std::path::PathBuf::from(env!("HOME"))
-        .join(".rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin");
-    let cur = std::env::var("PATH").unwrap_or_default();
-    format!("{}:{}", rustup_bin.display(), cur)
+/// gets a PATH that includes it. Uses runtime HOME|USERPROFILE and
+/// platform-safe path joining (Windows `;`, Unix `:`).
+fn path_with_rustc() -> std::ffi::OsString {
+    let home = common::home_dir();
+    let rustup_bin = home
+        .join(".rustup")
+        .join("toolchains")
+        .join("stable-x86_64-unknown-linux-gnu")
+        .join("bin");
+    let cargo_bin = home.join(".cargo").join("bin");
+    let mut paths = Vec::new();
+    if rustup_bin.is_dir() {
+        paths.push(rustup_bin);
+    }
+    if cargo_bin.is_dir() {
+        paths.push(cargo_bin);
+    }
+    paths.extend(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
+    common::join_path_env(paths)
 }
 
 /// Gold output, computed independently (python3, not the CuNi compiler):

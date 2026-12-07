@@ -16,6 +16,8 @@
 //!
 //! No mocked toolchains, no skipped asserts. Everything asserted here really runs.
 
+mod common;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -41,16 +43,17 @@ fn cuni_bin() -> PathBuf {
 /// Toolchain dirs that are NOT on the default PATH. `cuni check` spawns
 /// `go`, `rustc`, and `solc` directly, so the test prefixes them onto PATH
 /// for the child process (grandchildren inherit it).
-fn toolchain_path() -> String {
-    let home = std::env::var("HOME").expect("HOME must be set to locate toolchains");
+fn toolchain_path() -> std::ffi::OsString {
+    let home = common::home_dir();
     let extra = [
-        format!("{home}/go/bin"),
-        format!("{home}/toolchains/go/bin"),
-        format!("{home}/toolchains/bin"),
-        format!("{home}/.cargo/bin"),
+        home.join("go").join("bin"),
+        home.join("toolchains").join("go").join("bin"),
+        home.join("toolchains").join("bin"),
+        home.join(".cargo").join("bin"),
     ];
-    let cur = std::env::var("PATH").unwrap_or_default();
-    format!("{}:{cur}", extra.join(":"))
+    let mut paths: Vec<std::path::PathBuf> = extra.into_iter().collect();
+    paths.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
+    common::join_path_env(paths)
 }
 
 fn run_cuni(args: &[&str]) -> (bool, String, String) {
