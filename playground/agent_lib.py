@@ -63,6 +63,15 @@ def list_skills() -> list[dict]:
     return out
 
 
+def _python_runner() -> str:
+    """Prefer python3; fall back to python / sys.executable (Windows hosts)."""
+    for name in ("python3", "python"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return sys.executable or "python3"
+
+
 def _run(cmd: list[str], cwd: Path | None, timeout: int) -> subprocess.CompletedProcess:
     # Security fix 2026-11-22: unprivileged, rlimited, CUNI_DENY_EXT=1.
     return sandbox.run(cmd, cwd, timeout)
@@ -198,11 +207,12 @@ def run_skill(
                 "check_log": check_log,
             }
 
+        py_bin = _python_runner()
         cmd = {
-            "py": ["python3", str(py)],
+            "py": [py_bin, str(py)],
             "go": ["go", "run", str(go)],
             "js": ["node", str(js)],
-        }.get(host, ["python3", str(py)])
+        }.get(host, [py_bin, str(py)])
         rr = _run(cmd, work, timeout)
         stdout = rr.stdout if rr.returncode == 0 else ""
         run_err = None if rr.returncode == 0 else (rr.stderr or rr.stdout or "run fail")
