@@ -10,6 +10,8 @@ Measured on this tree only when a local binary exists. Studio facts below are co
 
 ## CLI
 - Unmeasured on this Windows App Control host (cargo build-scripts blocked under Temp).
+- **Notice — App Control 4551:** on this worktree host, Windows App Control can block
+  `cargo` build-scripts under `%TEMP%`, so Rust edits here are review-only; CI must prove.
 - Target: cuni check --only py on a small fixture should stay interactive (<2s wall) on a normal laptop when toolchains are warm.
 
 Updated: 2026-12-07 (betterment ×57)
