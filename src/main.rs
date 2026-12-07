@@ -553,7 +553,7 @@ fn emit_profile_artifact(
         Ok(source) => {
             if let Err(e) = fs::write(out_path, source) {
                 eprintln!("cuni: couldn't write {}: {}", out_path, e);
-                return Some(ex_usage());
+                return Some(ExitCode::FAILURE);
             }
             eprintln!("cuni: wrote {}", out_path);
             None
@@ -578,7 +578,7 @@ fn emit_profile_reference(
         Ok(source) => {
             if let Err(e) = fs::write(out_path, source) {
                 eprintln!("cuni: couldn't write {}: {}", out_path, e);
-                return Some(ex_usage());
+                return Some(ExitCode::FAILURE);
             }
             eprintln!("cuni: wrote {}", out_path);
             None
@@ -796,7 +796,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
         let py_source = codegen_py::generate(&program);
         if let Err(e) = fs::write(&out_path, py_source) {
             eprintln!("cuni: couldn't write {}: {}", out_path, e);
-            return ex_usage();
+            return ExitCode::FAILURE;
         }
         eprintln!("cuni: wrote {}", out_path);
         emitted_any = true;
@@ -805,7 +805,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
         let rb_source = codegen_rb::generate(&program);
         if let Err(e) = fs::write(&out_path, rb_source) {
             eprintln!("cuni: couldn't write {}: {}", out_path, e);
-            return ex_usage();
+            return ExitCode::FAILURE;
         }
         eprintln!("cuni: wrote {}", out_path);
         emitted_any = true;
@@ -815,7 +815,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             Ok(lua_source) => {
                 if let Err(e) = fs::write(&out_path, lua_source) {
                     eprintln!("cuni: couldn't write {}: {}", out_path, e);
-                    return ex_usage();
+                    return ExitCode::FAILURE;
                 }
                 eprintln!("cuni: wrote {}", out_path);
                 emitted_any = true;
@@ -852,7 +852,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             Ok(sol_source) => {
                 if let Err(e) = fs::write(&out_path, sol_source) {
                     eprintln!("cuni: couldn't write {}: {}", out_path, e);
-                    return ex_usage();
+                    return ExitCode::FAILURE;
                 }
                 eprintln!("cuni: wrote {}", out_path);
                 emitted_any = true;
@@ -889,7 +889,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             Ok(program_source) => {
                 if let Err(e) = fs::write(&out_path, program_source) {
                     eprintln!("cuni: couldn't write {}: {}", out_path, e);
-                    return ex_usage();
+                    return ExitCode::FAILURE;
                 }
                 eprintln!("cuni: wrote {}", out_path);
                 emitted_any = true;
@@ -1043,7 +1043,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             Ok(go_source) => {
                 if let Err(e) = fs::write(&out_path, go_source) {
                     eprintln!("cuni: couldn't write {}: {}", out_path, e);
-                    return ex_usage();
+                    return ExitCode::FAILURE;
                 }
                 eprintln!("cuni: wrote {}", out_path);
                 emitted_any = true;
@@ -1065,7 +1065,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
         let js_source = codegen_js::generate(&program);
         if let Err(e) = fs::write(&out_path, js_source) {
             eprintln!("cuni: couldn't write {}: {}", out_path, e);
-            return ex_usage();
+            return ExitCode::FAILURE;
         }
         eprintln!("cuni: wrote {}", out_path);
         emitted_any = true;
@@ -1101,7 +1101,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
         };
         if let Err(e) = fs::write(&out_path, src) {
             eprintln!("cuni: couldn't write {}: {}", out_path, e);
-            return ex_usage();
+            return ExitCode::FAILURE;
         }
         eprintln!("cuni: wrote {} ({})", out_path, seat_id);
         emitted_any = true;
@@ -1122,7 +1122,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             let path = format!("{}/{}", dir, lang.out_file());
             if let Err(e) = fs::write(&path, src) {
                 eprintln!("cuni: couldn't write {}: {}", path, e);
-                return ex_usage();
+                return ExitCode::FAILURE;
             }
         }
         eprintln!("cuni: wrote {} languages to {}", langs::LANGS.len(), dir);
