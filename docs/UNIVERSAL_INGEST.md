@@ -81,4 +81,35 @@ Default path: `<stem>.in.receipt.json` next to `-o` when given, otherwise under 
 - Outside-subset fixture refuses with `OUTSIDE_SUBSET`  
 - `cuni in --help` documents the gate  
 
+## Widened subset (forge)
+
+Honest widen of CuNi-shaped ingest — still refuse outside the proven subset.
+Fixtures under `examples/kingdom/widen/`.
+
+### Python (`ingest_py`) — newly allowed
+
+- `if` / `else` with simple bodies (already partial; covered by `py_if.py`)
+- `elif` → nested `if` under CuNi `els` (`py_elif.py`)
+- `while` with simple int counters → CuNi `whl`; reassigned names → `mut` (`py_while.py`)
+- Multiple top-level `def`s + `main` / `print`
+- Typed params (`int`/`str`/`bool`/`float`) as before
+
+**Still refuse:** non-prelude `import`/`from`, `class`, `try`, `with`, `async`/`await`, f-strings, `*args`/`**kwargs`, `for`
+
+### Go (`ingest_go`) — newly allowed
+
+- Multiple `func`s + `func main` (`go_multi.go`)
+- `else if` chains → nested `if` under `els` (`go_elseif.go`)
+- `if` / simple `:=` / `=` as before; `package main` required when a package clause is present
+
+**Still refuse:** goroutines (`go `), channels (`chan`), `for`/`range`, `select`, `switch`, `defer`, `panic`, packages other than `main`
+
+### JS (`ingest_js`) — newly allowed
+
+- Multiple `function`s + `function main` (`js_multi.js`)
+- `if` / `else` / `else if` (`js_ifelse.js`, `js_elseif.js`)
+- `const` / `let` / `var` simple bindings
+
+**Still refuse:** `require`/`import`/`export`, `async`/`await`, `class`, template literals / `` ` `` / `${` interpolation, `for`/`while`/`switch`/`try`
+
 Updated: 2026-12-07
