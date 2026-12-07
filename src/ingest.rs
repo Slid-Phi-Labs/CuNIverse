@@ -72,9 +72,32 @@ use crate::langs;
 // public entry
 // ---------------------------------------------------------------------------
 
+/// True when `seat` is a declared ingest id (`cuni`, catalog seats, or mjs/cjs).
+pub fn is_ingest_seat(seat: &str) -> bool {
+    seat == "cuni" || seat == "mjs" || seat == "cjs" || langs::find(seat).is_some()
+}
+
+/// Ingest from a path, forcing seat id (ignores extension). Used by `cuni in --from` / bank.
+pub fn ingest_from(path: &Path, seat: &str) -> Result<String, String> {
+    let src = std::fs::read_to_string(path).map_err(|e| {
+        format!(
+            "ingest: refuse IO — couldn't read {}: {}",
+            path.display(),
+            e
+        )
+    })?;
+    ingest_source(&src, seat)
+}
+
+/// Ingest by file extension (`.cuni` passthrough; `.mjs`/`.cjs` → js).
 pub fn ingest_file(path: &Path) -> Result<String, String> {
-    let src = std::fs::read_to_string(path)
-        .map_err(|e| format!("couldn't read {}: {}", path.display(), e))?;
+    let src = std::fs::read_to_string(path).map_err(|e| {
+        format!(
+            "ingest: refuse IO — couldn't read {}: {}",
+            path.display(),
+            e
+        )
+    })?;
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -89,24 +112,37 @@ pub fn ingest_file(path: &Path) -> Result<String, String> {
     } else {
         ext.as_str()
     };
+    ingest_source(&src, seat)
+}
+
+/// Lower `src` declared as `seat` into `.cuni` text, or refuse with taxonomy codes.
+pub fn ingest_source(src: &str, seat: &str) -> Result<String, String> {
+    let seat = if seat == "mjs" || seat == "cjs" {
+        "js"
+    } else {
+        seat
+    };
+    if seat == "cuni" {
+        return Ok(src.to_string());
+    }
     let cuni = match langs::find(seat).map(|l| l.id) {
-        Some("py") => ingest_py(&src)?,
-        Some("go") => ingest_go(&src)?,
-        Some("js") | Some("ts") => ingest_js(&src)?,
-        Some("c") | Some("cpp") => ingest_c(&src)?,
-        Some("rs") => ingest_rs(&src)?,
-        Some("rb") => ingest_rb(&src)?,
-        Some("lua") => ingest_lua(&src)?,
-        Some("sol") => ingest_sol(&src)?,
-        Some("java") => ingest_java(&src)?,
-        Some("awk") => ingest_awk(&src)?,
-        Some("pl") => ingest_pl(&src)?,
-        Some("sh") => ingest_sh(&src)?,
-        Some("sql") => ingest_sql(&src)?,
-        Some(id) => ingest_lowering(&src, id)?,
+        Some("py") => ingest_py(src)?,
+        Some("go") => ingest_go(src)?,
+        Some("js") | Some("ts") => ingest_js(src)?,
+        Some("c") | Some("cpp") => ingest_c(src)?,
+        Some("rs") => ingest_rs(src)?,
+        Some("rb") => ingest_rb(src)?,
+        Some("lua") => ingest_lua(src)?,
+        Some("sol") => ingest_sol(src)?,
+        Some("java") => ingest_java(src)?,
+        Some("awk") => ingest_awk(src)?,
+        Some("pl") => ingest_pl(src)?,
+        Some("sh") => ingest_sh(src)?,
+        Some("sql") => ingest_sql(src)?,
+        Some(id) => ingest_lowering(src, id)?,
         None => {
             return Err(format!(
-                "ingest: refuse unknown seat `.{ext}` — no catalog language maps to it"
+                "ingest: refuse UNKNOWN_SEAT — `{seat}` is not a catalog language"
             ))
         }
     };
@@ -124,9 +160,10 @@ fn self_check(cuni_src: &str) -> Result<(), String> {
         std::process::id(),
         std::thread::current().id()
     ));
-    std::fs::write(&path, cuni_src).map_err(|e| format!("ingest: self-check write failed: {e}"))?;
-    let r = crate::check::load_program(&path)
-        .map_err(|e| format!("ingest: produced .cuni failed the CuNi front-end — refusing: {e}"));
+    std::fs::write(&path, cuni_src).map_err(|e| format!("ingest: refuse IO — self-check write failed: {e}"))?;
+    let r = crate::check::load_program(&path).map_err(|e| {
+        format!("ingest: refuse SELF_CHECK — produced .cuni failed the CuNi front-end: {e}")
+    });
     let _ = std::fs::remove_file(&path);
     r.map(|_| ())
 }
@@ -3261,6 +3298,33 @@ const PY_PRELUDE_SKIP: &[&str] = &[
     "sha256",
 ];
 
+/// Modules CuNi's Python emitter may import; stranger imports refuse.
+const PY_PRELUDE_IMPORT_ROOTS: &[&str] = &[
+    "__future__",
+    "sys",
+    "typing",
+    "dataclasses",
+    "abc",
+    "enum",
+    "json",
+    "urllib",
+    "hashlib",
+];
+
+fn py_is_prelude_import(stripped: &str) -> bool {
+    let root = if let Some(rest) = stripped.strip_prefix("from ") {
+        rest.split_whitespace().next().unwrap_or("")
+    } else if let Some(rest) = stripped.strip_prefix("import ") {
+        rest.split(|c: char| c == ',' || c.is_whitespace())
+            .next()
+            .unwrap_or("")
+    } else {
+        return false;
+    };
+    let root = root.split('.').next().unwrap_or(root);
+    PY_PRELUDE_IMPORT_ROOTS.contains(&root)
+}
+
 fn py_type_to_cuni(t: &str) -> Option<String> {
     match t.trim() {
         "int" => Some("int".into()),
@@ -3304,8 +3368,13 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
             continue; // decorator
         }
         if stripped.starts_with("import ") || stripped.starts_with("from ") {
-            i += 1;
-            continue; // prelude imports
+            if py_is_prelude_import(stripped) {
+                i += 1;
+                continue;
+            }
+            return Err(format!(
+                "ingest: refuse OUTSIDE_SUBSET — Python `{stripped}` (import outside subset)"
+            ));
         }
         if stripped.starts_with("class ") {
             i = py_skip_block(lines, i, ind);
@@ -3329,11 +3398,11 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
         }
         if stripped.starts_with("for ") || stripped.starts_with("while ") {
             return Err(format!(
-                "ingest: refuse Python loop (outside subset): {stripped}"
+                "ingest: refuse OUTSIDE_SUBSET — Python loop: {stripped}"
             ));
         }
         if stripped.starts_with("raise ") || stripped == "raise" {
-            return Err("ingest: refuse Python raise (outside subset)".into());
+            return Err("ingest: refuse OUTSIDE_SUBSET — Python raise".into());
         }
         if stripped == "pass" {
             i += 1;
@@ -3464,8 +3533,9 @@ fn py_def(
             let ct = if ann.is_empty() {
                 "int".to_string()
             } else {
-                py_type_to_cuni(ann)
-                    .ok_or_else(|| format!("ingest: Python type `{ann}` outside subset"))?
+                py_type_to_cuni(ann).ok_or_else(|| {
+                    format!("ingest: refuse OUTSIDE_SUBSET — Python type `{ann}`")
+                })?
             };
             params.push(format!("{pn}: {ct}"));
         }
@@ -3473,8 +3543,9 @@ fn py_def(
     let ret = if ret_ann.is_empty() {
         "int".to_string()
     } else {
-        py_type_to_cuni(ret_ann)
-            .ok_or_else(|| format!("ingest: Python type `{ret_ann}` outside subset"))?
+        py_type_to_cuni(ret_ann).ok_or_else(|| {
+            format!("ingest: refuse OUTSIDE_SUBSET — Python type `{ret_ann}`")
+        })?
     };
     let (body, ni) = py_body(lines, i + 1, ind)?;
     if name == "main" {
@@ -3509,7 +3580,7 @@ fn py_if(lines: &[&str], i: usize, ind: usize, rest: &str) -> Result<(Vec<String
         let stripped = raw.trim();
         if indent_of(raw) == ind && (stripped == "else:" || stripped.starts_with("elif ")) {
             if stripped.starts_with("elif ") {
-                return Err("ingest: refuse Python elif (outside subset)".into());
+                return Err("ingest: refuse OUTSIDE_SUBSET — Python elif".into());
             }
             let (else_b, ni2) = py_body(lines, ni + 1, ind)?;
             v.push(format!("{pad}els"));

@@ -1,4 +1,4 @@
-﻿# Must refuse: import is outside CuNi ingest subset.
+# Must refuse: import is outside CuNi ingest subset.
 import os
 
 def main():

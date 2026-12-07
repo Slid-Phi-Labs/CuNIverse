@@ -1,4 +1,4 @@
-﻿# Kingdom fixture: CuNi-shaped Python — ingest + check must pass money seats.
+# Kingdom fixture: CuNi-shaped Python — ingest + check must pass money seats.
 def add(a, b):
     return a + b
 

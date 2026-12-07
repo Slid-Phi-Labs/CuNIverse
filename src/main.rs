@@ -58,6 +58,7 @@ mod codegen_tcl;
 mod emit;
 mod ingest;
 mod interp;
+mod kingdom;
 mod langs;
 mod lexer;
 mod modules;
@@ -141,12 +142,15 @@ Commands:
   version Print `cuni <version>` (same as --version).
 
 Extra commands (explicit; unchanged behavior):
+  in      Kingdom front gate: foreign file → .cuni (or refuse); optional
+          --check / --to. See docs/KINGDOM.md and docs/UNIVERSAL_INGEST.md.
   ingest  Reverse CuNi: CuNi-shaped subsets of py, go, js/ts, c/cpp, rs, awk,
           pl, sh, sql, wat → .cuni, or refuse. Other catalog seats: only
           artifacts carrying the CuNi lowering header (via the Python
           subset); anything else refuses. The result must pass the CuNi
           front-end or ingest refuses.
-  bank    Paste N, get X. Ingest → emit → prove, or refuse. v1 --from py|cuni.
+  bank    Paste N, get X. Ingest → emit → prove, or refuse. --from any ingest
+          seat (py, go, js, ts, c, cpp, rs, …) or cuni.
   prove   Run a foreign implementation; it must match CuNi gold stdout.
   audit   Financial Division: prove a foreign implementation against a
           money law (.cuni) and file a signed JSON receipt. The gold gate
@@ -192,7 +196,8 @@ fn main() -> ExitCode {
     // must see the flag after dispatch. Global --help/-h still prints usage.
     let sub_owns_help = matches!(
         args[0].as_str(),
-        "bank" | "check" | "emit" | "run" | "ingest" | "prove" | "audit" | "version"
+        "bank" | "check" | "emit" | "run" | "in" | "ingest" | "prove" | "audit" | "version"
+            | "help"
     );
     if !sub_owns_help && args.iter().any(|a| a == "--help" || a == "-h") {
         print_usage();
@@ -214,6 +219,9 @@ fn main() -> ExitCode {
     }
     if args[0] == "version" {
         return cmd_version();
+    }
+    if args[0] == "in" {
+        return kingdom::cmd_in(&args[1..]);
     }
     if args[0] == "ingest" {
         return cmd_ingest(&args[1..]);
