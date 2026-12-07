@@ -24,6 +24,10 @@
 | Pass | Surface | Fix |
 |------|---------|-----|
 | 0 | all | Audit sealed in this file + subagent backlogs |
+| 1 | whole/binary | `033af76` — `/health`+`/api/health`; health `cuni_version`; index/protocol install **v0.10.0**; bank usage exit **2**; `print_usage` newline before emit; SECURITY **0.10.x**; **PERF.md**; GETTING_STARTED money seats + `--all`; doc pins AGENTS/CI/OUTREACH/PORTFOLIO/PRESS/quota; LICENSE-FAQ **$490**; TOP50 header catalog **53**; binstall `{ binary-ext }` |
+| 2 | whole | `b7aa283` — repair mojibake/BOM (ABOUT/PERF/SECURITY/TOP50/LICENSE-FAQ/.gitattributes); ABOUT crates **0.10.0** + hosted check **$0.05**; SECURITY `< 0.10.0`; TOP50 archive note (53 not 144) |
+| 3 | whole | `2ec3e02` — protocol.json native seats sync (rb/lua/sol) + PROTOCOL.md/html install honesty **v0.10.0**; playground `llms.txt`/`agents.json` **0.10.x**, seven arms, Studio free, meter tokens |
+| 4 | whole | `f397450` — STUDIO_COST.md matches fly.toml always-on `min_machines=1`; README money-seat default (not 53 PASS) + Windows install honesty; CHANGELOG compare links for **0.10.0**; Formula/homebrew canonical `brew install ceedot-rock/cuni/cuni` |
 
 ## Seal
-Pending after 57 concrete fixes.
+Pending after 57 concrete fixes. WHOLE/docs/Studio checklist items 1–18 addressed in commits above (no push).
