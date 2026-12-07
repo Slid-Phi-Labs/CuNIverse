@@ -65,3 +65,19 @@ everywhere.**
   aren't bugs. Deterministic programs are the sweet spot.
 - The skill needs the CuNi compiler present at its known location; if
   it's missing you get a clean REFUSE explaining that.
+
+## Compiler location and running the tests (2026-12-07)
+
+The skill finds the CuNi compiler in this order: `$CUNI_BIN`, this repo's
+`target/debug` then `target/release` cargo build, the legacy
+`~/workspace/cuni-langs` checkout, then `cuni` on PATH. If none exists you
+get a clean REFUSE (`compiler_missing`) naming the expected location.
+
+```powershell
+python -m pytest exactness -q   # 10 passed against the real compiler
+```
+
+Seats without a local toolchain (for example Go, Ruby, or Lua when absent)
+are reported in `verdict.skipped` and never faked; on Windows the Python
+seat runs under the current interpreter.
+

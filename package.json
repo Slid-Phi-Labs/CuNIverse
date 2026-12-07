@@ -2,7 +2,7 @@
   "name": "cuni",
   "version": "0.10.0",
   "private": true,
-  "description": "CuNi (Code:uNiTY) — emit every coding language; exactness gate on Python, Go, JavaScript",
+  "description": "CuNi (Code:uNiTY) \u2014 emit every coding language; exactness gate on Python, Go, JavaScript",
   "homepage": "https://spl-cuni-studio.fly.dev/",
   "repository": {
     "type": "git",
@@ -40,7 +40,7 @@
       "eip155:8453"
     ],
     "payment_header": "X-PAYMENT",
-    "one_liner": "CuNi Protocol https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json · Studio https://spl-cuni-studio.fly.dev/ · Rider https://agentrider.fly.dev/.well-known/agent.json",
+    "one_liner": "CuNi Protocol https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json \u00b7 Studio https://spl-cuni-studio.fly.dev/ \u00b7 Rider https://agentrider.fly.dev/.well-known/agent.json",
     "site": "https://spl-cuni-studio.fly.dev/"
   },
   "x402": {
@@ -53,5 +53,8 @@
     "payment_header": "X-PAYMENT",
     "note": "Lab product x402 on Slid Phi Labs; CuNi pairs with Agent^Rider for exact policy coordination"
   },
-  "license": "AGPL-3.0-or-later"
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "test": "python -m pytest exactness playground/test_citizen_pass.py playground/test_sandbox.py -q"
+  }
 }
