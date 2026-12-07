@@ -4,6 +4,8 @@
 
 Open [CuNi Studio](https://spl-cuni-studio.fly.dev/), clear the editor, paste one of the snippets below, then hit **Run exactness**.
 
+For fallible `fail` / `??` error envelopes (fail-closed, not soft defaults), see [`ERROR_ENVELOPES.md`](ERROR_ENVELOPES.md).
+
 ## 1. Platform-specific output (classic refuse)
 
 ```cuni

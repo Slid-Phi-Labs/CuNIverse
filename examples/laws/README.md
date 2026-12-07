@@ -4,8 +4,8 @@ These programs are the meaning of prices and gates users hit. Exactness must PAS
 
 | File | Protects | Gold stdout |
 |------|----------|-------------|
-| `suite-meter.cuni` | AWARE/TRUSTREAM hosted meter: 2 GiB free / month, then 8¢/GiB, $1 min | `0 0 100 144` |
-| `catalog-plans.cuni` | SKU list prices in cents | `900 4900 49000 900 9900 7900 79000 0 49000` |
+| `suite-meter.cuni` | Suite meter: 1 GiB free lifetime, then 25¢/GiB, min 25¢ (matches pricing.json / pps) | `0 0 25 475 475 475` |
+| `catalog-plans.cuni` | SKU list prices in cents (suite/pcc/chamber/rider/cuni) | `0 2500 25000 2000 20000 1200 12000 4900 49000 19900 199000 0 49000` |
 | `rider-fee.cuni` | Agent-Rider 5% task fee | `0 4 5 50` |
 | `spend-control.cuni` | Agent spend cap (1 = allow) | `1 0 1` |
 

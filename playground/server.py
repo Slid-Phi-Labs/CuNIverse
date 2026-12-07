@@ -677,7 +677,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path == "/api/health":
+        # /health aliases /api/health for Fly/load-balancer probes
+        if path in ("/api/health", "/health"):
             try:
                 bin_path = str(find_cuni())
                 ok = True

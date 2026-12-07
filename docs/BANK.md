@@ -33,4 +33,15 @@ cuni bank paste IN --from py --to c [-o OUT]
 
 ## Fixtures
 
-`examples/bank/`
+`examples/bank/` — `add.py`, `hello.py`, `run10.sh`.
+
+### Cross-lang demo: Python → TypeScript
+
+`examples/bank/py-to-ts-demo/` — fixture + saved result (`result.json`).
+
+```
+cuni bank paste examples/bank/add.py --from py --to ts -o /tmp/add.ts
+# bank: PASS — from=py to=ts …
+cuni check examples/bank/py-to-ts-demo/add.cuni --only py,ts
+# exactness: PASS (2 native seats); stdout both: 5
+```

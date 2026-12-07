@@ -1,0 +1,23 @@
+{
+  "path": "examples/bank/py-to-ts-demo/add.cuni",
+  "source_hash": "192e1ef3f0aa6a9010a25bc696ab14c6b9704406d54139326fcb8985345230f7",
+  "cuni_version": "0.10.0",
+  "exact": true,
+  "summary": "exactness: PASS (2 native seats)",
+  "langs": 2,
+  "seats_ran": ["py", "ts"],
+  "stdout_hash": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06",
+  "stdout": "5\n",
+  "seats": [
+    {"id": "py", "seat": "native", "emit": true, "run": true},
+    {"id": "ts", "seat": "native", "emit": true, "run": true}
+  ],
+  "bank": {
+    "from": "py",
+    "to": "ts",
+    "deposit": "add.py",
+    "out": "add.ts",
+    "bank_source_hash": "5c56fb7f27053ff6",
+    "verdict": "PASS"
+  }
+}

@@ -114,6 +114,8 @@ source that passes `cuni check` on every other seat.
 If a toolchain is missing, `cuni check` tells you which seat failed and
 why — use `--only` to gate just the seats you have.
 
+**Windows:** native compile seats need MinGW / LLVM-MinGW `gcc` on `PATH` (MSVC `link.exe` alone is not enough). See [`WINDOWS_EXEC.md`](WINDOWS_EXEC.md).
+
 ## Next steps
 
 - `cuni run hello.cuni` — evaluate in-process (quick, but not a substitute for `check`)

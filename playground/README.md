@@ -39,6 +39,11 @@ CUNI_PLAYGROUND_HOST=127.0.0.1 python3 playground/server.py
 | `CUNI_PLAYGROUND_MAX_CONCURRENT` | `2` | parallel /api/run\|emit\|check |
 | `CUNI_PLAYGROUND_DATA` | `playground/data` | Notelog + Critic Book JSON |
 | `CUNI_PLAYGROUND_CHECK_ONLY` | `py,go,js` | Studio exactness seats (`cuni check --only …`). Flagship hosted gate; full 53-entry catalog stays CLI/CI. |
+| `CUNI_PLAYGROUND_FREE_DAILY` | `40` | Free-tier play runs per IP per UTC day (run/check/emit) |
+| `CUNI_PLAYGROUND_AGENT_DAILY` | `20` | Free-tier agent runs per IP per UTC day |
+| `CUNI_PLAYGROUND_QUOTA` | `1` | Set `0` to disable hosted quotas (local dev) |
+
+**Free tier (copy):** hosted Studio is free to try — **40 play / 20 agent per IP per day**. Local CLI is unlimited. Details: `docs/STUDIO_COST.md`, `docs/PAID_TIER.md`.
 
 ## API
 

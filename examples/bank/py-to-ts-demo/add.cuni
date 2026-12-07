@@ -1,0 +1,5 @@
+# ingested into CuNi — subset ingestion; exactness still required (run `cuni check`)
+def add(a: int, b: int) -> int do
+    ret (a + b)
+end
+say(add(2, 3))
