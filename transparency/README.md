@@ -1,9 +1,10 @@
 # CuNi Transparency Log
 
 An append-only, Merkle-rooted (RFC 6962) public transparency log for
-[CuNi](https://github.com/ceedot-rock/cuni) v0.10.0 **exactness receipts** — signed statements that a given
-CuNi program produced a given output on a given input, exactly. It
-works like Certificate Transparency (CT): every receipt is publicly
+[CuNi](https://github.com/Slid-Phi-Labs/CuNIverse) v0.10.0 **exactness receipts** — signed statements that a given
+CuNi program produced a given output on a given input, exactly. This
+directory is the in-tree **Transparency** arm (seven arms; see `ARMS.md`).
+It works like Certificate Transparency (CT): every receipt is publicly
 logged under a Merkle tree root that is itself published (here, in
 git), so anyone can verify that a receipt existed at a time and that
 the log has never been silently rewritten.
@@ -12,7 +13,7 @@ Receipts are Ed25519-signed by their *issuer's own* key. The log
 accepts any receipt whose signature verifies against the public key
 stated inside the receipt.
 
-Produce receipts with the [CuNi compiler](https://github.com/ceedot-rock/cuni)
+Produce receipts with the [CuNi compiler](https://github.com/Slid-Phi-Labs/CuNIverse)
 (`cuni check --json --sign <keyfile>`), or try exactness with no install
 in [CuNi Studio](https://spl-cuni-studio.fly.dev/).
 
