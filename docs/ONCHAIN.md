@@ -1,5 +1,7 @@
 # CuNi Onchain Division — Trust Provable, in all things
 
+**Install pin:** tag **v0.10.0** — `cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`. Onchain emitters ship in that CLI; chain toolchains are optional and not mocked.
+
 The Onchain Division takes CuNi's exactness guarantee to the chains. The
 problem it solves: a financial law is proven exact off-chain (Code Division
 built the machine, Financial Division sold the proof to money), and then it
