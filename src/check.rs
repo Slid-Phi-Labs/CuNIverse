@@ -225,6 +225,13 @@ fn run_blocking(cmd: &str, args: &[String], timeout: Duration) -> Result<String,
 /// is `native`. Lowering seats (m, vb, swift, hack, st) may run under
 /// `--all` for information, but neither their passes nor their failures
 /// affect PASS/FAIL.
+///
+/// Honesty boundary (onchain vs lowering): the three onchain *profile*
+/// ids (vy, move, cairo) are catalog entries that emit chain-shaped
+/// artifacts; they are not Python lowerings. Whether `seat_kind` marks
+/// them native or not is the SoT in `emit::seat_kind` / `langs.rs` — this
+/// helper never special-cases them. Do not document onchain profiles as
+/// "lowering to Python"; that would be a lie.
 fn is_native_seat(id: &str) -> bool {
     matches!(
         langs::LANGS
