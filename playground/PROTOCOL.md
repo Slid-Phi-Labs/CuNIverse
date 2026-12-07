@@ -2,7 +2,7 @@
 
 **Canonical JSON:** https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json  
 **This document:** https://spl-cuni-studio.fly.dev/PROTOCOL.md  
-**Source:** https://github.com/ceedot-rock/cuni/blob/master/PROTOCOL.md
+**Source:** https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/PROTOCOL.md
 
 CuNi is 53 targets. One program. Same stdout on every catalog seat, or the compiler refuses. That rule is the protocol.
 
@@ -76,6 +76,6 @@ Formulas, fills, and order. Not Combined GC. Not host xz.
 | Protocol (lab site) | https://www.slidphilabs.com/.well-known/cuni-protocol.json |
 | Agent-Rider MCP | https://agentrider.fly.dev/api/mcp |
 | Agent-Rider card | https://agentrider.fly.dev/.well-known/agent.json |
-| GitHub | https://github.com/ceedot-rock/cuni |
+| GitHub | https://github.com/Slid-Phi-Labs/CuNIverse |
 
 Not an RFC. Not an MCP server by itself. This is the exactness protocol agents and humans can fetch.

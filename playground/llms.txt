@@ -22,7 +22,7 @@
 - UI: https://spl-cuni-studio.fly.dev/bank
 - API: POST https://spl-cuni-studio.fly.dev/api/bank  {source, from:"py", to:"js"}
 - CLI: cuni bank paste IN --from py --to js
-- Law: https://github.com/ceedot-rock/cuni/blob/master/docs/BANK.md
+- Law: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/BANK.md
 - Tag: cuni-bank-0.1.0
 - Not 53 ingest parsers. The deposit still runs the full 53-entry catalog gate.
 
@@ -37,13 +37,13 @@
 - Alias: POST https://spl-cuni-studio.fly.dev/api/citizen/pass
 - Publish push: POST /api/publish → Rider /api/v0/contracts with citizen_receipt (when CUNI_RIDER_URL set)
 - Exactness or refuse (py/go/js). Fund = Rider settle/XPay — not PCC.
-- Docs: https://github.com/ceedot-rock/cuni/blob/master/docs/PASS_GATE.md
+- Docs: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/PASS_GATE.md
 
 ## Humans
 - Studio: https://spl-cuni-studio.fly.dev/
-- Spec: https://github.com/ceedot-rock/cuni/blob/master/SPEC.md
+- Spec: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/SPEC.md
 - Protocol: https://spl-cuni-studio.fly.dev/PROTOCOL.md
-- Arms: https://github.com/ceedot-rock/cuni/blob/master/ARMS.md
+- Arms: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/ARMS.md
 
 ## Parent lab (Slid Phi Labs)
 - Dual surface map: https://www.slidphilabs.com/platform.json
