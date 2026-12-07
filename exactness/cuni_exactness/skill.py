@@ -7,16 +7,46 @@ import hashlib
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Absolute path to the real CuNi compiler binary.
-CUNI_BIN = Path.home() / "workspace" / "cuni-langs" / "target" / "debug" / "cuni"
+
+def _resolve_cuni_bin() -> Path:
+    """Find the real CuNi compiler binary.
+
+    Order: $CUNI_BIN → <repo>/target/{release,debug}/cuni(.exe) → PATH.
+    """
+    env = os.environ.get("CUNI_BIN")
+    if env:
+        return Path(env)
+    exe = ".exe" if sys.platform == "win32" else ""
+    repo_root = Path(__file__).resolve().parents[2]
+    for kind in ("release", "debug"):
+        cand = repo_root / "target" / kind / f"cuni{exe}"
+        if cand.is_file():
+            return cand
+    on_path = shutil.which("cuni")
+    if on_path:
+        return Path(on_path)
+    return repo_root / "target" / "release" / f"cuni{exe}"
+
+
+def _python_runner() -> str | None:
+    """python3, else python, else the interpreter running this skill."""
+    for name in ("python3", "python"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return sys.executable or None
+
+
+CUNI_BIN = _resolve_cuni_bin()
 
 # Seats this skill can actually run: only seats whose toolchain exists on
-# this machine. Verified present: python3, node, ruby, lua, gcc, g++.
-# Seats without a local toolchain are reported as skipped -- never faked.
+# this machine. Seats without a local toolchain are reported as skipped —
+# never faked. The py runner resolves python3 → python → sys.executable.
 _SEAT_TOOLCHAIN = {
     "py": "python3",
     "js": "node",
@@ -26,7 +56,7 @@ _SEAT_TOOLCHAIN = {
     "cpp": "g++",
 }
 
-# Default run order (stable, so the reference seat is deterministic).
+# Default candidates (stable order). Actual run set is filtered by toolchain.
 DEFAULT_SEATS = ["py", "js", "rb", "lua", "c", "cpp"]
 
 # File extension the compiler writes per seat.
@@ -71,6 +101,8 @@ class Verdict:
 
 
 def _toolchain_available(seat: str) -> bool:
+    if seat == "py":
+        return _python_runner() is not None
     tool = _SEAT_TOOLCHAIN.get(seat)
     return bool(tool) and shutil.which(tool) is not None
 
@@ -96,11 +128,19 @@ def _run_emitted(seat: str, emitted: Path, workdir: Path, timeout: int) -> SeatR
     res = SeatResult(seat=seat, ok=False)
     try:
         if seat in ("py", "js", "rb", "lua"):
-            cmd = [_SEAT_TOOLCHAIN[seat], str(emitted)]
+            if seat == "py":
+                runner = _python_runner()
+                if not runner:
+                    res.stderr = "no python interpreter (python3/python) on PATH"
+                    return res
+            else:
+                runner = _SEAT_TOOLCHAIN[seat]
+            cmd = [runner, str(emitted)]
             proc = subprocess.run(cmd, capture_output=True, timeout=timeout, cwd=workdir)
         elif seat in ("c", "cpp"):
             compiler = _SEAT_TOOLCHAIN[seat]
-            binary = workdir / f"run_{seat}"
+            suffix = ".exe" if sys.platform == "win32" else ""
+            binary = workdir / f"run_{seat}{suffix}"
             comp = subprocess.run(
                 [compiler, "-O2", "-o", str(binary), str(emitted)],
                 capture_output=True,
@@ -153,8 +193,8 @@ def submit(
     """Submit CuNi source; get back EXACT or REFUSE.
 
     source: CuNi source code text.
-    seats: language seats to verify (default: all seats with a local
-        toolchain). Unknown seats or seats without a toolchain are
+    seats: language seats to verify (default: DEFAULT_SEATS candidates with
+        a local toolchain). Unknown seats or seats without a toolchain are
         reported in `skipped`, never faked.
     timeout: per-seat run timeout in seconds.
     """

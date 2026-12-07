@@ -2,6 +2,7 @@
 
 import hashlib
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -22,7 +23,13 @@ say(fee(100.00dec, 0.0050dec))
 say(fee(7.50dec, 0.10dec))
 """
 
+requires_cuni = pytest.mark.skipif(
+    not skill_mod.CUNI_BIN.is_file(),
+    reason=f"cuni binary not found at {skill_mod.CUNI_BIN} (set CUNI_BIN or build target/)",
+)
 
+
+@requires_cuni
 def test_exact_end_to_end_py_js():
     v = submit(MINI_PROGRAM, seats=["py", "js"], timeout=30)
     assert v.status == "EXACT", v.detail
@@ -35,19 +42,27 @@ def test_exact_end_to_end_py_js():
     assert v.skipped == []
 
 
+@requires_cuni
 def test_exact_decimal_program_four_seats():
-    v = submit(DECIMAL_PROGRAM, seats=["py", "js", "rb", "lua"], timeout=30)
+    requested = ["py", "js", "rb", "lua"]
+    v = submit(DECIMAL_PROGRAM, seats=requested, timeout=30)
     assert v.status == "EXACT", v.detail
-    assert v.proof["seats_run"] == ["py", "js", "rb", "lua"]
+    # Seats without a local toolchain are skipped, never faked: the run set
+    # is exactly the runnable subset of the request on this machine.
+    runnable = [s for s in requested if skill_mod._toolchain_available(s)]
+    assert v.proof["seats_run"] == runnable
+    assert v.skipped == [s for s in requested if s not in runnable]
+    assert "py" in runnable and "js" in runnable
     # Independent recomputation of the expected stdout.
     expected = b"0.5\n0.75\n"
     assert v.proof["output_sha256"] == hashlib.sha256(expected).hexdigest()
 
 
-def test_refuse_on_divergent_output():
+def test_refuse_on_divergent_output(tmp_path):
     """Synthetic divergence: monkeypatched runners, real verdict logic."""
     real_emit = skill_mod._emit
     real_run = skill_mod._run_emitted
+    real_bin = skill_mod.CUNI_BIN
 
     def fake_emit(cuni_bin, source_file, seat, out_file):
         out_file.write_bytes(b"# fake")
@@ -59,6 +74,11 @@ def test_refuse_on_divergent_output():
         out = b"3\nhello\n" if seat == "py" else b"3\nHELLO\n"
         return SeatResult(seat=seat, ok=True, stdout=out, exit_code=0)
 
+    # submit() gates on CUNI_BIN.exists(); keep synthetic tests runnable
+    # even when the real compiler is absent.
+    placeholder = tmp_path / "cuni_placeholder"
+    placeholder.write_bytes(b"")
+    skill_mod.CUNI_BIN = placeholder
     skill_mod._emit = fake_emit
     skill_mod._run_emitted = fake_run
     try:
@@ -66,6 +86,7 @@ def test_refuse_on_divergent_output():
     finally:
         skill_mod._emit = real_emit
         skill_mod._run_emitted = real_run
+        skill_mod.CUNI_BIN = real_bin
 
     assert v.status == "REFUSE"
     assert v.reason == "divergent_output"
@@ -75,6 +96,7 @@ def test_refuse_on_divergent_output():
     assert v.divergent["js"] == "3\nHELLO\n"
 
 
+@requires_cuni
 def test_refuse_on_invalid_source():
     v = submit("garbage ((( not cuni", seats=["py"], timeout=30)
     assert v.status == "REFUSE"
@@ -88,6 +110,7 @@ def test_refuse_on_empty_source():
     assert v.reason == "empty_source"
 
 
+@requires_cuni
 def test_seat_without_toolchain_is_skipped_not_faked():
     v = submit(MINI_PROGRAM, seats=["py", "go"], timeout=30)
     # "go" has no local toolchain: skipped, verdict computed over py alone.
@@ -96,6 +119,7 @@ def test_seat_without_toolchain_is_skipped_not_faked():
     assert v.proof["seats_run"] == ["py"]
 
 
+@requires_cuni
 def test_unknown_seat_is_skipped():
     v = submit(MINI_PROGRAM, seats=["py", "klingon"], timeout=30)
     assert "klingon" in v.skipped
@@ -103,7 +127,7 @@ def test_unknown_seat_is_skipped():
 
 
 def test_timeout_is_handled_not_hung():
-    workdir = Path("/tmp")
+    workdir = Path(tempfile.gettempdir())
     sleeper = workdir / "exactness_sleeper.py"
     sleeper.write_text("import time\ntime.sleep(60)\n")
     start = time.monotonic()
