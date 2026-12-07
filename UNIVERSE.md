@@ -18,7 +18,7 @@ Registry: [ARMS.md](ARMS.md) · machine-readable: [arms.json](arms.json).
 | Onchain | `src/emit.rs` | Six chain profiles: proven logic core plus the chain shell. |
 | Exactness | `exactness/` | The EXACT-or-REFUSE skill: every local seat, fingerprints or a diff. |
 | Transparency | `transparency/` | Append-only Merkle log (RFC 6962) anchoring signed exactness receipts. |
-| Tap | `homebrew/` | The Homebrew tap: `brew install ceedot-rock/cuni/cuni`. |
+| Tap | `homebrew/` | The Homebrew tap: `brew install ceedot-rock/cuni/cuni` (prebuilt tarball, not source build). |
 
 The private [`ceedot-rock/cuni-exact`](https://github.com/ceedot-rock/cuni-exact)
 workbench is separate TruKern material and is not an arm.
