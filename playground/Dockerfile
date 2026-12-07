@@ -15,7 +15,11 @@ COPY --from=build /src/target/release/cuni /usr/local/bin/cuni
 COPY playground ./playground
 COPY examples ./examples
 
+# Public install tag advertised by Studio discovery (override at build time).
+ARG CUNI_PUBLIC_TAG=0.10.0
+
 ENV CUNI_BIN=/usr/local/bin/cuni \
+    CUNI_PUBLIC_TAG=${CUNI_PUBLIC_TAG} \
     CUNI_PLAYGROUND_HOST=0.0.0.0 \
     CUNI_PLAYGROUND_PORT=8787 \
     CUNI_PLAYGROUND_DATA=/data \
