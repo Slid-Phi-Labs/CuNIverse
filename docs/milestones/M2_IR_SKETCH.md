@@ -12,9 +12,11 @@ Exactness refuse is sacred. No approximate mode. Prefer hard-fail.
 
 ## Honesty (say out loud)
 
-> **144 catalog seats; ~7 native; majority lowering.**  
-> Studio / Publish gate: **py / go / js** only.  
-> Do **not** soft-claim “120 languages” 1-for-1.
+> **Archive note (2026-12-07):** live catalog is **53** (`src/langs.rs`), not **144**. Figures below are historical at M2 writing.
+>
+> **Historical:** 144 catalog seats; ~7 native; majority lowering.  
+> Studio / Publish gate: **py / go / js** only (CLI money seats: py/rs/go/java/sql/js).  
+> Do **not** soft-claim “120 languages” 1-for-1. Do **not** revive the 144 claim.
 
 Receipts must keep marking `native` vs `lowering`. Lowering ≠ skip; lowering ≠ first-class native.
 
