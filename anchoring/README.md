@@ -1,9 +1,11 @@
 # CuNi Receipt Anchoring — independent timestamps for CuNi receipts
 
-CuNi receipts prove a game's rules are exact. They do not, by themselves,
-prove *when* a receipt existed: a receipt file in an operator-controlled
-repo could in principle be swapped after the fact, and a player or
-regulator would have to trust that it wasn't.
+Companion to the in-tree **Transparency** arm (`transparency/`) and CuNi
+**v0.10.0** exactness receipts (53-entry catalog). CuNi receipts prove a
+game's rules are exact. They do not, by themselves, prove *when* a receipt
+existed: a receipt file in an operator-controlled repo could in principle
+be swapped after the fact, and a player or regulator would have to trust
+that it wasn't.
 
 This module removes that trust. Receipts are batched into a SHA-256
 Merkle tree; the tree's root is anchored on **Base** in a single
