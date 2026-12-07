@@ -71,5 +71,14 @@
       "repo": "ceedot-rock/cuni-exact",
       "reason": "private exactness workbench; separate TruKern material, not part of the public product"
     }
-  ]
+  ],
+  "kingdom": {
+    "gate": "cuni in",
+    "docs": [
+      "docs/KINGDOM.md",
+      "docs/UNIVERSAL_INGEST.md"
+    ],
+    "law": "exact or refuse",
+    "milestone": "universal ingest stranger CLI"
+  }
 }
