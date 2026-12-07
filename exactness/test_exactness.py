@@ -36,9 +36,15 @@ def test_exact_end_to_end_py_js():
 
 
 def test_exact_decimal_program_four_seats():
-    v = submit(DECIMAL_PROGRAM, seats=["py", "js", "rb", "lua"], timeout=30)
+    requested = ["py", "js", "rb", "lua"]
+    v = submit(DECIMAL_PROGRAM, seats=requested, timeout=30)
     assert v.status == "EXACT", v.detail
-    assert v.proof["seats_run"] == ["py", "js", "rb", "lua"]
+    # Seats without a local toolchain are skipped, never faked: the run set
+    # is exactly the runnable subset of the request on this machine.
+    runnable = [s for s in requested if skill_mod._toolchain_available(s)]
+    assert v.proof["seats_run"] == runnable
+    assert v.skipped == [s for s in requested if s not in runnable]
+    assert "py" in runnable and "js" in runnable
     # Independent recomputation of the expected stdout.
     expected = b"0.5\n0.75\n"
     assert v.proof["output_sha256"] == hashlib.sha256(expected).hexdigest()
