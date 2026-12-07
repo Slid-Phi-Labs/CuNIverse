@@ -182,10 +182,12 @@ One program → Python / Go / JavaScript / Java / C / C++ / Rust — identical `
 
 **Requirements:** `python3`, `rustc`, `go`, `javac`/`java`, `sqlite3`, and `node` to run the default `cuni check` gate (py, rs, go, java, sql, js). The prebuilt binary needs no Rust toolchain.
 
-**Windows note:** release assets today are Linux/macOS tarballs. On Windows, use `cargo install cuni` / `cargo install --git … --tag v0.10.0` (needs a working MSVC or GNU Rust toolchain), or WSL with the Linux tarball / Homebrew-on-Linux path. There is no official `.msi`/`.exe` installer yet.
+**Windows note:** the release *workflow* (`.github/workflows/release.yml`) builds five targets including `x86_64-pc-windows-msvc`. Shipped GitHub Release assets for **v0.10.0** are the four Linux/macOS tarballs; a Windows tarball lands when the next tagged release runs that matrix. Until then, on Windows use `cargo install cuni` / `cargo install --git … --tag v0.10.0` (MSVC or GNU Rust toolchain), or WSL with the Linux tarball / Homebrew-on-Linux path. There is no official `.msi` installer yet.
 
 ```bash
 # Prebuilt binary (recommended on Linux/macOS) — pick your platform tarball from
+# https://github.com/Slid-Phi-Labs/CuNIverse/releases  (canonical)
+# Historical asset host (same tags while redirect/mirror settles):
 # https://github.com/ceedot-rock/cuni/releases
 #   cuni-0.10.0-x86_64-unknown-linux-gnu.tar.gz
 #   cuni-0.10.0-aarch64-unknown-linux-gnu.tar.gz
@@ -195,19 +197,20 @@ tar xzf cuni-0.10.0-<target>.tar.gz
 ./cuni version   # -> cuni 0.10.0
 
 # or via cargo-binstall (installs the prebuilt binary, no rustup needed)
-cargo binstall --git https://github.com/ceedot-rock/cuni --version 0.10.0
+cargo binstall --git https://github.com/Slid-Phi-Labs/CuNIverse --version 0.10.0
+# fallback if the mirror only: --git https://github.com/ceedot-rock/cuni
 
-# Homebrew (canonical one-liner)
+# Homebrew (canonical one-liner; tap repo remains ceedot-rock/homebrew-cuni)
 brew install ceedot-rock/cuni/cuni
 
 # or clone and build from source (needs Rust stable)
-git clone https://github.com/ceedot-rock/cuni.git
-cd cuni
+git clone https://github.com/Slid-Phi-Labs/CuNIverse.git
+cd CuNIverse
 cargo build --release
 # binary: target/release/cuni
 ```
 
-Tap source: https://github.com/ceedot-rock/homebrew-cuni
+Tap source: https://github.com/ceedot-rock/homebrew-cuni · product tree: https://github.com/Slid-Phi-Labs/CuNIverse
 
 ## Quick start
 
