@@ -16,7 +16,7 @@
 - Live Studio `/health` + `/api/health` **200**; worktree lacked `/health` alias.  
 - Exactness tests **6 fail / 4 pass** — hardcoded missing `CUNI_BIN`.  
 - `cargo` build-scripts blocked on this Windows host under Temp (App Control 4551) — Rust edits verified by review; CI must prove.  
-- Arms registry **7** honest in-tree; PRODUCT-PLAN “four arms / 144” drift.
+- Arms registry **7** honest in-tree; PRODUCT-PLAN "four arms / 144" drift.
 
 ## Pass log
 (Passes 1–57 filled as commits land.)
@@ -35,8 +35,58 @@
 | 9 | code | Delete dead `check::check_file` wrapper (callers use `check_file_only`) |
 | 10 | whole | exactness README honest default seats + discovery/install; ARMS Tap = `brew tap … && brew install cuni` / `cargo install cuni` |
 | 11 | code | `c-driver/tests/run_tests.sh` workdir via TMPDIR/TEMP (fallback /tmp) |
+| 12 | binary | Unify `Formula/cuni.rb` = `homebrew/Formula/cuni.rb` = `packaging/homebrew/cuni.rb` (SoT = homebrew/) |
+| 13 | binary | `homebrew/README.md` prebuilt tarball honesty (not source/`cargo` build) |
+| 14 | binary | README brew/binstall/clone prefer **Slid-Phi-Labs/CuNIverse**; Windows workflow-vs-shipped asset honesty |
+| 15 | binary | CHANGELOG Unreleased: Windows release matrix honesty (workflow five targets vs v0.10.0 shipped four) |
+| 16 | binary | `docs/PACKAGING.md`: dedupe aarch64-apple-darwin; Windows row; Homebrew SoT path |
+| 17 | binary | `packaging/scripts/build-release-assets.sh`: host-only helper; GHA release.yml is matrix SoT |
+| 18 | binary | `.github/workflows/publish-crates.yml`: gate on Slid-Phi-Labs/CuNIverse **or** ceedot-rock/cuni |
+| 19 | binary | `src/main.rs`: emit write I/O failures → exit **1** (not usage 2) |
+| 20 | binary | Route `cuni bank --help` (and sibling subcommands) after dispatch; bank help exit **2** |
+| 21 | whole | FINANCIAL + README hosted check **$0.05** (Studio/site SoT; Lab dual-door note) |
+| 22 | whole | `playground/Dockerfile` `ARG CUNI_PUBLIC_TAG=0.10.0` injected into env |
+| 23 | whole | Root `llms.txt`: Transparency → in-tree arm; ARMS/docs → CuNIverse |
+| 24 | whole | `HANDOFF.md`: bank wired; 0.10.0 / CuNIverse pins |
+| 25 | whole | `CONTRIBUTING.md`: clone CuNIverse + v0.10.0 pin |
+| 26 | whole | `skills/cuni/SKILL.md`: install **0.10.0** + money-seat note |
+| 27 | code | `src/check.rs`: lowering vs onchain honesty comment |
+| 28 | code | `playground/agent_lib.py`: python3→python→sys.executable fallback |
+| 29 | whole | `COMMERCIAL.md` SKU **$490** sync with LICENSE-FAQ |
+| 30 | whole | `docs/BANK.md` + `docs/FINANCIAL.md` install tag pins **v0.10.0** |
+| 31 | whole | `docs/ONCHAIN.md` install tag pin **v0.10.0** |
+| 32 | whole | `AGENTS.md` UTF-8 repair + CuNIverse product facts |
+| 33 | whole | M1 milestone archive note (live **53**, not 144) |
+| 34 | whole | M2 milestone archive note (live **53**, not 144) |
+| 35 | whole | `REMOVED_FAT.md` archive banner (live catalog 53) |
+| 36 | whole | `playground/llms.txt` CuNIverse + install tag |
+| 37 | whole | `playground/agents.txt` PassDocs CuNIverse + tag/catalog |
+| 38 | whole | `package.json` repository CuNIverse (version/license already 0.10.0 AGPL) |
+| 39 | whole | `examples/agent/README.md` 0.10.0 + Windows python note |
+| 40 | whole | `PERF.md` App Control **4551** notice |
+| 41 | whole | `Cargo.toml` repository/documentation CuNIverse |
+| 42 | whole | `CITATION.cff` repository CuNIverse (version stays 0.10.0) |
+| 43 | whole | `examples/onchain/README.md` pin **0.10.0** (was 0.8.0) |
+| 44 | code | `exactness/.../skill.py` money-seat vs `DEFAULT_SEATS` note |
+| 45 | whole | `playground/robots.txt` CuNIverse + v0.10.0/catalog |
+| 46 | whole | `playground/agents.json` github CuNIverse |
+| 47 | whole | `ARMS.md` Tap prebuilt + CuNIverse pin |
+| 48 | whole | `PROTOCOL.md` source/GitHub CuNIverse |
+| 49 | whole | `protocol.json` GitHub links CuNIverse |
+| 50 | whole | playground `PROTOCOL.md` + remaining `llms.txt` CuNIverse links |
+| 51 | whole | `homebrew/CONTRIBUTING.md` tag example **v0.10.0** |
+| 52 | whole | `homebrew/SECURITY.md` upstream CuNIverse |
+| 53 | whole | `transparency/README.md` in-tree arm + CuNIverse |
+| 54 | whole | `anchoring/README.md` v0.10.0 / transparency companion |
+| 55 | binary | CHANGELOG **0.10.0** release matrix five-target honesty |
+| 56 | whole | `docs/GETTING_STARTED.md` clone CuNIverse |
+| 57 | whole | `UNIVERSE.md` Tap prebuilt honesty |
 
 **Host notes (this worktree):** `cargo` build-scripts blocked (App Control 4551) — Rust proof edits review-only here. `pytest exactness/test_exactness.py`: **5 passed, 5 skipped** (no `cuni` binary in target/; e2e skipped by design).
 
 ## Seal
-Pending after 57 concrete fixes. WHOLE/docs/Studio checklist items addressed in commits above (no push).
+- **Pass count:** 57 numbered fixes after Pass 0 audit (table rows 1–57).  
+- **Ahead of `origin/master`:** **56** commits (`git log --oneline origin/master..HEAD`).  
+- **No push / no Fly / no npm** on this betterment run.  
+- **`cargo` unproven on this host** (App Control 4551 under Temp).  
+- **Exactness pytest (re-run):** **5 passed, 5 skipped** in 2.19s.
