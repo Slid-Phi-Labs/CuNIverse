@@ -29,7 +29,7 @@ Project post = one product deep. **Never** lead with $CuNi.
 | Project | What | Live / repo |
 |---------|------|-------------|
 | **CuNi Studio** | Exact multi-target playground + **Agent** (law is CuNi) · Notelog · Critic | https://spl-cuni-studio.fly.dev/ · https://github.com/ceedot-rock/cuni |
-| **CuNi** | Language: one source → exact py/go/js or refuse · v0.1.6 | https://github.com/ceedot-rock/cuni |
+| **CuNi** | Language: one source → exact py/go/js or refuse · v0.10.0 | https://github.com/ceedot-rock/cuni |
 | **$CuNi** | Optional community signal only (thin liquidity; not financial advice) | https://pump.fun/62U1zus7pQfpjsq5xW7DiF6MebtThDeRitaqKBM5jgnd |
 | **Quikgater** | Pay-per-fetch for agents (x402 / USDC on Base) | https://github.com/ceedot-rock/quikgater · https://quikgater-worker.ceedotrock.workers.dev |
 | **Pinata Pools** | Farcaster miniapp — USDC threshold pots on Base | https://pinata-pools.pages.dev/ |
@@ -230,7 +230,7 @@ produce identical behavior on Python, Go, and JavaScript, or emit fails.
 Free hosted Studio (no install): emit + cuni check + Agent mode
 https://spl-cuni-studio.fly.dev/
 
-Repo (MIT, v0.1.6): https://github.com/ceedot-rock/cuni
+Repo (MIT, v0.10.0): https://github.com/ceedot-rock/cuni
 
 Looking for critique on the exactness boundary and Agent “law is CuNi” design.
 ```

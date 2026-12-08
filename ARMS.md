@@ -31,7 +31,7 @@ second compiler; it wires the same gate to another door.
 | **Onchain** | [`src/emit.rs`](src/emit.rs) | Six chain profiles (`--emit-ink`, `--emit-move`, `--emit-vyper`, `--emit-cairo`, `--emit-clarity`, `--emit-cadence`): logic core proven, chain shell in the chain's idiom. | [docs/ONCHAIN.md](docs/ONCHAIN.md) |
 | **Exactness** | [`exactness/`](exactness) | The EXACT-or-REFUSE skill: build every local seat, return fingerprints or a diff. | [exactness/README.md](exactness/README.md) |
 | **Transparency** | [`transparency/`](transparency) | Append-only Merkle log (RFC 6962) anchoring signed exactness receipts. Proves a receipt existed; it does not vouch for its claim. | [transparency/README.md](transparency/README.md) |
-| **Tap** | [`homebrew/`](homebrew) | The Homebrew tap: `brew install ceedot-rock/cuni/cuni`. | [homebrew/README.md](homebrew/README.md) |
+| **Tap** | [`homebrew/`](homebrew) | The Homebrew tap: `brew install ceedot-rock/cuni/cuni` (prebuilt tarball; or `cargo install cuni` / CuNIverse tag v0.10.0). | [homebrew/README.md](homebrew/README.md) |
 
 ## What is not an arm
 

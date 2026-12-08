@@ -8,8 +8,8 @@ authors:
     given-names: Corey
     affiliation: Slid Phi Labs
     email: corey@slidphilabs.com
-repository-code: 'https://github.com/ceedot-rock/cuni'
-url: 'https://github.com/ceedot-rock/cuni'
+repository-code: 'https://github.com/Slid-Phi-Labs/CuNIverse'
+url: 'https://github.com/Slid-Phi-Labs/CuNIverse'
 license: AGPL-3.0-or-later
 abstract: >-
   A programming language with one hard rule: one source either behaves

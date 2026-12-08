@@ -11,6 +11,12 @@
 //!
 //! Both halves use a temp copy of the directory so `examples/` is never
 //! polluted. Temp dirs are removed on Drop, even on assertion failure.
+//!
+//! Unix-only: promote.sh + chmod + bash.
+
+#![cfg(unix)]
+
+mod common;
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -25,8 +31,7 @@ fn proof_firmware_dir() -> PathBuf {
 }
 
 fn rustc_dir() -> PathBuf {
-    let home = std::env::var("HOME").expect("HOME must be set");
-    PathBuf::from(home).join(".rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin")
+    common::home_dir().join(".rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin")
 }
 
 /// Temp work dir, removed on drop (even if an assert! panics).
@@ -64,12 +69,17 @@ impl Drop for WorkDir {
 }
 
 fn promote(work: &WorkDir, source: &str) -> std::process::Output {
-    let home = std::env::var("HOME").expect("HOME must be set");
-    let path_env = format!(
-        "{}:{}:/usr/bin:/bin",
-        rustc_dir().display(),
-        Path::new(&home).join(".cargo/bin").display()
-    );
+    let home = common::home_dir();
+    let mut paths = vec![
+        rustc_dir(),
+        home.join(".cargo/bin"),
+        PathBuf::from("/usr/bin"),
+        PathBuf::from("/bin"),
+    ];
+    paths.extend(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
+    let path_env = common::join_path_env(paths);
     // Invoke via `bash` rather than exec'ing the script directly: a tight
     // copy -> chmod -> execve of a script in the same thread can hit a
     // transient kernel ETXTBSY ("Text file busy") on tmpfs, because the

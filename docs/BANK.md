@@ -2,6 +2,8 @@
 
 Arm of CuNi. Paste N, get X. Exactness or refuse.
 
+**Install pin:** tag **v0.10.0** — `cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`.
+
 **53 catalog entries is `cuni check` / `--emit-all` on the ingested `.cuni`. It is not 53 ingest parsers.** Bank v1 `--from` is `py` or `cuni` only.
 
 Bank is not a second compiler. It is ingest → emit → prove.

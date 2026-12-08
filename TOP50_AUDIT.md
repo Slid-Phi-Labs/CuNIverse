@@ -1,7 +1,9 @@
 # CuNi Top-50 Audit — native vs Python-lowered (2026-10-02)
 
+> **Archive note (2026-12-07):** live catalog is **53** entries (`src/langs.rs`), not the historical 144/113 figures in the body below. Keep this file as a seat-promotion audit; trust `LANGS.len() == 53` and `arms.json` for current SoT.
+
 `--emit-top50` boundary confirmed: `src/main.rs:955` — `langs::LANGS.iter().take(50)`.
-Catalog total: 144 entries (`src/langs.rs`).
+Catalog total: 53 entries (`src/langs.rs`).
 
 ## Current native seats (12)
 

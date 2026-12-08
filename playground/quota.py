@@ -28,7 +28,7 @@ _QUOTA_FILE = "quota.json"
 INSTALL_HINT = (
     "Free daily limit reached on hosted Studio. "
     "Unlimited on your machine: "
-    "cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6"
+    "cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0"
 )
 
 

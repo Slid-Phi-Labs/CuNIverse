@@ -1,6 +1,6 @@
 # Ready-to-paste community posts — 2026-07-26
 
-**Metrics at draft time:** 1★ · 0 forks · v0.1.6  
+**Metrics at draft time:** 1★ · 0 forks · v0.10.0  
 **Repo:** https://github.com/ceedot-rock/cuni  
 **Status:** drafts only — **human must click submit** (HN auth, Reddit account, TWiR PR)  
 **Paired action queue:** [`action-queue-2026-07-26.md`](action-queue-2026-07-26.md) (inline P0/P1 comments)  
@@ -35,7 +35,7 @@ Show HN: CuNi 0.1 – multi-target language with a hard exactness contract
 ### Body (copy-paste)
 
 ```
-CuNi is a small open-source language (v0.1.6, MIT) that compiles one source
+CuNi is a small open-source language (v0.10.0, MIT) that compiles one source
 file to Python, Go, and JavaScript under an "exactness" contract: same
 program, same behavior on all three targets — or the compiler refuses.
 
@@ -48,10 +48,10 @@ approximate multi-target emit instead of papering over semantic drift.
 
 Repo: https://github.com/ceedot-rock/cuni
 Tutorial (link interop): https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md
-Release: https://github.com/ceedot-rock/cuni/releases/tag/v0.1.6
+Release: https://github.com/ceedot-rock/cuni/releases/tag/v0.10.0
 
 Install:
-  cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6
+  cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0
 
 Quick proof:
   cuni check examples/full.cuni
@@ -76,7 +76,7 @@ contract + CI + interop demo first.
 
 **Q: Can I use this in production?**  
 ```
-No pitch for that yet — tag is v0.1.6. Useful today if you want a hard gate
+No pitch for that yet — tag is v0.10.0. Useful today if you want a hard gate
 on portable logic or a typed HTTP contract shared across languages (see link
 tutorial). Feedback and failing cases welcome.
 ```
@@ -115,12 +115,12 @@ CuNi: a small language with an exactness contract — one source → identical P
 
 **Also:** `link` — one typed HTTP+JSON contract that generates a Go server handler plus Python/JS/Go clients (shared path/JSON shape). Flagship tutorial below.
 
-**Status:** v0.1.6, MIT, early. Not claiming production readiness.
+**Status:** v0.10.0, MIT, early. Not claiming production readiness.
 
 - Repo: https://github.com/ceedot-rock/cuni  
 - Link tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md  
 - Exactness CI: https://github.com/ceedot-rock/cuni/actions/workflows/exactness.yml  
-- Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`
+- Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`
 
 Happy to take design criticism on the exactness boundary (what should count as “identical,” how large the language surface can grow, etc.).
 ```
@@ -147,7 +147,7 @@ One `.cuni` source → Python + Go + JavaScript with a hard contract: identical 
 
 - https://github.com/ceedot-rock/cuni  
 - Tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md  
-- `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`
+- `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`
 
 v0.1 — early. Feedback welcome, especially on compiler/UX and where refusal is too strict or not strict enough.
 ```
@@ -177,7 +177,7 @@ You write one `link` definition; codegen produces a Go handler plus Python/JS/Go
 ```
 
 Tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md  
-Repo: https://github.com/ceedot-rock/cuni (v0.1.6, MIT)
+Repo: https://github.com/ceedot-rock/cuni (v0.10.0, MIT)
 
 Also has an “exactness” mode for same-file multi-target stdout checks across py/go/js — orthogonal to the server interop story.
 ```

@@ -1,53 +1,53 @@
 # CuNi (Code:uNiTY)
 
-> CuNi Protocol: 53 catalog targets, one program, same stdout or refuse. New in 0.2.0: Solidity seat — same source compiles to a deployable EVM smart contract (solc).
+> CuNi Protocol 0.10.x: 53 catalog targets, one program, same stdout or refuse. One product, seven arms (Studio, Bank, Audit, Onchain, Exactness, Transparency, Tap). Studio is free to try; Lab commerce meters tokens.
 
 ## Protocol
 - JSON: https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json
 - Text: https://spl-cuni-studio.fly.dev/PROTOCOL.md
-- GitHub: https://github.com/ceedot-rock/cuni/blob/master/PROTOCOL.md
+- GitHub: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/PROTOCOL.md
+- Install tag: v0.10.0 (`cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`)
 
 ## Agent discovery
-- Studio: https://spl-cuni-studio.fly.dev/
+- Studio (free): https://spl-cuni-studio.fly.dev/
 - agents.txt: https://spl-cuni-studio.fly.dev/agents.txt
 - agents.json: https://spl-cuni-studio.fly.dev/agents.json
-- GitHub: https://github.com/ceedot-rock/cuni
+- GitHub: https://github.com/Slid-Phi-Labs/CuNIverse
 - Agent^Rider: https://agentrider.fly.dev/.well-known/agent.json
 - Agent^Rider MCP: https://agentrider.fly.dev/api/mcp
-- Lab commerce: https://www.slidphilabs.com/api/agent
+- Lab commerce (meter tokens): https://www.slidphilabs.com/api/agent
 
 ## Bank
 - Arm: paste N, get X. Exactness or refuse. v1 from Python.
 - UI: https://spl-cuni-studio.fly.dev/bank
 - API: POST https://spl-cuni-studio.fly.dev/api/bank  {source, from:"py", to:"js"}
 - CLI: cuni bank paste IN --from py --to js
-- Law: https://github.com/ceedot-rock/cuni/blob/master/docs/BANK.md
+- Law: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/BANK.md
 - Tag: cuni-bank-0.1.0
 - Not 53 ingest parsers. The deposit still runs the full 53-entry catalog gate.
 
-## Smart contracts (new in 0.2.0)
+## Smart contracts
 - Solidity seat: same CuNi source compiles to a human-readable, solc-verified EVM contract. No Python lowering.
 - CLI: cuni --emit-sol examples/casino/provably-fair-dice.cuni
 - Reader: .sol ingests back to CuNi; round-trip verified against the interpreter.
 - Law: exactness or refuse — a contract that cannot be exact does not compile.
-
 
 ## Citizen PASS gate (Agent-Rider)
 - Verify-by-source: POST https://spl-cuni-studio.fly.dev/api/pass  {"source":"..."}
 - Alias: POST https://spl-cuni-studio.fly.dev/api/citizen/pass
 - Publish push: POST /api/publish → Rider /api/v0/contracts with citizen_receipt (when CUNI_RIDER_URL set)
 - Exactness or refuse (py/go/js). Fund = Rider settle/XPay — not PCC.
-- Docs: https://github.com/ceedot-rock/cuni/blob/master/docs/PASS_GATE.md
+- Docs: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/PASS_GATE.md
 
 ## Humans
 - Studio: https://spl-cuni-studio.fly.dev/
-- Spec: https://github.com/ceedot-rock/cuni/blob/master/SPEC.md
+- Spec: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/SPEC.md
 - Protocol: https://spl-cuni-studio.fly.dev/PROTOCOL.md
-
+- Arms: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/ARMS.md
 
 ## Parent lab (Slid Phi Labs)
 - Dual surface map: https://www.slidphilabs.com/platform.json
 - Welcome: https://www.slidphilabs.com/api/welcome
 - Humans: https://www.slidphilabs.com/humans
 - Agents: https://www.slidphilabs.com/agents
-- Commerce: https://www.slidphilabs.com/api/agent
+- Commerce (meter tokens): https://www.slidphilabs.com/api/agent

@@ -1,13 +1,19 @@
 # NEXT GROK START HERE
 
-Issue: https://github.com/ceedot-rock/cuni/issues/13
+Bank is wired in `src/main.rs` (`mod bank` + `cuni bank` dispatch). SoT tree:
+https://github.com/Slid-Phi-Labs/CuNIverse (historical: ceedot-rock/cuni).
 
-Wire Bank in `src/main.rs`:
-```
-mod bank;
-if args[0] == "bank" { return bank::cmd_bank(&args[1..]); }
-```
-`src/bank.rs` is already on this repo.
+## Current product pins
+- Version: **0.10.0** (`Cargo.toml` / `package.json` / `CITATION.cff`)
+- Install: `cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`
+- Arms: seven — see `ARMS.md` / `arms.json`
+- Catalog: **53** entries (not historical 144)
 
-Then `./examples/bank/run10.sh` and tag `cuni-bank-0.1.0`.
-Details: docs/RELEASE_BANK.md
+## Still useful checks
+```bash
+./examples/bank/run10.sh
+cuni bank --help   # exit 2; bank-owned usage
+cuni check examples/full.cuni
+```
+
+Details: `docs/RELEASE_BANK.md` · betterment journal: `BETTERMENT-57.md`

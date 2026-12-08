@@ -15,7 +15,7 @@ Cadence — plus Solana and Solidity.
 ## How to use it
 
 ```sh
-cargo install cuni          # 0.9.0 on crates.io
+cargo install cuni          # 0.10.0 on crates.io
 
 cuni check law.cuni         # prove it exact across the seats
 cuni run law.cuni            # run it
@@ -28,7 +28,7 @@ Three divisions, one law:
 - **Code** — the machine. Exact types, stdlib, 45 native seats.
 - **Financial** — `cuni audit`. Hand it a financial law and an
   implementation, get back a signed receipt. The disagreement itself is
-  fileable. Hosted verification at $0.10/check.
+  fileable. Hosted verification at $0.05/check.
 - **Onchain** — one law written once, emitted for six chains,
   byte-identical numbers everywhere.
 

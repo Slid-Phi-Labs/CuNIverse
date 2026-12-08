@@ -8,7 +8,7 @@
 > **Still needs your login:** Show HN · Reddit · X comments (no API session on agent host)
 
 **Pipeline:** scout → growth merge · **Do not auto-post** (human clicks only)  
-**Stars:** 1 · **Forks:** 0 · **Tag:** v0.1.6  
+**Stars:** 1 · **Forks:** 0 · **Tag:** v0.10.0  
 **Sources:** `conversation-opportunities-2026-07-26.md` · `posts-ready-2026-07-26.md`  
 **Rule:** one link max · disclose “I built…” · lead with OP’s problem · no production claims  
 
@@ -49,7 +49,7 @@ Show HN: CuNi – one source to exact Python, Go, and JS (or refuse)
 **Body**
 
 ```
-CuNi is a small open-source language (v0.1.6, MIT) that compiles one source
+CuNi is a small open-source language (v0.10.0, MIT) that compiles one source
 file to Python, Go, and JavaScript under an "exactness" contract: same
 program, same behavior on all three targets — or the compiler refuses.
 
@@ -62,10 +62,10 @@ approximate multi-target emit instead of papering over semantic drift.
 
 Repo: https://github.com/ceedot-rock/cuni
 Tutorial (link interop): https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md
-Release: https://github.com/ceedot-rock/cuni/releases/tag/v0.1.6
+Release: https://github.com/ceedot-rock/cuni/releases/tag/v0.10.0
 
 Install:
-  cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6
+  cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0
 
 Quick proof:
   cuni check examples/full.cuni
@@ -96,12 +96,12 @@ CuNi: a small language with an exactness contract — one source → identical P
 
 **Also:** `link` — one typed HTTP+JSON contract that generates a Go server handler plus Python/JS/Go clients (shared path/JSON shape). Flagship tutorial below.
 
-**Status:** v0.1.6, MIT, early. Not claiming production readiness.
+**Status:** v0.10.0, MIT, early. Not claiming production readiness.
 
 - Repo: https://github.com/ceedot-rock/cuni  
 - Link tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md  
 - Exactness CI: https://github.com/ceedot-rock/cuni/actions/workflows/exactness.yml  
-- Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`
+- Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`
 
 Happy to take design criticism on the exactness boundary (what should count as “identical,” how large the language surface can grow, etc.).
 ```
@@ -129,7 +129,7 @@ One `.cuni` source → Python + Go + JavaScript with a hard contract: identical 
 
 - https://github.com/ceedot-rock/cuni  
 - Tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md  
-- `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`
+- `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.10.0`
 
 v0.1 — early. Feedback welcome, especially on compiler/UX and where refusal is too strict or not strict enough.
 ```
@@ -198,7 +198,7 @@ You write one `link` definition; codegen produces a Go handler plus Python/JS/Go
 ```
 
 Tutorial: https://github.com/ceedot-rock/cuni/blob/master/docs/LINK_TUTORIAL.md  
-Repo: https://github.com/ceedot-rock/cuni (v0.1.6, MIT)
+Repo: https://github.com/ceedot-rock/cuni (v0.10.0, MIT)
 
 Also has an “exactness” mode for same-file multi-target stdout checks across py/go/js — orthogonal to the server interop story.
 ```
@@ -370,7 +370,7 @@ Schema-first has won for me when clients span more than one language. OpenAPI ge
 - [x] Scout report: `docs/growth/conversation-opportunities-2026-07-26.md`  
 - [x] Posts pack: `docs/growth/posts-ready-2026-07-26.md`  
 - [x] Growth merge: this action queue (inline final copy)  
-- [x] v0.1.6 release + agents/workflow on disk  
+- [x] v0.10.0 release + agents/workflow on disk  
 
 ---
 

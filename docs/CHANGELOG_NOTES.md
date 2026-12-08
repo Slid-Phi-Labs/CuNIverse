@@ -2,7 +2,7 @@
 
 Accumulate here; fold into formal release notes when tagging.
 
-## Since v0.1.6 (unreleased)
+## Since v0.10.0 (unreleased)
 
 ### Studio
 - Default example is `spend-control.cuni` (flagship exactness demo)

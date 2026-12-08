@@ -1,10 +1,10 @@
 {
   "name": "CuNi Protocol",
   "id": "cuni-protocol",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "spec": "https://spl-cuni-studio.fly.dev/PROTOCOL.md",
   "canonical": "https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json",
-  "github": "https://github.com/ceedot-rock/cuni/blob/master/PROTOCOL.md",
+  "github": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/PROTOCOL.md",
   "rule": "emit+run identical stdout on every catalog language, or refuse",
   "catalog_languages": 53,
   "native_seats": [
@@ -14,7 +14,10 @@
     "ts",
     "c",
     "cpp",
-    "rs"
+    "rs",
+    "rb",
+    "lua",
+    "sol"
   ],
   "studio_gate": [
     "py",
@@ -36,10 +39,10 @@
   "public_install_tag": "v0.10.0",
   "citizenship": "exactness.passed must be true before Agent-Rider register",
   "laws": {
-    "suite-meter": "https://github.com/ceedot-rock/cuni/blob/master/examples/laws/suite-meter.cuni",
-    "catalog-plans": "https://github.com/ceedot-rock/cuni/blob/master/examples/laws/catalog-plans.cuni",
-    "rider-fee": "https://github.com/ceedot-rock/cuni/blob/master/examples/laws/rider-fee.cuni",
-    "spend-control": "https://github.com/ceedot-rock/cuni/blob/master/examples/laws/spend-control.cuni"
+    "suite-meter": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/examples/laws/suite-meter.cuni",
+    "catalog-plans": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/examples/laws/catalog-plans.cuni",
+    "rider-fee": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/examples/laws/rider-fee.cuni",
+    "spend-control": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/examples/laws/spend-control.cuni"
   },
   "discovery": {
     "studio": "https://spl-cuni-studio.fly.dev/",
@@ -51,10 +54,19 @@
   },
   "bank": {
     "kind": "arm",
-    "note": "paste N, get X. ingest \u2192 emit \u2192 prove. v1 --from py|cuni. 53 langs remains cuni check on the deposit \u2014 not 53 ingest parsers.",
+    "note": "paste N, get X. ingest \u2192 emit \u2192 prove. v1 --from py|cuni. The deposit still runs the full 53-entry catalog gate \u2014 not 53 ingest parsers.",
     "paste": "POST https://spl-cuni-studio.fly.dev/api/bank",
     "ui": "https://spl-cuni-studio.fly.dev/bank",
-    "law": "https://github.com/ceedot-rock/cuni/blob/master/docs/BANK.md",
+    "law": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/BANK.md",
     "tag": "cuni-bank-0.1.0"
+  },
+  "citizen_pass": {
+    "kind": "studio_gate",
+    "note": "Exactness PASS/refuse for Rider pre-execute. Same py/go/js gate as /api/check. Does not fund.",
+    "pass": "POST https://spl-cuni-studio.fly.dev/api/pass",
+    "alias": "POST https://spl-cuni-studio.fly.dev/api/citizen/pass",
+    "publish_push": "POST /api/publish \u2192 Rider POST /api/v0/contracts with citizen_receipt when CUNI_RIDER_URL set",
+    "docs": "https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/PASS_GATE.md",
+    "studio_marker": "called"
   }
 }

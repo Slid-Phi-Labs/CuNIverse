@@ -115,7 +115,7 @@ CuNi Studio is a free playground for a small language that enforces
 or the compiler refuses.
 
 https://spl-cuni-studio.fly.dev/
-Open source: https://github.com/ceedot-rock/cuni (v0.1.6)
+Open source: https://github.com/ceedot-rock/cuni (v0.10.0)
 
 — Corey
 ```

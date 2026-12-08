@@ -8,28 +8,28 @@
 
 | Resource | Current setup | Risk |
 |----------|---------------|------|
-| Fly machine | shared-cpu-1x, 1GB, `min_machines_running = 0`, auto-stop | Idle ≈ $0; cold start OK |
+| Fly machine | shared-cpu-1x, 1GB, `min_machines_running = 1`, `auto_stop_machines = "off"` (always-on) | Idle burns ~shared-cpu hours; no cold start |
 | Volume | 1GB `cuni_studio_data` | Small fixed |
 | Concurrent runs | `CUNI_PLAYGROUND_MAX_CONCURRENT=2` | Good — keep |
 | Timeout | 45s | Good — keep |
 | Agent / chat | More CPU per request | Highest risk if viral |
 
-Fly shared-cpu with scale-to-zero is already the right baseline. The danger is **many concurrent exactness runs**, not idle time.
+Repo `fly.toml` is **always-on** (`min_machines_running = 1`, `auto_stop_machines = "off"`). That is honest ops SoT today — not scale-to-zero. The danger remains **many concurrent exactness runs**, plus idle machine hours.
 
 ## Hard gates (implement / keep)
 
 ### 1. Machine & concurrency (ops)
 
 ```toml
-# fly.toml — already mostly correct
-auto_stop_machines = "stop"
+# fly.toml — matches repo SoT (always-on; do not "fix" Fly from this doc)
+auto_stop_machines = "off"
 auto_start_machines = true
-min_machines_running = 0
+min_machines_running = 1
 
 [env]
   CUNI_PLAYGROUND_MAX_CONCURRENT = "2"   # never raise without paid plan
-  CUNI_PLAYGROUND_TIMEOUT = "30"         # consider 30s for free tier
-  CUNI_PLAYGROUND_FREE_DAILY = "40"      # runs per IP per day (new)
+  CUNI_PLAYGROUND_TIMEOUT = "45"         # matches fly.toml
+  CUNI_PLAYGROUND_FREE_DAILY = "40"      # runs per IP per day
   CUNI_PLAYGROUND_AGENT_DAILY = "20"     # agent/chat runs per IP per day
 ```
 
@@ -62,7 +62,7 @@ CTA in 429 and in UI footer: **“Unlimited on your machine.”**
 
 | Tier | Price | Limits |
 |------|-------|--------|
-| **Free** | $0 | IP quotas above; scale-to-zero Studio |
+| **Free** | $0 | IP quotas above; always-on Studio (operator pays idle) |
 | **Pro** | ~$9–15/mo | Higher quotas, priority queue, longer timeout |
 | **Team** | later | Shared quota, SSO later |
 
@@ -77,10 +77,10 @@ Do **not** bill per exactness run at first — metering is complex and feels hos
 
 ### What not to do early
 
-- Don’t keep `min_machines_running = 1` (burns money 24/7).  
 - Don’t raise concurrent above 2 on free.  
 - Don’t call paid LLMs server-side without a user key / paid tier.  
-- Don’t store huge Notelog growth without rotation (cap already ~500 entries).
+- Don’t store huge Notelog growth without rotation (cap already ~500 entries).  
+- Note: repo Fly config is already always-on (`min_machines_running = 1`). Changing that is an ops decision, not a docs-only edit.
 
 ## Fly spend alarms
 

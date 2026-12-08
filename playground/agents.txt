@@ -6,4 +6,6 @@ Protocol: https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json
 MCP: https://agentrider.fly.dev/api/mcp
 A2A: https://agentrider.fly.dev/.well-known/agent.json
 Pass: https://spl-cuni-studio.fly.dev/api/pass
-PassDocs: https://github.com/ceedot-rock/cuni/blob/master/docs/PASS_GATE.md
+PassDocs: https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/docs/PASS_GATE.md
+InstallTag: v0.10.0
+Catalog: 53

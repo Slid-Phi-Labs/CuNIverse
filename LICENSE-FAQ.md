@@ -108,7 +108,7 @@ Closed-embed grant is included in all paid PCC seats.
 | SKU | Price |
 |---|---|
 | `gc-month` (PCC Pro) | $39.00/mo |
-| `gc-year` (PCC Year) | $390.00/yr |
+| `gc-year` (PCC Year) | $490.00/yr |
 
 ---
 
@@ -120,7 +120,7 @@ A grant is required to embed TNSSRC in a closed application you distribute or ru
 
 | SKU | Price |
 |---|---|
-| `tnssrc-grant` | $390.00/yr |
+| `tnssrc-grant` | $490.00/yr |
 
 ---
 
@@ -132,7 +132,7 @@ A grant is required to embed pulsar in a closed, proprietary binary you distribu
 
 | SKU | Price |
 |---|---|
-| `pulsar-exception` | $390.00/yr |
+| `pulsar-exception` | $490.00/yr |
 
 ---
 
@@ -142,7 +142,7 @@ CuNi Studio is free and open. The closed-app exception covers building a product
 
 | SKU | Price |
 |---|---|
-| `cuni-exception` | $390.00/yr |
+| `cuni-exception` | $490.00/yr |
 
 ---
 
@@ -197,11 +197,11 @@ No. Calling hosted Slid Phi Labs services from any codebase — open or closed �
 
 **2. I'm building a closed SaaS that compresses user files using TNSSRC on my server. Users never see my code. Do I need a grant?**
 
-Yes. Running AGPL-licensed code as a network service triggers the AGPL's network-service provision, even when users never receive your source. Because your SaaS is a proprietary product and you are not publishing the application source, you need the TNSSRC grant (`tnssrc-grant`, $390/yr). Alternatively, use the hosted PCC API instead — calling a hosted service never requires a grant.
+Yes. Running AGPL-licensed code as a network service triggers the AGPL's network-service provision, even when users never receive your source. Because your SaaS is a proprietary product and you are not publishing the application source, you need the TNSSRC grant (`tnssrc-grant`, $490/yr). Alternatively, use the hosted PCC API instead — calling a hosted service never requires a grant.
 
 **3. I want to embed pulsar in my commercial desktop app. What do I need?**
 
-The `pulsar-exception` grant ($390/yr). pulsar is GPL-3.0, which permits open-source distribution but not closed distribution without a commercial exception. One grant covers one product at one organization.
+The `pulsar-exception` grant ($490/yr). pulsar is GPL-3.0, which permits open-source distribution but not closed distribution without a commercial exception. One grant covers one product at one organization.
 
 **4. My company's agent runtime ships to enterprise customers with Agent-Rider bundled inside. Is one Rider seat enough, or do I need something else?**
 

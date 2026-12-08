@@ -25,6 +25,6 @@ to stay anonymous.
 ## Out of scope
 
 - Vulnerabilities in the CuNi software itself — report those to the
-  github.com/ceedot-rock/cuni repository.
+  github.com/Slid-Phi-Labs/CuNIverse repository (historical: ceedot-rock/cuni).
 - Social engineering, spam, or denial-of-service against mirrors or registries
   we do not run.

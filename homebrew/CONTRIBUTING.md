@@ -7,7 +7,7 @@ bumps — small, verifiable, and mechanical.
 
 - **One formula per file** in `Formula/`, named `<name>.rb` matching the class name.
 - **Bumps track upstream tags.** When the CuNi project cuts a release (e.g.
-  `v0.1.11` on github.com/ceedot-rock/cuni), the formula `url` should point at
+  `v0.10.0` on github.com/Slid-Phi-Labs/CuNIverse or ceedot-rock/cuni), the formula `url` should point at
   that tagged tarball and `sha256` must be the 64-hex digest of the tarball —
   verified locally with `shasum -a 256`, never copied from memory or guessed.
 - **Keep the draft honest.** If a formula is not yet ready for the public tap,

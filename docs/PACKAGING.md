@@ -15,7 +15,7 @@ Requires a Rust toolchain. After install, `cuni --help` and `cuni check examples
 
 ## Prebuilt binaries (v0.10.0)
 
-GitHub Release [v0.10.0](https://github.com/ceedot-rock/cuni/releases/tag/v0.10.0) ships:
+GitHub Release [v0.10.0](https://github.com/ceedot-rock/cuni/releases/tag/v0.10.0) **ships** four tarballs (Linux/macOS). The release *workflow* also builds `x86_64-pc-windows-msvc`; that artifact is expected on the next tagged release.
 
 | Asset | Notes |
 |-------|-------|
@@ -23,8 +23,8 @@ GitHub Release [v0.10.0](https://github.com/ceedot-rock/cuni/releases/tag/v0.10.
 | `cuni-0.10.0-aarch64-unknown-linux-gnu.tar.gz` | single `cuni` binary at tarball root |
 | `cuni-0.10.0-x86_64-apple-darwin.tar.gz` | single `cuni` binary at tarball root |
 | `cuni-0.10.0-aarch64-apple-darwin.tar.gz` | single `cuni` binary at tarball root |
-| `cuni-0.10.0-aarch64-apple-darwin.tar.gz` | single `cuni` binary at tarball root |
-| `CHECKSUMS.txt` | SHA-256 checksums for all four tarballs |
+| `cuni-*-x86_64-pc-windows-msvc.tar.gz` | workflow matrix row; not attached to v0.10.0 |
+| `CHECKSUMS.txt` | SHA-256 checksums for the shipped tarballs |
 
 ```bash
 curl -sL https://github.com/ceedot-rock/cuni/releases/download/v0.10.0/cuni-0.10.0-x86_64-unknown-linux-gnu.tar.gz \
@@ -57,19 +57,20 @@ All four target triples are uploaded for v0.10.0 (see the asset table above).
 
 ### Release asset naming
 
-| Target triple | Asset name |
-|---------------|------------|
-| `x86_64-unknown-linux-gnu` | `cuni-0.10.0-x86_64-unknown-linux-gnu.tar.gz` |
-| `aarch64-unknown-linux-gnu` | `cuni-0.10.0-aarch64-unknown-linux-gnu.tar.gz` |
-| `x86_64-apple-darwin` | `cuni-0.10.0-x86_64-apple-darwin.tar.gz` |
-| `aarch64-apple-darwin` | `cuni-0.10.0-aarch64-apple-darwin.tar.gz` |
+| Target triple | Asset name | v0.10.0 shipped? |
+|---------------|------------|------------------|
+| `x86_64-unknown-linux-gnu` | `cuni-0.10.0-x86_64-unknown-linux-gnu.tar.gz` | yes |
+| `aarch64-unknown-linux-gnu` | `cuni-0.10.0-aarch64-unknown-linux-gnu.tar.gz` | yes |
+| `x86_64-apple-darwin` | `cuni-0.10.0-x86_64-apple-darwin.tar.gz` | yes |
+| `aarch64-apple-darwin` | `cuni-0.10.0-aarch64-apple-darwin.tar.gz` | yes |
+| `x86_64-pc-windows-msvc` | `cuni-0.10.0-x86_64-pc-windows-msvc.tar.gz` | workflow only |
 
-Each tarball contains a single `cuni` binary at the root.
+Each tarball contains a single `cuni` binary (`.exe` on Windows) at the root.
 
 ## Homebrew
 
-Formula: [`packaging/homebrew/cuni.rb`](../packaging/homebrew/cuni.rb) — points at the **v0.10.0** release tarballs, with SHA-256 values taken from the release `CHECKSUMS.txt`.
+SoT formula: [`homebrew/Formula/cuni.rb`](../homebrew/Formula/cuni.rb) (mirrored at [`Formula/cuni.rb`](../Formula/cuni.rb) and [`packaging/homebrew/cuni.rb`](../packaging/homebrew/cuni.rb)) — installs the **prebuilt** **v0.10.0** release tarball (not a source build), with SHA-256 values from the release `CHECKSUMS.txt`.
 
 ```bash
-brew install --build-from-source ./packaging/homebrew/cuni.rb
+brew install --formula ./homebrew/Formula/cuni.rb
 ```

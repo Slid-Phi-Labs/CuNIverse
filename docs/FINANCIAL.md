@@ -1,5 +1,7 @@
 # CuNi Financial Division — Trust Provable, in all things
 
+**Install pin:** tag **v0.10.0** — `cargo install cuni` or `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`. Hosted verification SoT: **$0.05/check**.
+
 The Financial Division turns CuNi's exactness guarantee into audit
 infrastructure. The problem it solves is old and expensive: a financial law
 is stated once (in a spec, a spreadsheet, a regulator's PDF), then
@@ -134,7 +136,7 @@ ground truth: the types refuse to be approximate.
 
 ## Pricing
 
-Hosted verification: **$0.10/check** — submit a law and an implementation,
+Hosted verification: **$0.05/check** (Studio/site SoT; Lab dual-door meters may differ) — submit a law and an implementation,
 get back the signed receipt without running toolchains yourself. The
 `cuni` CLI itself is open source (AGPL-3.0-or-later) and the audit command
 runs fully locally.

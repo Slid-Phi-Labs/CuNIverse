@@ -3,13 +3,15 @@
 ## Setup
 
 ```bash
-git clone https://github.com/ceedot-rock/cuni.git
-cd cuni
+git clone https://github.com/Slid-Phi-Labs/CuNIverse.git
+cd CuNIverse
 cargo build
 cargo test
 ```
 
-Needs **Rust**, **python3**, **go**, and **node** for exactness/conformance.
+Canonical product tree: **Slid-Phi-Labs/CuNIverse** (historical clone URL `ceedot-rock/cuni` may still redirect). Pin installs at tag **v0.10.0**.
+
+Needs **Rust**, **python3** (falls back to `python` on Windows), **go**, and **node** for exactness/conformance.
 
 ## Before you PR
 

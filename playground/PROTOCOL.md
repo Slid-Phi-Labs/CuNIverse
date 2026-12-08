@@ -2,7 +2,7 @@
 
 **Canonical JSON:** https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json  
 **This document:** https://spl-cuni-studio.fly.dev/PROTOCOL.md  
-**Source:** https://github.com/ceedot-rock/cuni/blob/master/PROTOCOL.md
+**Source:** https://github.com/Slid-Phi-Labs/CuNIverse/blob/master/PROTOCOL.md
 
 CuNi is 53 targets. One program. Same stdout on every catalog seat, or the compiler refuses. That rule is the protocol.
 
@@ -12,7 +12,7 @@ A CuNi program with no `ext` blocks **emits and runs** on every language in the 
 
 `cuni run` evaluates in-process (no emit). That runner is a **seat**: `cuni check` also runs it and refuses if it diverges from catalog gold. Programs with `ext` skip the in-process seat (they already left the portable core).
 
-Native seats today: Python, Go, JavaScript, TypeScript, C, C++, Rust. Other catalog ids still emit+run (Python lowering until that seat is native). `--receipt` records `native` vs `lowering`.
+Native seats today: Python, Go, JavaScript, TypeScript, C, C++, Rust, Ruby, Lua, Solidity (plus Java/SQL and other quality natives in the catalog). Install tag: **v0.10.0**. Other catalog ids still emit+run (Python lowering until that seat is native). `--receipt` records `native` vs `lowering`.
 
 A citizen receipt (`cuni check --receipt`) carries `source_hash`: SHA-256 of the `.cuni` bytes. The program is that hash, not the path. Agent-Rider refuses register if a claimed hash does not match the source.
 
@@ -76,6 +76,6 @@ Formulas, fills, and order. Not Combined GC. Not host xz.
 | Protocol (lab site) | https://www.slidphilabs.com/.well-known/cuni-protocol.json |
 | Agent-Rider MCP | https://agentrider.fly.dev/api/mcp |
 | Agent-Rider card | https://agentrider.fly.dev/.well-known/agent.json |
-| GitHub | https://github.com/ceedot-rock/cuni |
+| GitHub | https://github.com/Slid-Phi-Labs/CuNIverse |
 
 Not an RFC. Not an MCP server by itself. This is the exactness protocol agents and humans can fetch.

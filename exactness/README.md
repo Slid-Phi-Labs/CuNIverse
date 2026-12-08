@@ -33,15 +33,32 @@ verdict.detail        # plain-words explanation, always present
 Optional: `submit(source, seats=["py", "js"], timeout=30)` to pick
 languages or change the per-language time limit.
 
-## What the tests prove (all measured, nothing assumed)
+Default seat *candidates* are `py, js, rb, lua, c, cpp`. The skill runs
+only those whose toolchain is on the machine (`python3` falls back to
+`python`); the rest are listed in `skipped`.
 
-10 tests, all passing (`pytest test_exactness.py` — 10 passed, ~3 seconds):
+## Compiler discovery
+
+The skill resolves the CuNi binary in this order:
+
+1. `$CUNI_BIN`
+2. `<repo>/target/release/cuni` (`.exe` on Windows), then `target/debug/`
+3. `cuni` on `PATH`
+
+Install the compiler with `cargo install cuni` (or build this repo so
+`target/release/cuni` exists). Without a binary, e2e tests skip; synthetic
+tests still run.
+
+## What the tests prove
+
+`pytest test_exactness.py` — e2e cases need a real `cuni` binary; synthetic
+cases (divergence, timeout, empty source, diffs) always run:
 
 - A small program across Python + JavaScript comes back **EXACT**, and the
   test recomputes both fingerprints itself rather than trusting the skill.
-- A decimal-money program across Python, JavaScript, Ruby, and Lua comes
-  back **EXACT** with matching fingerprints — real money math, identical
-  in four languages.
+- A decimal-money program across the locally available subset of
+  Python / JavaScript / Ruby / Lua comes back **EXACT** with matching
+  fingerprints — seats without a toolchain are skipped, never faked.
 - Forced divergence (one seat printing `HELLO` instead of `hello`) comes
   back **REFUSE**, names the divergent seat, and the diff shows the exact
   differing line.
@@ -52,16 +69,12 @@ languages or change the per-language time limit.
 - A hanging program is cut off at the timeout (2s in the test) and
   reported, instead of hanging the whole run.
 
-Live smoke test just now: the sample program across all six local seats
-(Python, JavaScript, Ruby, Lua, C, C++) — **EXACT, byte-identical
-everywhere.**
-
 ## Honest limits
 
 - It can only verify languages whose tools are installed where it runs.
-  Here that's six; the full CuNi catalog is bigger.
+  Default candidates are six; the full CuNi catalog is bigger.
 - It compares program output, not behavior over time — a program that
   reads the clock or the network can differ run to run for reasons that
   aren't bugs. Deterministic programs are the sweet spot.
-- The skill needs the CuNi compiler present at its known location; if
-  it's missing you get a clean REFUSE explaining that.
+- The skill needs a resolvable CuNi compiler; if it's missing you get a
+  clean REFUSE explaining that (and e2e pytest cases skip).

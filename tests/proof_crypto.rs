@@ -12,6 +12,8 @@
 //! Toolchain dirs are not on the default PATH, so PATH is extended for the
 //! child commands. No mocked toolchains, no skipped asserts.
 
+mod common;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -20,15 +22,15 @@ fn cuni_bin() -> PathBuf {
 }
 
 /// PATH with the real Go and Rust toolchains prepended.
-fn toolchain_path() -> String {
-    let home = std::env::var("HOME").expect("HOME must be set");
-    let go_bin = format!("{}/toolchains/go/bin", home);
-    let rs_bin = format!(
-        "{}/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin",
-        home
-    );
-    let old = std::env::var("PATH").unwrap_or_default();
-    format!("{}:{}:{}", go_bin, rs_bin, old)
+fn toolchain_path() -> std::ffi::OsString {
+    let home = common::home_dir();
+    let extra = [
+        home.join("toolchains").join("go").join("bin"),
+        home.join(".rustup").join("toolchains").join("stable-x86_64-unknown-linux-gnu").join("bin"),
+    ];
+    let mut paths: Vec<std::path::PathBuf> = extra.into_iter().collect();
+    paths.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
+    common::join_path_env(paths)
 }
 
 /// Gold stdout: FNV-1a 32 of "hello", "", "foobar", then the RSA verify

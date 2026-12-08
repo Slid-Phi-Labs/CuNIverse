@@ -1,24 +1,22 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Homebrew formula for CuNi — installs the prebuilt release binary, NOT a
-# source/cargo build (agents and CI should not need rustup).
+# frozen_string_literal: true
+
+# CuNi — prebuilt binary formula (no Rust toolchain needed).
 #
-# PER-RELEASE CHECKLIST (do this every release):
-#   1. Bump `version` below to the new version.
-#   2. After the `release` GitHub workflow finishes, fill in each `sha256`
-#      from the release's CHECKSUMS.txt
-#      (https://github.com/ceedot-rock/cuni/releases/download/v<version>/CHECKSUMS.txt).
-#   3. `brew audit --strict cuni` and `brew test cuni` before pushing.
+# Canonical install:
+#   brew install ceedot-rock/cuni/cuni
 #
-# NOTE: this file lives in the main repo for now. Once a tap exists
-# (github.com/ceedot-rock/homebrew-tap — NOT created yet), move it there
-# and point install docs at `brew install ceedot-rock/tap/cuni`.
+# Per-release checklist (maintainer):
+#   1. Tag vX.Y.Z on ceedot-rock/cuni → release.yml publishes
+#      cuni-X.Y.Z-{aarch64,x86_64}-{apple-darwin,unknown-linux-gnu}.tar.gz + CHECKSUMS.txt
+#   2. Bump `version` below and paste the four sha256 lines from CHECKSUMS.txt
+#   3. Commit + push here.
+
 class Cuni < Formula
-  desc "CuNi (Code:uNiTY) — one source, exact on every target or refuse"
-  homepage "https://github.com/ceedot-rock/cuni"
+  desc "CuNi — write once, print many languages; Python/Go/JS must match"
+  homepage "https://spl-cuni-studio.fly.dev/"
   version "0.10.0"
   license "AGPL-3.0-or-later"
 
-  # UPDATE PER RELEASE — see checklist above.
   on_macos do
     on_arm do
       url "https://github.com/ceedot-rock/cuni/releases/download/v0.10.0/cuni-0.10.0-aarch64-apple-darwin.tar.gz"
@@ -46,6 +44,6 @@ class Cuni < Formula
   end
 
   test do
-    assert_match "cuni #{version}", shell_output("#{bin}/cuni version")
+    assert_match "cuni 0.10.0", shell_output("#{bin}/cuni version")
   end
 end

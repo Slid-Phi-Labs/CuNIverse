@@ -10,16 +10,17 @@ use std::process::{Command, ExitCode};
 use std::time::Duration;
 
 pub fn cmd_bank(args: &[String]) -> ExitCode {
-    if args.is_empty() || args[0] == "--help" {
+    if args.is_empty() || args[0] == "--help" || args[0] == "-h" {
         eprintln!(
             "cuni bank paste <file> --from py --to <id> [-o out]\n\
              Arm of CuNi. See docs/BANK.md."
         );
-        return ExitCode::FAILURE;
+        // CI runs `cuni bank --help` and requires exit 0 (SUCCESS).
+        return ExitCode::SUCCESS;
     }
     if args[0] != "paste" {
         eprintln!("cuni bank: unknown `{}` — want `paste`", args[0]);
-        return ExitCode::FAILURE;
+        return ExitCode::from(2);
     }
     let mut input = None;
     let mut from = None;
@@ -42,7 +43,7 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
             }
             s if s.starts_with('-') => {
                 eprintln!("cuni bank: unknown flag `{s}`");
-                return ExitCode::FAILURE;
+                return ExitCode::from(2);
             }
             _ => {
                 input = Some(args[i].clone());
@@ -52,12 +53,12 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
     }
     let Some(input) = input else {
         eprintln!("cuni bank paste: missing file");
-        return ExitCode::FAILURE;
+        return ExitCode::from(2);
     };
     let from = from.unwrap_or_else(|| "py".into());
     let Some(to) = to else {
         eprintln!("cuni bank paste: --to <id> required");
-        return ExitCode::FAILURE;
+        return ExitCode::from(2);
     };
     if from != "py" && from != "cuni" {
         eprintln!("cuni bank: refuse --from {from} — v1 is py|cuni (docs/BANK.md)");

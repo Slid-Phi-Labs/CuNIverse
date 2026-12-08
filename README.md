@@ -53,7 +53,7 @@ That turns exactness into working infrastructure:
 - **Exact money math** — the `dec` type: fixed-point decimals (scale 10⁴, truncation toward zero), same stdout on the 11 `dec` seats (Python, Rust, Go, JavaScript, TypeScript, C, C++, Ruby, Lua, Java, SQL) plus solc-compiled Solidity. See `examples/proof-decimal/` and `docs/DECIMAL.md`.
 - **Exact timestamps** — the `time` type: int64 unix epochs, UTC only, strict ISO-8601 literals, `time ± int` / `time − time` arithmetic, `parse_time` / `add_seconds` / `days_between` — settlement, vesting, and expiries with byte-identical stdout on the 11 `time` seats (Python, Rust, Go, JavaScript, TypeScript, C, C++, Ruby, Lua, Java, SQL). The money-types pair with `dec`. See `examples/proof-time/` and `docs/TIME.md`.
 - **Standard library, wave 1** — JSON parse/emit (canonical form), unix timestamps, string ops, SHA-256: same behavior on every seat, honest refusals where a seat can't be exact. See `docs/STDLIB.md`.
-- **Financial Division — `cuni audit`** — state a money law once as `.cuni`; prove a foreign implementation (the bank's Java, the auditor's Python, a SQL script) prints byte-identical stdout to the proven gold, and file a signed JSON receipt. Gold gate runs the money seats (py, rs, go, java, sql); impls run by extension (.py/.go/.rs/.java/.sql). PASS or REFUSE is always filed — a failed gate never passes, refusals are signed and fileable too. `cuni audit --gen-key` mints the auditor's Ed25519 receipt-signing key. Three worked laws: tiered fees, interest accrual (`dec` × `time`), marginal withholding — see `examples/finance/` and `docs/FINANCIAL.md`. Hosted verification $0.10/check.
+- **Financial Division — `cuni audit`** — state a money law once as `.cuni`; prove a foreign implementation (the bank's Java, the auditor's Python, a SQL script) prints byte-identical stdout to the proven gold, and file a signed JSON receipt. Gold gate runs the money seats (py, rs, go, java, sql); impls run by extension (.py/.go/.rs/.java/.sql). PASS or REFUSE is always filed — a failed gate never passes, refusals are signed and fileable too. `cuni audit --gen-key` mints the auditor's Ed25519 receipt-signing key. Three worked laws: tiered fees, interest accrual (`dec` × `time`), marginal withholding — see `examples/finance/` and `docs/FINANCIAL.md`. Hosted verification $0.05/check (Studio/site SoT; Lab dual-door meters may differ).
 - **Onchain Division — six chain emitters** — one law, six chains: `--emit-ink` (Polkadot/Substrate), `--emit-move` (Aptos/Sui), `--emit-vyper` (EVM), `--emit-cairo` (Starknet), `--emit-clarity` (Stacks), `--emit-cadence` (Flow). Each emits the pure logic core the gate proves plus the chain shell in the chain's idiom, in two delimited regions; `--emit-X-ref` writes the runnable reference (Rust via `rustc` for ink!, Python for the rest) the gate proves byte-identical to gold. The fee-schedule law runs byte-identical on all six. Logic cores proven with real local toolchains; shells shape-asserted and snapshot-pinned, not compiled here (no chain toolchains on the check machine); nothing deployed. See `docs/ONCHAIN.md`. Profiles, not seats — the catalog stays 53 (50 + 3 onchain).
 
 <p align="center">
@@ -182,8 +182,12 @@ One program → Python / Go / JavaScript / Java / C / C++ / Rust — identical `
 
 **Requirements:** `python3`, `rustc`, `go`, `javac`/`java`, `sqlite3`, and `node` to run the default `cuni check` gate (py, rs, go, java, sql, js). The prebuilt binary needs no Rust toolchain.
 
+**Windows note:** the release *workflow* (`.github/workflows/release.yml`) builds five targets including `x86_64-pc-windows-msvc`. Shipped GitHub Release assets for **v0.10.0** are the four Linux/macOS tarballs; a Windows tarball lands when the next tagged release runs that matrix. Until then, on Windows use `cargo install cuni` / `cargo install --git … --tag v0.10.0` (MSVC or GNU Rust toolchain), or WSL with the Linux tarball / Homebrew-on-Linux path. There is no official `.msi` installer yet.
+
 ```bash
-# Prebuilt binary (recommended) — pick your platform tarball from
+# Prebuilt binary (recommended on Linux/macOS) — pick your platform tarball from
+# https://github.com/Slid-Phi-Labs/CuNIverse/releases  (canonical)
+# Historical asset host (same tags while redirect/mirror settles):
 # https://github.com/ceedot-rock/cuni/releases
 #   cuni-0.10.0-x86_64-unknown-linux-gnu.tar.gz
 #   cuni-0.10.0-aarch64-unknown-linux-gnu.tar.gz
@@ -193,19 +197,20 @@ tar xzf cuni-0.10.0-<target>.tar.gz
 ./cuni version   # -> cuni 0.10.0
 
 # or via cargo-binstall (installs the prebuilt binary, no rustup needed)
-cargo binstall --git https://github.com/ceedot-rock/cuni --version 0.10.0
+cargo binstall --git https://github.com/Slid-Phi-Labs/CuNIverse --version 0.10.0
+# fallback if the mirror only: --git https://github.com/ceedot-rock/cuni
 
-# Homebrew (tap not yet created; the formula tracks the prebuilt binary)
-# brew install ceedot-rock/tap/cuni
+# Homebrew (canonical one-liner; tap repo remains ceedot-rock/homebrew-cuni)
+brew install ceedot-rock/cuni/cuni
 
 # or clone and build from source (needs Rust stable)
-git clone https://github.com/ceedot-rock/cuni.git
-cd cuni
+git clone https://github.com/Slid-Phi-Labs/CuNIverse.git
+cd CuNIverse
 cargo build --release
 # binary: target/release/cuni
 ```
 
-Tap source: https://github.com/ceedot-rock/homebrew-cuni
+Tap source: https://github.com/ceedot-rock/homebrew-cuni · product tree: https://github.com/Slid-Phi-Labs/CuNIverse
 
 ## Quick start
 
@@ -215,10 +220,11 @@ cuni run examples/compute/fib.cuni
 # → 55
 # optional: emit a native seat instead
 cuni run examples/compute/fib.cuni --lang py
-# exactness gate — 53 entries, emit+run, identical stdout or refuse
+# default exactness gate — money seats (py, rs, go, java, sql, js)
 cuni check examples/full.cuni
-# → exactness: PASS (53 entries)   exit 0
-cuni check examples/full.cuni --only py,go,js,c,cpp,rs,rb,lua   # native seats
+# → exactness: PASS (N native seats)   exit 0
+cuni check examples/full.cuni --all                      # full 53-entry catalog
+cuni check examples/full.cuni --only py,go,js,c,cpp,rs,rb,lua   # native seats subset
 cuni check examples/casino/provably-fair-dice.cuni --only py,js,ts,c,cpp,sol  # + Solidity contract
 cuni check examples/compute --timeout 180
 cuni ingest impl.py -o impl.cuni                         # reverse, or refuse
@@ -226,7 +232,7 @@ cuni bank paste impl.py --from py --to js                # paste N, get X, prove
 cuni prove examples/full.cuni --against impl.py          # foreign code must match
 # → exactness: FAIL — …         exit 1
 
-cuni check examples/          # all .cuni under a directory
+cuni check examples/          # all .cuni under a directory (money seats each)
 cuni check examples/full.cuni --verbose --timeout 120
 
 # type errors include file:line:col (platform step 2)

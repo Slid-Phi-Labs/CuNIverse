@@ -12,6 +12,7 @@ Protocol v1.1.1 · Install: `cargo install cuni` · Studio: https://spl-cuni-stu
 - Hosted discovery files (`.well-known/cuni-protocol.json`, `protocol.json`, `agents.json`, `llms.txt`) now state the real 53-entry catalog instead of the stale 144 count.
 - Studio default `spend-control` is portable: the flagship law no longer uses `link`, so the money-seat gate and `--emit-all` pass. The `link` interop form remains in `examples/link.cuni` and the Agent pack.
 - Audited CI checks (version/license coherence, secret scan) — workflow staged; requires a token with `workflow` scope to land
+- **Windows release matrix honesty:** `.github/workflows/release.yml` builds five targets (Linux/macOS × x86_64/aarch64 **plus** `x86_64-pc-windows-msvc`). Shipped **v0.10.0** GitHub Release assets are still the four Linux/macOS tarballs; the Windows artifact appears on the next tag that runs that job. Docs that said “Linux/macOS only” were describing shipped assets, not the workflow.
 
 ---
 
@@ -28,7 +29,7 @@ The CLI is the frozen product surface; the API is a thin wrapper over it. No new
 - Native-only verdict: a seat counts toward PASS/FAIL only when its catalog mark is `native`. Lowering seats (m, vb, swift, hack, st) may run under `--all` for information but never flip the verdict.
 - Exit-code contract: 0 = exactness pass / success; 1 = refusal or divergence; 2 = usage error or missing toolchain. A divergence never shares an exit code with a usage error. A missing seat binary now reports `toolchain missing: <seat>` and exits 2.
 - Receipt contract (additive-only): adds `cuni_version` (pinned — a pass from one version is never read as a pass from another), `stdout_hash` (sha256 hex of the gold stdout), `seats_ran` (seat ids that actually executed); per-seat entries keep the `native`/`lowering` mark.
-- Release matrix (`.github/workflows/release.yml`): on tag push `v*`, builds release binaries for x86_64/aarch64 × Linux/macOS, packages `cuni-{version}-{target}.tar.gz` (binary at archive root, matching `[package.metadata.binstall]`), SHA256 checksums, attaches all four tarballs + checksums to the GitHub release. `cargo binstall` supported.
+- Release matrix (`.github/workflows/release.yml`): on tag push `v*`, builds release binaries for x86_64/aarch64 × Linux/macOS **and** `x86_64-pc-windows-msvc` (five targets). Packages `cuni-{version}-{target}.tar.gz` (binary at archive root, matching `[package.metadata.binstall]`), SHA256 checksums, attaches artifacts to the GitHub release. **v0.10.0 shipped assets** were the four Linux/macOS tarballs; Windows appears on the next tag that runs the matrix. `cargo binstall` supported.
 - `Formula/cuni.rb`: Homebrew formula installing the prebuilt binary tarball (not a source build); sha256 filled per release from the release CHECKSUMS.txt.
 
 ## [0.9.0] — 2026-10-02 — "Fewer words, more proof"
@@ -194,7 +195,8 @@ Top-50 native seats + honest catalog. Seven new native emitters — PHP, R, Perl
 
 ---
 
-[Unreleased]: https://github.com/ceedot-rock/cuni/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/ceedot-rock/cuni/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/ceedot-rock/cuni/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/ceedot-rock/cuni/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/ceedot-rock/cuni/releases/tag/v0.8.0
 [0.7.0]: https://github.com/ceedot-rock/cuni/releases/tag/v0.7.0

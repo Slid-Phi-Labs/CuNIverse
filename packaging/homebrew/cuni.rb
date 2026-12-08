@@ -2,8 +2,8 @@
 
 # CuNi — prebuilt binary formula (no Rust toolchain needed).
 #
-# Install:
-#   brew tap ceedot-rock/cuni && brew install cuni
+# Canonical install:
+#   brew install ceedot-rock/cuni/cuni
 #
 # Per-release checklist (maintainer):
 #   1. Tag vX.Y.Z on ceedot-rock/cuni → release.yml publishes

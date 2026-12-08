@@ -33,7 +33,8 @@ Definitions: `.grok/agents/*.md` (also `~/.grok/agents/`).
 
 ## Product facts
 
-- Repo: https://github.com/ceedot-rock/cuni
-- Install: `cargo install --git https://github.com/ceedot-rock/cuni --tag v0.1.6`
-- Exactness: `cuni check`
+- Repo: https://github.com/Slid-Phi-Labs/CuNIverse (historical: ceedot-rock/cuni)
+- Install: `cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0`
+- Exactness: `cuni check` (default money seats; `--all` = 53-entry catalog)
 - Flagship: `./examples/link/demo.sh`
+- Arms: seven — `ARMS.md` / `arms.json`

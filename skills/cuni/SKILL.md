@@ -20,7 +20,8 @@ standard interop mechanism and requires exactness before a policy can run.
 ## Install
 
 ```bash
-cargo add cuni    # 0.8.0 on crates.io
+cargo install cuni    # 0.10.0 on crates.io
+# or: cargo install --git https://github.com/Slid-Phi-Labs/CuNIverse --tag v0.10.0
 ```
 
 ## Check exactness
@@ -29,9 +30,15 @@ cargo add cuni    # 0.8.0 on crates.io
 cuni check path/to/contract.cuni
 ```
 
-`cuni check` compiles the contract for every catalog seat and compares stdout
-byte-for-byte. PASS means identical behavior everywhere. Any divergence is a
-refusal, not a warning.
+Default `cuni check` runs the **money seats** (py, rs, go, java, sql, js) —
+seats a normal install can actually run. Use `--all` for the full 53-entry
+catalog, or `--only id,id` to override. PASS means identical stdout on every
+**native** seat that ran; lowering seats are informational and never flip the
+verdict. Any divergence is a refusal, not a warning.
+
+Optional: the exactness Python skill (`exactness/cuni_exactness`) defaults to
+toolchain-filtered seats (`DEFAULT_SEATS`); money-seat CI uses the CLI gate
+above, not that skill list.
 
 ## Minimal example
 
