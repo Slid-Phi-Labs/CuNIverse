@@ -188,7 +188,7 @@ fn main() -> ExitCode {
         print_usage();
         return ex_usage();
     }
-    // Subcommands that own their --help (e.g. `cuni bank --help` → exit 2)
+    // Subcommands that own their --help (e.g. `cuni bank --help` → SUCCESS)
     // must see the flag after dispatch. Global --help/-h still prints usage.
     let sub_owns_help = matches!(
         args[0].as_str(),

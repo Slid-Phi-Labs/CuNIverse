@@ -10,12 +10,13 @@ use std::process::{Command, ExitCode};
 use std::time::Duration;
 
 pub fn cmd_bank(args: &[String]) -> ExitCode {
-    if args.is_empty() || args[0] == "--help" {
+    if args.is_empty() || args[0] == "--help" || args[0] == "-h" {
         eprintln!(
             "cuni bank paste <file> --from py --to <id> [-o out]\n\
              Arm of CuNi. See docs/BANK.md."
         );
-        return ExitCode::from(2);
+        // CI runs `cuni bank --help` and requires exit 0 (SUCCESS).
+        return ExitCode::SUCCESS;
     }
     if args[0] != "paste" {
         eprintln!("cuni bank: unknown `{}` — want `paste`", args[0]);
