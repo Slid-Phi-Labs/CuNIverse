@@ -1,7 +1,7 @@
 //! Shared helpers for integration proof tests.
 
-use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::ffi::{OsStr, OsString};
+use std::path::PathBuf;
 
 /// User home directory: `$HOME`, else `$USERPROFILE` (Windows).
 pub fn home_dir() -> PathBuf {
@@ -15,7 +15,7 @@ pub fn home_dir() -> PathBuf {
 pub fn join_path_env<I, P>(paths: I) -> OsString
 where
     I: IntoIterator<Item = P>,
-    P: AsRef<Path>,
+    P: AsRef<OsStr>,
 {
     std::env::join_paths(paths).expect("PATH entries contain valid path data")
 }
