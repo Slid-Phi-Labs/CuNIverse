@@ -4,23 +4,17 @@
 //! produce, and refuses everything else — never silently mistranslates.
 //!
 //! - `py`: CuNi-shaped Python: `def name(p: T, ...) -> T:` / `def name(p, ...):`
-//!   with `return`/`if`/`else`/`let`-style bodies, top-level `print(...)` /
-//!   `say(...)`, `def main():` unwrapped, the CuNi prelude (`say`, `range`,
-//!   `abs`, `min`, `max`, `_cuni_slice`, `_cuni_div`, imports, classes,
-//!   `if __name__ == "__main__":`) skipped. Types int/str/bool/float map;
-//!   anything else refuses. Untyped params default to int (v1 behavior).
-//! - `go`: `func name(p T, ...) T { return e; if c { ... }; x := e; say(e) }`
-//!   inside `func main()`. Go int/string/bool/float64 map to CuNi
-//!   int/str/bool/float. Generics, `(T, error)` fallible sigs, loops,
-//!   `panic`, `switch` refuse.
-//! - `js`/`ts`/`mjs`/`cjs`: `function name(p, ...) { return e; if (c) {...} }`,
-//!   `const x = e;`, `say(e);` inside `function main()`. The JS backend is
-//!   untyped, so param/return types are RECOVERED by call-site inference:
-//!   each argument at every call site is classified (literals, constructor
-//!   normalizations, binding types), and a parameter takes the unique type
-//!   all its call sites agree on; return type comes from `return`
-//!   expressions. Uninferrable (no call sites, mixed types) refuses —
-//!   never defaulted, never guessed.
+//!   with `return`/`if`/`elif`/`else`/`while` (→ `whl`) bodies, top-level
+//!   `print`/`say`, multiple defs + `main` unwrapped. Reassigned names →
+//!   `mut`. Prelude imports/classes/`if __name__` skipped. Types
+//!   int/str/bool/float map. Still refuse: non-prelude import, class, try,
+//!   with, async, f-strings, `*args`/`**kwargs`, `for`.
+//! - `go`: `func name(p T, ...) T { return e; if / else if; x := e; say(e) }`
+//!   in `package main` / `func main()`. Still refuse: `go`/`chan`/`for`/
+//!   `range`/`select`/`panic`/`switch`, non-main packages.
+//! - `js`/`ts`/`mjs`/`cjs`: `function`s + `main`, `if`/`else if`, `const`/
+//!   `let`/`var`; call-site type recovery. Still refuse: require/import,
+//!   async, class, template literals / `${`.
 //! - `c`/`cpp`: `static Val name(Val p, ...) { return <cuni_*>(...); if (...){} }`,
 //!   `Val x = e;`, `cuni_say(e);` inside `int main(void)`. Everything is
 //!   `Val`, so the same call-site inference recovers CuNi types;
@@ -72,9 +66,32 @@ use crate::langs;
 // public entry
 // ---------------------------------------------------------------------------
 
+/// True when `seat` is a declared ingest id (`cuni`, catalog seats, or mjs/cjs).
+pub fn is_ingest_seat(seat: &str) -> bool {
+    seat == "cuni" || seat == "mjs" || seat == "cjs" || langs::find(seat).is_some()
+}
+
+/// Ingest from a path, forcing seat id (ignores extension). Used by `cuni in --from` / bank.
+pub fn ingest_from(path: &Path, seat: &str) -> Result<String, String> {
+    let src = std::fs::read_to_string(path).map_err(|e| {
+        format!(
+            "ingest: refuse IO — couldn't read {}: {}",
+            path.display(),
+            e
+        )
+    })?;
+    ingest_source(&src, seat)
+}
+
+/// Ingest by file extension (`.cuni` passthrough; `.mjs`/`.cjs` → js).
 pub fn ingest_file(path: &Path) -> Result<String, String> {
-    let src = std::fs::read_to_string(path)
-        .map_err(|e| format!("couldn't read {}: {}", path.display(), e))?;
+    let src = std::fs::read_to_string(path).map_err(|e| {
+        format!(
+            "ingest: refuse IO — couldn't read {}: {}",
+            path.display(),
+            e
+        )
+    })?;
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -89,24 +106,37 @@ pub fn ingest_file(path: &Path) -> Result<String, String> {
     } else {
         ext.as_str()
     };
+    ingest_source(&src, seat)
+}
+
+/// Lower `src` declared as `seat` into `.cuni` text, or refuse with taxonomy codes.
+pub fn ingest_source(src: &str, seat: &str) -> Result<String, String> {
+    let seat = if seat == "mjs" || seat == "cjs" {
+        "js"
+    } else {
+        seat
+    };
+    if seat == "cuni" {
+        return Ok(src.to_string());
+    }
     let cuni = match langs::find(seat).map(|l| l.id) {
-        Some("py") => ingest_py(&src)?,
-        Some("go") => ingest_go(&src)?,
-        Some("js") | Some("ts") => ingest_js(&src)?,
-        Some("c") | Some("cpp") => ingest_c(&src)?,
-        Some("rs") => ingest_rs(&src)?,
-        Some("rb") => ingest_rb(&src)?,
-        Some("lua") => ingest_lua(&src)?,
-        Some("sol") => ingest_sol(&src)?,
-        Some("java") => ingest_java(&src)?,
-        Some("awk") => ingest_awk(&src)?,
-        Some("pl") => ingest_pl(&src)?,
-        Some("sh") => ingest_sh(&src)?,
-        Some("sql") => ingest_sql(&src)?,
-        Some(id) => ingest_lowering(&src, id)?,
+        Some("py") => ingest_py(src)?,
+        Some("go") => ingest_go(src)?,
+        Some("js") | Some("ts") => ingest_js(src)?,
+        Some("c") | Some("cpp") => ingest_c(src)?,
+        Some("rs") => ingest_rs(src)?,
+        Some("rb") => ingest_rb(src)?,
+        Some("lua") => ingest_lua(src)?,
+        Some("sol") => ingest_sol(src)?,
+        Some("java") => ingest_java(src)?,
+        Some("awk") => ingest_awk(src)?,
+        Some("pl") => ingest_pl(src)?,
+        Some("sh") => ingest_sh(src)?,
+        Some("sql") => ingest_sql(src)?,
+        Some(id) => ingest_lowering(src, id)?,
         None => {
             return Err(format!(
-                "ingest: refuse unknown seat `.{ext}` — no catalog language maps to it"
+                "ingest: refuse UNKNOWN_SEAT — `{seat}` is not a catalog language"
             ))
         }
     };
@@ -124,9 +154,10 @@ fn self_check(cuni_src: &str) -> Result<(), String> {
         std::process::id(),
         std::thread::current().id()
     ));
-    std::fs::write(&path, cuni_src).map_err(|e| format!("ingest: self-check write failed: {e}"))?;
-    let r = crate::check::load_program(&path)
-        .map_err(|e| format!("ingest: produced .cuni failed the CuNi front-end — refusing: {e}"));
+    std::fs::write(&path, cuni_src).map_err(|e| format!("ingest: refuse IO — self-check write failed: {e}"))?;
+    let r = crate::check::load_program(&path).map_err(|e| {
+        format!("ingest: refuse SELF_CHECK — produced .cuni failed the CuNi front-end: {e}")
+    });
     let _ = std::fs::remove_file(&path);
     r.map(|_| ())
 }
@@ -220,6 +251,11 @@ fn tokenize(src: &str, hash_comments: bool, ruby_interp: bool) -> Result<Vec<Tok
                 i += 1;
             }
             continue;
+        }
+        if c == '`' {
+            return Err(
+                "ingest: refuse OUTSIDE_SUBSET — template literal / backtick string".into(),
+            );
         }
         if c == '"' {
             i += 1;
@@ -900,7 +936,11 @@ fn brace_depth_delta(stripped_line: &str) -> i32 {
     d
 }
 
-/// Split `if COND { ... } [else { ... }]` into (cond, then_body, else_body?).
+/// Split `if COND { ... } [else { ... } | else if …]` into
+/// (cond, then_body, else_body?).
+///
+/// `else if …` becomes an else body whose text is the remaining `if …`
+/// statement (brace-languages re-parse it as a nested if → CuNi `els` + `if`).
 fn split_if(chunk: &str) -> Result<(String, String, Option<String>), String> {
     let t = chunk.trim();
     let rest = t
@@ -942,12 +982,24 @@ fn split_if(chunk: &str) -> Result<(String, String, Option<String>), String> {
     let after = rest[after_idx..].trim();
     let else_body = if let Some(r2) = after.strip_prefix("else") {
         let r2 = r2.trim_start();
-        let b2 = r2.find('{').ok_or("ingest: bad else")?;
-        let (eb, after2_idx) = extract_braced(r2, b2)?;
-        if !r2[after2_idx..].trim().is_empty() {
-            return Err("ingest: bad trailing after else".into());
+        // `else if …` / `else if(…` — nest the remaining if as the else stmt.
+        if r2.starts_with("if")
+            && (r2.len() == 2
+                || r2[2..]
+                    .chars()
+                    .next()
+                    .map(|c| c.is_whitespace() || c == '(')
+                    .unwrap_or(false))
+        {
+            Some(r2.to_string())
+        } else {
+            let b2 = r2.find('{').ok_or("ingest: bad else")?;
+            let (eb, after2_idx) = extract_braced(r2, b2)?;
+            if !r2[after2_idx..].trim().is_empty() {
+                return Err("ingest: bad trailing after else".into());
+            }
+            Some(eb)
         }
-        Some(eb)
     } else if after.is_empty() {
         None
     } else {
@@ -1096,6 +1148,25 @@ fn go_type_to_cuni(t: &str) -> Result<String, String> {
 }
 
 fn ingest_go(src: &str) -> Result<String, String> {
+    // Non-main packages are outside the CuNi-shaped subset (emit always uses main).
+    for line in src.lines() {
+        let t = line.trim();
+        if t.is_empty() || t.starts_with("//") {
+            continue;
+        }
+        if let Some(rest) = t.strip_prefix("package ") {
+            let pkg = rest.split_whitespace().next().unwrap_or("");
+            if pkg != "main" {
+                return Err(format!(
+                    "ingest: refuse OUTSIDE_SUBSET — Go package `{pkg}` (only `package main`)"
+                ));
+            }
+        }
+        break; // package is the first non-comment token in a Go file
+    }
+    if src.contains("chan ") || src.contains("\tchan ") || src.contains(" chan{") {
+        return Err("ingest: refuse OUTSIDE_SUBSET — Go channel (`chan`)".into());
+    }
     let funcs = extract_funcs(src, "func ")?;
     let mut out = String::new();
     let mut main_body = None;
@@ -1200,9 +1271,20 @@ fn go_stmt(chunk: &str, indent: usize) -> Result<Vec<String>, String> {
         v.push(format!("{pad}end"));
         return Ok(v);
     }
-    for bad in ["for ", "switch ", "select ", "go ", "defer ", "panic("] {
+    for bad in [
+        "for ",
+        "switch ",
+        "select ",
+        "go ",
+        "defer ",
+        "panic(",
+        "range ",
+    ] {
         if t.starts_with(bad) {
-            return Err(format!("ingest: refuse Go `{bad}` (outside subset)"));
+            let label = bad.trim();
+            return Err(format!(
+                "ingest: refuse OUTSIDE_SUBSET — Go `{label}`"
+            ));
         }
     }
     if let Some(rest) = t.strip_prefix("return ") {
@@ -2635,6 +2717,29 @@ fn split_top_delim(s: &str, delim: char) -> Vec<String> {
 }
 
 fn ingest_js(src: &str) -> Result<String, String> {
+    for line in src.lines() {
+        let t = line.trim();
+        if t.is_empty() || t.starts_with("//") {
+            continue;
+        }
+        if t.starts_with("import ")
+            || t.starts_with("import{")
+            || t.starts_with("import*")
+            || t.starts_with("require(")
+        {
+            return Err(format!(
+                "ingest: refuse OUTSIDE_SUBSET — JS `{t}` (import/require outside subset)"
+            ));
+        }
+        if t.starts_with("async ") {
+            return Err("ingest: refuse OUTSIDE_SUBSET — JS `async`".into());
+        }
+    }
+    if src.contains("${") {
+        return Err(
+            "ingest: refuse OUTSIDE_SUBSET — JS template interpolation `${`".into(),
+        );
+    }
     let funcs = extract_funcs(src, "function ")?;
     let main = funcs
         .iter()
@@ -2779,10 +2884,27 @@ fn js_stmt(chunk: &str, indent: usize) -> Result<Vec<String>, String> {
         v.push(format!("{pad}end"));
         return Ok(v);
     }
-    for bad in ["for ", "while ", "switch ", "try ", "throw ", "class "] {
+    for bad in [
+        "for ",
+        "while ",
+        "switch ",
+        "try ",
+        "throw ",
+        "class ",
+        "async ",
+        "await ",
+        "import ",
+        "export ",
+    ] {
         if t.starts_with(bad) {
-            return Err(format!("ingest: refuse JS `{bad}` (outside subset)"));
+            let label = bad.trim();
+            return Err(format!(
+                "ingest: refuse OUTSIDE_SUBSET — JS `{label}`"
+            ));
         }
+    }
+    if t.starts_with("require(") {
+        return Err("ingest: refuse OUTSIDE_SUBSET — JS `require`".into());
     }
     if let Some(rest) = t.strip_prefix("return ") {
         let e = XP::new(rest.trim(), ELang::Js)?.expr()?.to_cuni();
@@ -3261,6 +3383,33 @@ const PY_PRELUDE_SKIP: &[&str] = &[
     "sha256",
 ];
 
+/// Modules CuNi's Python emitter may import; stranger imports refuse.
+const PY_PRELUDE_IMPORT_ROOTS: &[&str] = &[
+    "__future__",
+    "sys",
+    "typing",
+    "dataclasses",
+    "abc",
+    "enum",
+    "json",
+    "urllib",
+    "hashlib",
+];
+
+fn py_is_prelude_import(stripped: &str) -> bool {
+    let root = if let Some(rest) = stripped.strip_prefix("from ") {
+        rest.split_whitespace().next().unwrap_or("")
+    } else if let Some(rest) = stripped.strip_prefix("import ") {
+        rest.split(|c: char| c == ',' || c.is_whitespace())
+            .next()
+            .unwrap_or("")
+    } else {
+        return false;
+    };
+    let root = root.split('.').next().unwrap_or(root);
+    PY_PRELUDE_IMPORT_ROOTS.contains(&root)
+}
+
 fn py_type_to_cuni(t: &str) -> Option<String> {
     match t.trim() {
         "int" => Some("int".into()),
@@ -3277,14 +3426,36 @@ fn indent_of(line: &str) -> usize {
 
 fn ingest_py(src: &str) -> Result<String, String> {
     let lines: Vec<&str> = src.lines().collect();
-    let (stmts, _) = py_block(&lines, 0, 0)?;
-    Ok(stmts.join("\n") + "\n")
+    let mut out = Vec::new();
+    let mut bound: HashMap<String, usize> = HashMap::new();
+    py_block(&lines, 0, 0, &mut out, &mut bound)?;
+    Ok(out.join("\n") + "\n")
+}
+
+/// Rewrite a prior `let` binding to `mut` when the name is reassigned.
+fn py_upgrade_mut(out: &mut [String], idx: usize) {
+    if idx == usize::MAX || idx >= out.len() {
+        return;
+    }
+    let line = &out[idx];
+    let trimmed = line.trim_start();
+    if let Some(rest) = trimmed.strip_prefix("let ") {
+        let pad = line.len() - trimmed.len();
+        out[idx] = format!("{}mut {}", " ".repeat(pad), rest);
+    }
 }
 
 /// Parse an indented Python block starting at line `i`; every statement in it
-/// must sit at exactly `ind` spaces. Returns (cuni lines, next line index).
-fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, usize), String> {
-    let mut out = Vec::new();
+/// must sit at exactly `ind` spaces. Appends CuNi lines to `out`. Returns next
+/// line index. `bound` maps name → `out` index of its `let`/`mut` (shared with
+/// `while` bodies so int counters upgrade to `mut`).
+fn py_block(
+    lines: &[&str],
+    mut i: usize,
+    ind: usize,
+    out: &mut Vec<String>,
+    bound: &mut HashMap<String, usize>,
+) -> Result<usize, String> {
     while i < lines.len() {
         let raw = lines[i];
         let stripped = raw.trim();
@@ -3304,17 +3475,20 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
             continue; // decorator
         }
         if stripped.starts_with("import ") || stripped.starts_with("from ") {
-            i += 1;
-            continue; // prelude imports
+            if py_is_prelude_import(stripped) {
+                i += 1;
+                continue;
+            }
+            return Err(format!(
+                "ingest: refuse OUTSIDE_SUBSET — Python `{stripped}` (import outside subset)"
+            ));
         }
         if stripped.starts_with("class ") {
             i = py_skip_block(lines, i, ind);
             continue;
         }
         if let Some(rest) = stripped.strip_prefix("def ") {
-            let (def_lines, ni) = py_def(lines, i, ind, rest)?;
-            out.extend(def_lines);
-            i = ni;
+            i = py_def(lines, i, ind, rest, out)?;
             continue;
         }
         if stripped == "if __name__ == \"__main__\":" || stripped == "if __name__ == '__main__':" {
@@ -3322,18 +3496,39 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
             continue;
         }
         if let Some(rest) = stripped.strip_prefix("if ") {
-            let (if_lines, ni) = py_if(lines, i, ind, rest)?;
-            out.extend(if_lines);
-            i = ni;
+            i = py_if(lines, i, ind, rest, out, bound)?;
             continue;
         }
-        if stripped.starts_with("for ") || stripped.starts_with("while ") {
+        if let Some(rest) = stripped.strip_prefix("while ") {
+            i = py_while(lines, i, ind, rest, out, bound)?;
+            continue;
+        }
+        if stripped.starts_with("for ") {
             return Err(format!(
-                "ingest: refuse Python loop (outside subset): {stripped}"
+                "ingest: refuse OUTSIDE_SUBSET — Python loop: {stripped}"
+            ));
+        }
+        if stripped.starts_with("try:")
+            || stripped.starts_with("try ")
+            || stripped.starts_with("with ")
+            || stripped.starts_with("async ")
+            || stripped.starts_with("await ")
+        {
+            return Err(format!(
+                "ingest: refuse OUTSIDE_SUBSET — Python `{stripped}`"
             ));
         }
         if stripped.starts_with("raise ") || stripped == "raise" {
-            return Err("ingest: refuse Python raise (outside subset)".into());
+            return Err("ingest: refuse OUTSIDE_SUBSET — Python raise".into());
+        }
+        if stripped.starts_with("f\"")
+            || stripped.starts_with("f'")
+            || stripped.contains(" f\"")
+            || stripped.contains(" f'")
+            || stripped.contains("(f\"")
+            || stripped.contains("(f'")
+        {
+            return Err("ingest: refuse OUTSIDE_SUBSET — Python f-string".into());
         }
         if stripped == "pass" {
             i += 1;
@@ -3341,6 +3536,11 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
         }
         let pad: String = " ".repeat(ind);
         if let Some(rest) = stripped.strip_prefix("return ") {
+            if rest.trim().starts_with('f')
+                && (rest.trim().starts_with("f\"") || rest.trim().starts_with("f'"))
+            {
+                return Err("ingest: refuse OUTSIDE_SUBSET — Python f-string".into());
+            }
             let e = XP::new(rest.trim(), ELang::Py)?.expr()?.to_cuni();
             out.push(format!("{pad}ret {e}"));
             i += 1;
@@ -3352,9 +3552,13 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
             continue;
         }
         if stripped.starts_with("print(") && stripped.ends_with(')') {
-            let e = XP::new(&stripped[6..stripped.len() - 1], ELang::Py)?
-                .expr()?
-                .to_cuni();
+            let inner = &stripped[6..stripped.len() - 1];
+            if inner.trim_start().starts_with('f')
+                && (inner.trim_start().starts_with("f\"") || inner.trim_start().starts_with("f'"))
+            {
+                return Err("ingest: refuse OUTSIDE_SUBSET — Python f-string".into());
+            }
+            let e = XP::new(inner, ELang::Py)?.expr()?.to_cuni();
             out.push(format!("{pad}say({e})"));
             i += 1;
             continue;
@@ -3367,14 +3571,25 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
             i += 1;
             continue;
         }
-        // binding: `x = e` or annotated `x: T = e`
+        // binding: `x = e` or annotated `x: T = e` — reassignment upgrades to mut
         if let Some((lhs, rhs)) = split_assign(stripped, ELang::Py)? {
             let lhs = lhs.split(':').next().unwrap_or("").trim();
             if !is_ident(lhs) {
                 return Err(format!("ingest: refuse Python binding `{lhs}`"));
             }
+            if rhs.trim_start().starts_with('f')
+                && (rhs.trim_start().starts_with("f\"") || rhs.trim_start().starts_with("f'"))
+            {
+                return Err("ingest: refuse OUTSIDE_SUBSET — Python f-string".into());
+            }
             let e = XP::new(&rhs, ELang::Py)?.expr()?.to_cuni();
-            out.push(format!("{pad}let {lhs} = {e}"));
+            if let Some(&idx) = bound.get(lhs) {
+                py_upgrade_mut(out, idx);
+                out.push(format!("{pad}{lhs} = {e}"));
+            } else {
+                bound.insert(lhs.to_string(), out.len());
+                out.push(format!("{pad}let {lhs} = {e}"));
+            }
             i += 1;
             continue;
         }
@@ -3386,13 +3601,17 @@ fn py_block(lines: &[&str], mut i: usize, ind: usize) -> Result<(Vec<String>, us
         }
         i += 1;
     }
-    Ok((out, i))
+    Ok(i)
 }
 
-/// Parse the indented body after a `def`/`if` header at `parent_ind` spaces.
-/// The body's indent is derived from its first content line (any width works);
-/// an empty body yields no lines.
-fn py_body(lines: &[&str], i: usize, parent_ind: usize) -> Result<(Vec<String>, usize), String> {
+/// Parse the indented body after a `def`/`if`/`while` header at `parent_ind`.
+fn py_body(
+    lines: &[&str],
+    i: usize,
+    parent_ind: usize,
+    out: &mut Vec<String>,
+    bound: &mut HashMap<String, usize>,
+) -> Result<usize, String> {
     let mut j = i;
     while j < lines.len() {
         let s = lines[j].trim();
@@ -3403,13 +3622,13 @@ fn py_body(lines: &[&str], i: usize, parent_ind: usize) -> Result<(Vec<String>, 
         break;
     }
     if j >= lines.len() {
-        return Ok((vec![], j));
+        return Ok(j);
     }
     let bi = indent_of(lines[j]);
     if bi <= parent_ind {
-        return Ok((vec![], j));
+        return Ok(j);
     }
-    py_block(lines, j, bi)
+    py_block(lines, j, bi, out, bound)
 }
 
 /// Skip a `def`/`class`/`if` block: everything indented deeper than `ind`.
@@ -3435,7 +3654,8 @@ fn py_def(
     i: usize,
     ind: usize,
     rest: &str,
-) -> Result<(Vec<String>, usize), String> {
+    out: &mut Vec<String>,
+) -> Result<usize, String> {
     // rest: `name(params) -> T:` or `name(params):`
     let rest = rest.strip_suffix(':').ok_or("ingest: bad Python def")?;
     let paren = rest.find('(').ok_or("ingest: bad Python def")?;
@@ -3448,12 +3668,17 @@ fn py_def(
     let ret_s = rest[close + 1..].trim();
     let ret_ann = ret_s.strip_prefix("->").map(|s| s.trim()).unwrap_or("");
     if PY_PRELUDE_SKIP.contains(&name) {
-        return Ok((vec![], py_skip_block(lines, i, ind)));
+        return Ok(py_skip_block(lines, i, ind));
     }
     let mut params = Vec::new();
     if !params_s.trim().is_empty() {
         for p in params_s.split(',') {
             let p = p.trim();
+            if p.starts_with('*') {
+                return Err(format!(
+                    "ingest: refuse OUTSIDE_SUBSET — Python `*args`/`**kwargs` (`{p}`)"
+                ));
+            }
             let (pn, ann) = match p.split_once(':') {
                 Some((n, a)) => (n.trim(), a.trim()),
                 None => (p, ""),
@@ -3464,8 +3689,9 @@ fn py_def(
             let ct = if ann.is_empty() {
                 "int".to_string()
             } else {
-                py_type_to_cuni(ann)
-                    .ok_or_else(|| format!("ingest: Python type `{ann}` outside subset"))?
+                py_type_to_cuni(ann).ok_or_else(|| {
+                    format!("ingest: refuse OUTSIDE_SUBSET — Python type `{ann}`")
+                })?
             };
             params.push(format!("{pn}: {ct}"));
         }
@@ -3473,52 +3699,78 @@ fn py_def(
     let ret = if ret_ann.is_empty() {
         "int".to_string()
     } else {
-        py_type_to_cuni(ret_ann)
-            .ok_or_else(|| format!("ingest: Python type `{ret_ann}` outside subset"))?
+        py_type_to_cuni(ret_ann).ok_or_else(|| {
+            format!("ingest: refuse OUTSIDE_SUBSET — Python type `{ret_ann}`")
+        })?
     };
-    let (body, ni) = py_body(lines, i + 1, ind)?;
+    // Fresh bound scope per def (main unwraps into caller out with its own bound).
+    let mut fb: HashMap<String, usize> = HashMap::new();
     if name == "main" {
-        // unwrap: CuNi is already top-level
-        return Ok((body, ni));
+        return py_body(lines, i + 1, ind, out, &mut fb);
     }
-    if !body.iter().any(|s| s.trim_start().starts_with("ret")) {
+    let pad: String = " ".repeat(ind);
+    let header_idx = out.len();
+    out.push(format!(
+        "{pad}def {name}({}) -> {ret} do",
+        params.join(", ")
+    ));
+    let ni = py_body(lines, i + 1, ind, out, &mut fb)?;
+    let has_ret = out[header_idx + 1..].iter().any(|s| s.trim_start().starts_with("ret"));
+    if !has_ret {
         return Err(format!(
             "ingest: refuse Python def `{name}` without return (v1 subset)"
         ));
     }
-    let pad: String = " ".repeat(ind);
-    let mut v = vec![format!(
-        "{pad}def {name}({}) -> {ret} do",
-        params.join(", ")
-    )];
-    v.extend(body);
-    v.push(format!("{pad}end"));
-    Ok((v, ni))
+    out.push(format!("{pad}end"));
+    Ok(ni)
 }
 
-fn py_if(lines: &[&str], i: usize, ind: usize, rest: &str) -> Result<(Vec<String>, usize), String> {
+fn py_if(
+    lines: &[&str],
+    i: usize,
+    ind: usize,
+    rest: &str,
+    out: &mut Vec<String>,
+    bound: &mut HashMap<String, usize>,
+) -> Result<usize, String> {
     let cond_s = rest.strip_suffix(':').ok_or("ingest: bad Python if")?;
     let c = XP::new(cond_s.trim(), ELang::Py)?.expr()?.to_cuni();
     let pad: String = " ".repeat(ind);
-    let (then_b, mut ni) = py_body(lines, i + 1, ind)?;
-    let mut v = vec![format!("{pad}if {c} do")];
-    v.extend(then_b);
-    // optional else:
+    out.push(format!("{pad}if {c} do"));
+    let mut ni = py_body(lines, i + 1, ind, out, bound)?;
+    // optional else / elif (elif → nested if under els)
     if ni < lines.len() {
         let raw = lines[ni];
         let stripped = raw.trim();
         if indent_of(raw) == ind && (stripped == "else:" || stripped.starts_with("elif ")) {
-            if stripped.starts_with("elif ") {
-                return Err("ingest: refuse Python elif (outside subset)".into());
+            out.push(format!("{pad}els"));
+            if let Some(elif_rest) = stripped.strip_prefix("elif ") {
+                ni = py_if(lines, ni, ind, elif_rest, out, bound)?;
+            } else {
+                ni = py_body(lines, ni + 1, ind, out, bound)?;
             }
-            let (else_b, ni2) = py_body(lines, ni + 1, ind)?;
-            v.push(format!("{pad}els"));
-            v.extend(else_b);
-            ni = ni2;
         }
     }
-    v.push(format!("{pad}end"));
-    Ok((v, ni))
+    out.push(format!("{pad}end"));
+    Ok(ni)
+}
+
+fn py_while(
+    lines: &[&str],
+    i: usize,
+    ind: usize,
+    rest: &str,
+    out: &mut Vec<String>,
+    bound: &mut HashMap<String, usize>,
+) -> Result<usize, String> {
+    let cond_s = rest.strip_suffix(':').ok_or("ingest: bad Python while")?;
+    let c = XP::new(cond_s.trim(), ELang::Py)?.expr()?.to_cuni();
+    let pad: String = " ".repeat(ind);
+    out.push(format!("{pad}whl {c} do"));
+    // Share `bound` so counters declared above upgrade to `mut` on reassignment.
+    let ni = py_body(lines, i + 1, ind, out, bound)?;
+    out.push(format!("{pad}end"));
+    Ok(ni)
 }
 
 // ---------------------------------------------------------------------------

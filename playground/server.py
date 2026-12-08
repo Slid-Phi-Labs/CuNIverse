@@ -182,18 +182,101 @@ def find_cuni() -> Path:
     env = os.environ.get("CUNI_BIN")
     if env and Path(env).is_file():
         return Path(env)
-    for rel in (
-        ROOT / "target" / "release" / "cuni",
-        ROOT / "target" / "debug" / "cuni",
-    ):
-        if rel.is_file():
-            return rel
+    names = ("cuni.exe", "cuni") if os.name == "nt" else ("cuni",)
+    roots = [ROOT / "target"]
+    cargo_td = os.environ.get("CARGO_TARGET_DIR")
+    if cargo_td:
+        roots.insert(0, Path(cargo_td))
+    for base in roots:
+        for kind in ("release", "debug"):
+            for name in names:
+                cand = base / kind / name
+                if cand.is_file():
+                    return cand
     which = shutil.which("cuni")
     if which:
         return Path(which)
     raise FileNotFoundError(
         "cuni binary not found — run `cargo build --release` or set CUNI_BIN"
     )
+
+
+_IN_EXT = {
+    "py": ".py",
+    "go": ".go",
+    "js": ".js",
+    "ts": ".ts",
+    "c": ".c",
+    "cpp": ".cpp",
+    "rs": ".rs",
+    "rb": ".rb",
+    "lua": ".lua",
+    "java": ".java",
+    "sol": ".sol",
+    "sql": ".sql",
+    "sh": ".sh",
+    "pl": ".pl",
+    "awk": ".awk",
+    "cuni": ".cuni",
+}
+
+
+def kingdom_in(source: str, from_lang: str, do_check: bool = False) -> dict:
+    """Run `cuni in` on pasted foreign source. Free Studio path — no meter."""
+    from_lang = (from_lang or "py").strip().lower()
+    if from_lang not in _IN_EXT:
+        return {
+            "ok": False,
+            "error": f"refuse UNKNOWN_SEAT — `{from_lang}` is not an ingest seat",
+            "cuni": None,
+            "receipt": None,
+            "arm": "kingdom",
+        }
+    cuni_bin = find_cuni()
+    with tempfile.TemporaryDirectory(prefix="cuni-in-") as td:
+        sandbox.own_workdir(td)
+        td_path = Path(td)
+        src_path = td_path / f"n{_IN_EXT[from_lang]}"
+        src_path.write_text(source, encoding="utf-8")
+        out_cuni = td_path / "out.cuni"
+        receipt_path = td_path / "n.in.receipt.json"
+        cmd = [
+            str(cuni_bin),
+            "in",
+            str(src_path),
+            "--from",
+            from_lang,
+            "-o",
+            str(out_cuni),
+        ]
+        if do_check:
+            cmd.extend(["--check", "--receipt", str(receipt_path)])
+        p = sandbox.run(cmd, td_path, TIMEOUT)
+        cuni_text = ""
+        if out_cuni.is_file():
+            cuni_text = out_cuni.read_text(encoding="utf-8")
+        receipt = None
+        if do_check and receipt_path.is_file():
+            try:
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                receipt = None
+        stdout = (p.stdout or "").strip()
+        stderr = (p.stderr or "").strip()
+        ok = p.returncode == 0
+        summary = stdout or stderr
+        if receipt and isinstance(receipt.get("summary"), str):
+            summary = receipt["summary"]
+        return {
+            "ok": ok,
+            "from": from_lang,
+            "check": bool(do_check),
+            "cuni": cuni_text or None,
+            "receipt": receipt,
+            "summary": summary,
+            "error": None if ok else (stderr or stdout or "cuni in refuse"),
+            "arm": "kingdom",
+        }
 
 
 def bank_paste(source: str, from_lang: str, to_lang: str) -> dict:
@@ -850,6 +933,33 @@ class Handler(SimpleHTTPRequestHandler):
             _run_sem.release()
             return self._json(200 if result.get("ok") else 422, result)
 
+        if path == "/api/in":
+            source = data.get("source")
+            if not isinstance(source, str) or not source.strip():
+                return self._json(400, {"ok": False, "error": "missing source"})
+            if len(source) > MAX_SOURCE:
+                return self._json(400, {"ok": False, "error": "source too large"})
+            frm = data.get("from") or data.get("frm") or "py"
+            do_check = bool(data.get("check"))
+            if not _run_sem.acquire(blocking=False):
+                return self._json(
+                    503,
+                    {"ok": False, "error": f"server busy (max {MAX_CONCURRENT} concurrent runs)"},
+                )
+            try:
+                result = kingdom_in(source, str(frm), do_check=do_check)
+            except FileNotFoundError as e:
+                _run_sem.release()
+                return self._json(503, {"ok": False, "error": str(e)})
+            except subprocess.TimeoutExpired:
+                _run_sem.release()
+                return self._json(504, {"ok": False, "error": f"timeout after {TIMEOUT}s"})
+            except Exception as e:  # noqa: BLE001
+                _run_sem.release()
+                return self._json(500, {"ok": False, "error": str(e)})
+            _run_sem.release()
+            return self._json(200 if result.get("ok") else 422, result)
+
         if path in ("/api/run", "/api/emit", "/api/check", "/api/exec"):
             source = data.get("source")
             if not isinstance(source, str) or not source.strip():
@@ -1401,6 +1511,7 @@ def main() -> None:
     print(f"CuNi Playground (hosted) → http://{display}:{port}/")
     print(f"  bind {host}:{port}  timeout={TIMEOUT}s  concurrent={MAX_CONCURRENT}")
     print("  POST /api/bank  paste N → emit X → prove (v1 --from py)")
+    print("  POST /api/in    Kingdom cuni in {source, from, check} → .cuni / receipt")
     print("  GET  /bank      Bank arm UI")
     print("  POST /api/run    emit + cuni check + stdout")
     print("  POST /api/exec   cuni run (in-process interpreter; same stdout, not the gate)")

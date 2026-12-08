@@ -26,6 +26,9 @@
 - Tag: cuni-bank-0.1.0
 - Not 53 ingest parsers. The deposit still runs the full 53-entry catalog gate.
 
+## Kingdom / In
+- API: POST https://spl-cuni-studio.fly.dev/api/in  {source, from:"py", check:true} → .cuni + receipt (Studio free)
+
 ## Smart contracts
 - Solidity seat: same CuNi source compiles to a human-readable, solc-verified EVM contract. No Python lowering.
 - CLI: cuni --emit-sol examples/casino/provably-fair-dice.cuni
