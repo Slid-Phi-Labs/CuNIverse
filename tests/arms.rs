@@ -157,3 +157,70 @@ fn arm_sections_are_not_empty() {
         );
     }
 }
+
+#[test]
+fn registry_lists_thirty_uses_mapped_to_real_arms() {
+    let reg = registry();
+    let uses = reg["uses"]
+        .as_array()
+        .expect("arms.json must have a `uses` array (jobs for CuNi, not new arms)");
+    assert_eq!(uses.len(), 30, "thirty ranked uses are part of the map");
+
+    let uses_doc = reg["uses_doc"]
+        .as_str()
+        .expect("arms.json must point at uses_doc");
+    assert_eq!(uses_doc, "docs/USES.md");
+    assert!(
+        root().join(uses_doc).exists(),
+        "uses_doc `{uses_doc}` must exist"
+    );
+
+    let page = read("ARMS.md");
+    assert!(
+        page.contains("docs/USES.md"),
+        "ARMS.md must link the uses page"
+    );
+    assert!(
+        page.contains("not arms") || page.contains("not an arm"),
+        "ARMS.md must say uses are not arms"
+    );
+
+    let arm_ids: Vec<&str> = arms(&reg).iter().map(|a| field(a, "id")).collect();
+    let mut ranks = Vec::new();
+    for use_case in uses {
+        let id = field(use_case, "id");
+        let title = field(use_case, "title");
+        let tier = field(use_case, "tier");
+        assert!(
+            matches!(tier, "A" | "B" | "C"),
+            "use `{id}` tier must be A/B/C"
+        );
+        let rank = use_case["rank"]
+            .as_u64()
+            .unwrap_or_else(|| panic!("use `{id}` needs numeric rank"));
+        ranks.push(rank);
+
+        let mapped = use_case["arms"]
+            .as_array()
+            .unwrap_or_else(|| panic!("use `{id}` needs arms[]"));
+        assert!(
+            !mapped.is_empty(),
+            "use `{id}` must map to at least one arm"
+        );
+        for a in mapped {
+            let aid = a.as_str().unwrap_or_else(|| panic!("use `{id}` arm id"));
+            assert!(
+                arm_ids.contains(&aid),
+                "use `{id}` maps to unknown arm `{aid}`"
+            );
+        }
+
+        let uses_md = read("docs/USES.md");
+        assert!(
+            uses_md.contains(title),
+            "docs/USES.md must name use `{id}` title `{title}`"
+        );
+    }
+    ranks.sort();
+    assert_eq!(ranks, (1..=30).collect::<Vec<_>>(), "ranks must be 1..=30");
+}

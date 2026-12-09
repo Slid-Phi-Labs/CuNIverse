@@ -80,5 +80,39 @@
     ],
     "law": "exact or refuse",
     "milestone": "universal ingest stranger CLI"
-  }
+  },
+  "uses_doc": "docs/USES.md",
+  "uses": [
+    {"id": "arn-grant-budget-gates", "rank": 1, "tier": "A", "title": "ArN grant budget gates", "arms": ["exactness", "audit", "studio"]},
+    {"id": "tollkeeper-meter-pack-pricing", "rank": 2, "tier": "A", "title": "Tollkeeper / meter pack pricing", "arms": ["audit", "bank", "studio"]},
+    {"id": "ci-money-seat-gate", "rank": 3, "tier": "A", "title": "CI money-seat gate", "arms": ["exactness", "tap"]},
+    {"id": "mcp-tool-allowlist-evaluator", "rank": 4, "tier": "A", "title": "MCP tool allowlist evaluator", "arms": ["exactness", "studio"]},
+    {"id": "warrant-attenuation-predicates", "rank": 5, "tier": "A", "title": "Warrant attenuation predicates", "arms": ["exactness", "audit"]},
+    {"id": "prove-chatgpt-rewrite-desk", "rank": 6, "tier": "A", "title": "Prove my ChatGPT rewrite desk", "arms": ["bank", "studio"]},
+    {"id": "awlpay-quote-fee-split", "rank": 7, "tier": "A", "title": "AwLPay quote fee split", "arms": ["onchain", "audit"]},
+    {"id": "multi-agent-settlement-split", "rank": 8, "tier": "A", "title": "Multi-agent settlement split", "arms": ["onchain", "exactness", "studio"]},
+    {"id": "outcome-bond-usdc-leg-math", "rank": 9, "tier": "A", "title": "Outcome Bond USDC leg math", "arms": ["onchain", "audit"]},
+    {"id": "fee-schedule-twin", "rank": 10, "tier": "A", "title": "Fee schedule twin", "arms": ["bank", "audit", "onchain"]},
+    {"id": "refund-chargeback-rules", "rank": 11, "tier": "B", "title": "Refund / chargeback rules", "arms": ["bank", "audit"]},
+    {"id": "interest-accrual-law", "rank": 12, "tier": "B", "title": "Interest accrual law", "arms": ["bank", "audit"]},
+    {"id": "fx-round-half-even-desk", "rank": 13, "tier": "B", "title": "FX round-half-even desk", "arms": ["audit", "exactness"]},
+    {"id": "loyalty-points-math", "rank": 14, "tier": "B", "title": "Loyalty points math", "arms": ["bank", "exactness"]},
+    {"id": "cap-table-dilution-scenarios", "rank": 15, "tier": "B", "title": "Cap table dilution scenarios", "arms": ["studio", "audit"]},
+    {"id": "vendor-sla-penalty-calculator", "rank": 16, "tier": "B", "title": "Vendor SLA penalty calculator", "arms": ["audit", "transparency"]},
+    {"id": "royalty-streaming-splits", "rank": 17, "tier": "B", "title": "Royalty / streaming splits", "arms": ["onchain", "audit"]},
+    {"id": "cross-chain-same-law-passport", "rank": 18, "tier": "B", "title": "Cross-chain same-law passport", "arms": ["onchain", "transparency"]},
+    {"id": "regulator-replay-kit", "rank": 19, "tier": "B", "title": "Regulator replay kit", "arms": ["transparency", "audit"]},
+    {"id": "disaster-recovery-parity-drill", "rank": 20, "tier": "B", "title": "Disaster recovery parity drill", "arms": ["exactness", "tap"]},
+    {"id": "tax-bracket-oracle", "rank": 21, "tier": "C", "title": "Tax bracket oracle", "arms": ["audit", "exactness"]},
+    {"id": "payroll-overtime-rules", "rank": 22, "tier": "C", "title": "Payroll overtime rules", "arms": ["bank", "audit"]},
+    {"id": "shipping-dimensional-weight", "rank": 23, "tier": "C", "title": "Shipping dimensional weight", "arms": ["bank", "exactness"]},
+    {"id": "insurance-deductible-coinsurance", "rank": 24, "tier": "C", "title": "Insurance deductible / coinsurance", "arms": ["audit", "transparency"]},
+    {"id": "dns-billing-quota-math", "rank": 25, "tier": "C", "title": "DNS / billing quota math", "arms": ["exactness", "audit"]},
+    {"id": "carbon-esg-factor-tables", "rank": 26, "tier": "C", "title": "Carbon / ESG factor tables", "arms": ["audit", "transparency"]},
+    {"id": "game-economy-pack", "rank": 27, "tier": "C", "title": "Game economy pack", "arms": ["studio", "bank"]},
+    {"id": "education-grading-curves", "rank": 28, "tier": "C", "title": "Education grading curves", "arms": ["bank", "studio"]},
+    {"id": "customs-tariff-line-calc", "rank": 29, "tier": "C", "title": "Customs / tariff line calc", "arms": ["audit", "exactness"]},
+    {"id": "medical-dosing-calculator", "rank": 30, "tier": "C", "title": "Medical dosing calculator", "arms": ["audit", "transparency", "exactness"]}
+  ]
 }
+
