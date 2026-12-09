@@ -1,0 +1,61 @@
+name: uses
+on:
+  push:
+    branches: [master]
+    paths:
+      - "examples/uses/**"
+      - ".github/workflows/uses.yml"
+      - ".github/actions/cuni-money-seat-gate/**"
+  pull_request:
+    paths:
+      - "examples/uses/**"
+      - ".github/workflows/uses.yml"
+      - ".github/actions/cuni-money-seat-gate/**"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tier-a-uses:
+    name: Tier A uses (money seats + gold)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ./.github/actions/cuni-money-seat-gate
+        with:
+          paths: examples/uses
+      - name: Gold stdout must match
+        run: |
+          set -euo pipefail
+          bin=./target/release/cuni
+          shopt -s nullglob
+          for gold in examples/uses/*.gold.txt examples/uses/*/*.gold.txt; do
+            base="${gold%.gold.txt}"
+            cuni="${base}.cuni"
+            if [ ! -f "$cuni" ]; then
+              # desk layout: .../law.gold.txt beside law.cuni
+              cuni="${base}.cuni"
+            fi
+            if [ ! -f "$cuni" ]; then
+              echo "missing law for gold $gold" >&2
+              exit 2
+            fi
+            echo "::group::gold $cuni"
+            "$bin" run "$cuni" | tr -d '\r' > /tmp/got.txt
+            tr -d '\r' < "$gold" > /tmp/want.txt
+            diff -u /tmp/want.txt /tmp/got.txt
+            echo "::endgroup::"
+          done
+      - name: Rewrite desk — ok PASS / bad REFUSE
+        run: |
+          set -euo pipefail
+          bin=./target/release/cuni
+          desk=examples/uses/06-prove-chatgpt-rewrite-desk
+          "$bin" prove "$desk/law.cuni" --against "$desk/foreign_ok.py"
+          if "$bin" prove "$desk/law.cuni" --against "$desk/foreign_bad.py"; then
+            echo "foreign_bad.py should REFUSE" >&2
+            exit 1
+          fi

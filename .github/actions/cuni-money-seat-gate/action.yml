@@ -1,0 +1,85 @@
+# Composite action: CI money-seat gate (Tier A use #3).
+# Builds cuni and requires identical stdout on py/go/js for listed paths.
+#
+# Example (other repos after installing cuni):
+#   - uses: Slid-Phi-Labs/CuNIverse/.github/actions/cuni-money-seat-gate@master
+#     with:
+#       paths: laws/fee.cuni
+name: CuNi money-seat gate
+description: cuni check on money seats (py/go/js) — exact or refuse
+
+inputs:
+  paths:
+    description: Space-separated .cuni files or directories
+    required: false
+    default: examples/uses
+  timeout:
+    description: Per-program run timeout in seconds
+    required: false
+    default: "120"
+  release:
+    description: Build release profile (true/false)
+    required: false
+    default: "true"
+  seats:
+    description: Comma-separated seats for --only
+    required: false
+    default: "py,go,js"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Setup Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: "1.22"
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Build cuni
+      shell: bash
+      run: |
+        if [ "${{ inputs.release }}" = "true" ]; then
+          cargo build --release --locked
+          echo "CUNI_BIN=${{ github.workspace }}/target/release/cuni" >> "$GITHUB_ENV"
+        else
+          cargo build --locked
+          echo "CUNI_BIN=${{ github.workspace }}/target/debug/cuni" >> "$GITHUB_ENV"
+        fi
+
+    - name: Money-seat exactness
+      shell: bash
+      run: |
+        set -euo pipefail
+        bin="$CUNI_BIN"
+        seats="${{ inputs.seats }}"
+        timeout="${{ inputs.timeout }}"
+        # Expand directories to *.cuni (one level + known nested law).
+        paths=()
+        # shellcheck disable=SC2086
+        for p in ${{ inputs.paths }}; do
+          if [ -d "$p" ]; then
+            while IFS= read -r -d '' f; do
+              paths+=("$f")
+            done < <(find "$p" -type f -name '*.cuni' -print0 | sort -z)
+          else
+            paths+=("$p")
+          fi
+        done
+        if [ "${#paths[@]}" -eq 0 ]; then
+          echo "money-seat gate: no .cuni paths" >&2
+          exit 2
+        fi
+        for f in "${paths[@]}"; do
+          echo "::group::cuni check --only ${seats} ${f}"
+          "$bin" check --timeout "$timeout" --only "$seats" "$f"
+          echo "::endgroup::"
+        done

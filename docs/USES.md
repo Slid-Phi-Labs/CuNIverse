@@ -12,18 +12,20 @@ meter), then brand demos, then long-shot verticals.
 
 ## Tier A - ship / sell next
 
-| Rank | Use | Primary arms |
-|------|-----|----------------|
-| 1 | ArN grant budget gates | Exactness, Audit, Studio |
-| 2 | Tollkeeper / meter pack pricing | Audit, Bank, Studio |
-| 3 | CI money-seat gate | Exactness, Tap |
-| 4 | MCP tool allowlist evaluator | Exactness, Studio |
-| 5 | Warrant attenuation predicates | Exactness, Audit |
-| 6 | Prove my ChatGPT rewrite desk | Bank, Studio |
-| 7 | AwLPay quote fee split | Onchain, Audit |
-| 8 | Multi-agent settlement split | Onchain, Exactness, Studio |
-| 9 | Outcome Bond USDC leg math | Onchain, Audit |
-| 10 | Fee schedule twin | Bank, Audit, Onchain |
+Packs live under [`examples/uses/`](../examples/uses/). CI: [`.github/workflows/uses.yml`](../.github/workflows/uses.yml). Money-seat gate action: [`.github/actions/cuni-money-seat-gate`](../.github/actions/cuni-money-seat-gate).
+
+| Rank | Use | Primary arms | Pack |
+|------|-----|----------------|------|
+| 1 | ArN grant budget gates | Exactness, Audit, Studio | [`01-arn-grant-budget-gates.cuni`](../examples/uses/01-arn-grant-budget-gates.cuni) |
+| 2 | Tollkeeper / meter pack pricing | Audit, Bank, Studio | [`02-tollkeeper-meter-pack-pricing.cuni`](../examples/uses/02-tollkeeper-meter-pack-pricing.cuni) |
+| 3 | CI money-seat gate | Exactness, Tap | [`03-ci-money-seat-gate.cuni`](../examples/uses/03-ci-money-seat-gate.cuni) + action |
+| 4 | MCP tool allowlist evaluator | Exactness, Studio | [`04-mcp-tool-allowlist-evaluator.cuni`](../examples/uses/04-mcp-tool-allowlist-evaluator.cuni) |
+| 5 | Warrant attenuation predicates | Exactness, Audit | [`05-warrant-attenuation-predicates.cuni`](../examples/uses/05-warrant-attenuation-predicates.cuni) |
+| 6 | Prove my ChatGPT rewrite desk | Bank, Studio | [`06-prove-chatgpt-rewrite-desk/`](../examples/uses/06-prove-chatgpt-rewrite-desk/) |
+| 7 | AwLPay quote fee split | Onchain, Audit | [`07-awlpay-quote-fee-split.cuni`](../examples/uses/07-awlpay-quote-fee-split.cuni) |
+| 8 | Multi-agent settlement split | Onchain, Exactness, Studio | [`08-multi-agent-settlement-split.cuni`](../examples/uses/08-multi-agent-settlement-split.cuni) |
+| 9 | Outcome Bond USDC leg math | Onchain, Audit | [`09-outcome-bond-usdc-leg-math.cuni`](../examples/uses/09-outcome-bond-usdc-leg-math.cuni) |
+| 10 | Fee schedule twin | Bank, Audit, Onchain | [`10-fee-schedule-twin.cuni`](../examples/uses/10-fee-schedule-twin.cuni) |
 
 ## Tier B - strong demos / mid sales
 

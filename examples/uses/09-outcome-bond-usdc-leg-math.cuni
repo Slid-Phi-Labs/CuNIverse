@@ -1,0 +1,81 @@
+# Outcome Bond USDC leg math — Tier A use #9
+# Onchain + Audit.
+#
+# Two-sided bond in integer USDC cents. House takes fee_bps of the pot
+# before payout. Winner receives pot - fee. Loser receives 0.
+# Refuse negative stakes or fee_bps > 10000.
+
+def pot(stake_a: int, stake_b: int) -> int do
+    if stake_a < 0 do
+        ret -1
+    end
+    if stake_b < 0 do
+        ret -1
+    end
+    ret stake_a + stake_b
+end
+
+def house_fee(stake_a: int, stake_b: int, fee_bps: int) -> int do
+    let p = pot(stake_a, stake_b)
+    if p < 0 do
+        ret -1
+    end
+    if fee_bps < 0 do
+        ret -1
+    end
+    if fee_bps > 10000 do
+        ret -1
+    end
+    ret (p * fee_bps) / 10000
+end
+
+# a_wins: 1 → A wins, 0 → B wins, else refuse.
+def winner_payout(stake_a: int, stake_b: int, fee_bps: int, a_wins: int) -> int do
+    let p = pot(stake_a, stake_b)
+    let f = house_fee(stake_a, stake_b, fee_bps)
+    if p < 0 do
+        ret -1
+    end
+    if f < 0 do
+        ret -1
+    end
+    if a_wins != 0 do
+        if a_wins != 1 do
+            ret -1
+        end
+    end
+    ret p - f
+end
+
+def loser_payout(stake_a: int, stake_b: int, fee_bps: int, a_wins: int) -> int do
+    let w = winner_payout(stake_a, stake_b, fee_bps, a_wins)
+    if w < 0 do
+        ret -1
+    end
+    ret 0
+end
+
+# Conserved: winner + loser + house == pot
+def conserved(stake_a: int, stake_b: int, fee_bps: int, a_wins: int) -> int do
+    let p = pot(stake_a, stake_b)
+    let f = house_fee(stake_a, stake_b, fee_bps)
+    let w = winner_payout(stake_a, stake_b, fee_bps, a_wins)
+    let l = loser_payout(stake_a, stake_b, fee_bps, a_wins)
+    if w < 0 do
+        ret 0
+    end
+    if w + l + f == p do
+        ret 1
+    end
+    ret 0
+end
+
+say(pot(10000, 10000))
+say(house_fee(10000, 10000, 250))
+say(winner_payout(10000, 10000, 250, 1))
+say(loser_payout(10000, 10000, 250, 1))
+say(conserved(10000, 10000, 250, 1))
+say(conserved(10000, 10000, 250, 0))
+say(house_fee(100, 0, 10001))
+say(pot(-1, 10))
+say(winner_payout(5000, 5000, 0, 1))

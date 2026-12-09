@@ -39,9 +39,9 @@ Sales and build targets live in [`docs/USES.md`](docs/USES.md) and the
 `uses` array in [`arms.json`](arms.json). They map onto the seven arms
 above. They do **not** add an eighth arm.
 
-Top five to build next: ArN grant budget gates, Tollkeeper / meter pack
-pricing, CI money-seat gate, Prove my ChatGPT rewrite desk, MCP tool
-allowlist evaluator.
+Tier A packs (ranks 1–10) ship under [`examples/uses/`](examples/uses/)
+with gold stdout and [`.github/workflows/uses.yml`](.github/workflows/uses.yml).
+Each Tier A entry in `arms.json` has a `path` to its `.cuni` law.
 
 ## What is not an arm
 

@@ -1,0 +1,60 @@
+# Warrant attenuation predicates — Tier A use #5
+# Exactness + Audit.
+#
+# Mirrors lab warrant.mjs: reserve deducts remaining immediately;
+# refuse when expired, amount <= 0, amount > remaining, or calls_left <= 0.
+# Attenuation: child_cap = min(parent_remaining, child_request_cap).
+
+def as_int(b: bool) -> int do
+    if b do
+        ret 1
+    end
+    ret 0
+end
+
+def can_reserve(remaining_cents: int, amount_cents: int, calls_left: int, expired: int) -> int do
+    if expired != 0 do
+        ret 0
+    end
+    if amount_cents <= 0 do
+        ret 0
+    end
+    if calls_left <= 0 do
+        ret 0
+    end
+    ret as_int(amount_cents <= remaining_cents)
+end
+
+# New remaining after a successful reserve; -1 if refused.
+def after_reserve(remaining_cents: int, amount_cents: int, calls_left: int, expired: int) -> int do
+    if can_reserve(remaining_cents, amount_cents, calls_left, expired) == 0 do
+        ret -1
+    end
+    ret remaining_cents - amount_cents
+end
+
+def attenuate_cap(parent_remaining: int, child_request_cap: int) -> int do
+    if child_request_cap < 0 do
+        ret 0
+    end
+    if child_request_cap < parent_remaining do
+        ret child_request_cap
+    end
+    if parent_remaining < 0 do
+        ret 0
+    end
+    ret parent_remaining
+end
+
+# Five $0.20 reserves against $1.00 then sixth refuses (warrant test shape).
+say(can_reserve(100, 20, 10, 0))
+say(after_reserve(100, 20, 10, 0))
+say(can_reserve(80, 20, 9, 0))
+say(after_reserve(20, 20, 6, 0))
+say(can_reserve(0, 20, 5, 0))
+say(after_reserve(0, 20, 5, 0))
+say(can_reserve(100, 20, 10, 1))
+say(can_reserve(100, 0, 10, 0))
+say(can_reserve(100, 20, 0, 0))
+say(attenuate_cap(100, 40))
+say(attenuate_cap(100, 150))
