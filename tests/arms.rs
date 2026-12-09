@@ -220,6 +220,19 @@ fn registry_lists_thirty_uses_mapped_to_real_arms() {
             uses_md.contains(title),
             "docs/USES.md must name use `{id}` title `{title}`"
         );
+
+        // Tier A packs ship a concrete law path in the registry.
+        if tier == "A" {
+            let path = field(use_case, "path");
+            assert!(
+                root().join(path).exists(),
+                "tier A use `{id}` path `{path}` must exist"
+            );
+            assert!(
+                path.ends_with(".cuni"),
+                "tier A use `{id}` path must be a .cuni law"
+            );
+        }
     }
     ranks.sort();
     assert_eq!(ranks, (1..=30).collect::<Vec<_>>(), "ranks must be 1..=30");

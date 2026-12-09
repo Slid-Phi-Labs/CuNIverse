@@ -1,0 +1,69 @@
+# Multi-agent settlement split — Tier A use #8
+# Onchain + Exactness + Studio.
+#
+# Split a pot by basis points. Sum of bps must be 10000 or refuse (-1).
+# Each share truncates toward zero; remainder (dust) goes to agent 0
+# so the pot is conserved exactly.
+
+def share(total: int, bps: int) -> int do
+    if total < 0 do
+        ret -1
+    end
+    if bps < 0 do
+        ret -1
+    end
+    ret (total * bps) / 10000
+end
+
+def split3_a(total: int, b1: int, b2: int, b3: int) -> int do
+    if b1 + b2 + b3 != 10000 do
+        ret -1
+    end
+    if total < 0 do
+        ret -1
+    end
+    let s1 = share(total, b1)
+    let s2 = share(total, b2)
+    let s3 = share(total, b3)
+    let dust = total - s1 - s2 - s3
+    ret s1 + dust
+end
+
+def split3_b(total: int, b1: int, b2: int, b3: int) -> int do
+    if b1 + b2 + b3 != 10000 do
+        ret -1
+    end
+    ret share(total, b2)
+end
+
+def split3_c(total: int, b1: int, b2: int, b3: int) -> int do
+    if b1 + b2 + b3 != 10000 do
+        ret -1
+    end
+    ret share(total, b3)
+end
+
+# Conserved: a+b+c == total when bps sum to 10000.
+def conserved(total: int, b1: int, b2: int, b3: int) -> int do
+    let a = split3_a(total, b1, b2, b3)
+    let b = split3_b(total, b1, b2, b3)
+    let c = split3_c(total, b1, b2, b3)
+    if a < 0 do
+        ret 0
+    end
+    if a + b + c == total do
+        ret 1
+    end
+    ret 0
+end
+
+say(share(10000, 5000))
+say(split3_a(10000, 5000, 3000, 2000))
+say(split3_b(10000, 5000, 3000, 2000))
+say(split3_c(10000, 5000, 3000, 2000))
+say(conserved(10000, 5000, 3000, 2000))
+say(conserved(100, 3333, 3333, 3334))
+say(split3_a(100, 3333, 3333, 3334))
+say(split3_b(100, 3333, 3333, 3334))
+say(split3_c(100, 3333, 3333, 3334))
+say(split3_a(1000, 5000, 5000, 1))
