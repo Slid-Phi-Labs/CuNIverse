@@ -3,12 +3,12 @@
 ## What shipped
 
 ### Agent-Rider (live code)
-- `src/lib/cuni-contracts.ts` — register / list / get exactness-gated contracts
-- `src/app/api/v0/contracts/route.ts` — `POST` + `GET /api/v0/contracts`
-- `supabase/cuni_contracts.sql` — table DDL (apply in Supabase SQL editor)
+- `src/lib/cuni-contracts.ts` - register / list / get exactness-gated contracts
+- `src/app/api/v0/contracts/route.ts` - `POST` + `GET /api/v0/contracts`
+- `supabase/cuni_contracts.sql` - table DDL (apply in Supabase SQL editor)
 
 ### CuNi
-- `playground/rider_client.py` — POSTs publish meta to real Rider when `CUNI_RIDER_URL` is set
+- `playground/rider_client.py` - POSTs publish meta to real Rider when `CUNI_RIDER_URL` is set
 - Integration into `playground/server.py` (see restore steps below if needed)
 
 ## Apply schema (required once)
@@ -58,7 +58,7 @@ fly secrets set CUNI_RIDER_URL=https://agentrider.fly.dev -a cuni-studio
 
 ## End-to-end path after cutover
 
-1. Open Studio → Run exactness → Publish
+1. Open Studio -> Run exactness -> Publish
 2. Studio posts to `POST https://agentrider.fly.dev/api/v0/contracts`
 3. Rider stores contract (idempotent on `sourceHash`), returns `contractId`
 4. List: `GET /api/v0/contracts`

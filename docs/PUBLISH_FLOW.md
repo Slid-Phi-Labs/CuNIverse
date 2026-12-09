@@ -1,4 +1,4 @@
-# Studio → Rider Publish Flow
+# Studio -> Rider Publish Flow
 
 **Last updated**: 2026-07-28
 
@@ -23,8 +23,8 @@ Exactness-gated path from authoring in CuNi Studio to metadata that Agent-Rider 
 
 ```bash
 ./scripts/publish-prototype.sh examples/spend-control.cuni
-# → exactness PASS
-# → examples/spend-control.publish.json
+# -> exactness PASS
+# -> examples/spend-control.publish.json
 ```
 
 ## Metadata shape (v0.1)

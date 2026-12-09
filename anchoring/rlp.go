@@ -5,7 +5,7 @@ import (
 	"math/big"
 )
 
-// Minimal RLP (Recursive Length Prefix) encoding — just what Ethereum
+// Minimal RLP (Recursive Length Prefix) encoding - just what Ethereum
 // transaction serialization needs: byte strings, unsigned integers, lists.
 
 // RLPEncode encodes item, which must be []byte, *big.Int, or []any of those.

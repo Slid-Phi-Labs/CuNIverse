@@ -1,13 +1,13 @@
-//! Prolog backend — handwritten native seat (SWI-Prolog).
+//! Prolog backend - handwritten native seat (SWI-Prolog).
 //!
 //! Emits real Prolog: each `def` becomes a predicate with an extra result
 //! argument (`add(A, B, R)`), `main/0` runs the top-level statements,
-//! `cuni_say/2` (bool → `True`/`False`), `//` for truncating int division
+//! `cuni_say/2` (bool -> `True`/`False`), `//` for truncating int division
 //! (CuNi), `mod` (already Python-floored in SWI) for `%`. SWI integers are
 //! arbitrary precision, matching CuNi. Single-assignment is handled by
 //! honest SSA (fresh `V<n>` per binding); `while` + mutated state becomes
 //! a recursive `cuni_while_N` predicate threading every in-scope variable
-//! as a parameter and unifying the mutated ones on exit — an exact
+//! as a parameter and unifying the mutated ones on exit - an exact
 //! desugar, not approximation. Boolean expressions are reified to
 //! `true`/`false` atoms via `(-> ;)` so they compose as terms. Early
 //! `ret` inside a `while` body cannot be threaded through the loop
@@ -50,7 +50,7 @@ fn pro_str(s: &str) -> String {
     r
 }
 
-/// Normalized owned statement — same shape as the other seats.
+/// Normalized owned statement - same shape as the other seats.
 #[derive(Clone)]
 enum S<'a> {
     Let {
@@ -276,7 +276,7 @@ impl Gen {
         }
     }
 
-    /// Expression → (prelude goals, term, type). Int arithmetic stays as
+    /// Expression -> (prelude goals, term, type). Int arithmetic stays as
     /// compound terms for `is`/arithmetic comparisons; strings concat via
     /// `string_concat/3` temps; bools reify to true/false atoms.
     fn expr(&mut self, e: &Expr, env: &Env) -> Result<(Vec<String>, String, Ty), String> {

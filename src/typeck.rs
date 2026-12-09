@@ -65,7 +65,7 @@ pub fn check_program(program: &Program) -> Result<(), TypeError> {
     Ok(())
 }
 
-/// Wave-1 stdlib namespaces (`json`, `time` — docs/STDLIB.md).
+/// Wave-1 stdlib namespaces (`json`, `time` - docs/STDLIB.md).
 /// Returns (arity, param types, return type) for a namespace function,
 /// or None if the namespace has no such function.
 fn ns_sig(ns: &str, name: &str) -> Option<(Vec<Type>, Type)> {
@@ -334,7 +334,7 @@ impl<'a> Checker<'a> {
                     err_at(
                         span,
                         format!(
-                            "unknown type `{}` — fix-it: use `int`/`str`/`bool`/`float`/`list<T>`/`map<K,V>`/`opt<T>` or a declared `typ`/`enum` (check spelling)",
+                            "unknown type `{}` - fix-it: use `int`/`str`/`bool`/`float`/`list<T>`/`map<K,V>`/`opt<T>` or a declared `typ`/`enum` (check spelling)",
                             name
                         ),
                     )
@@ -400,7 +400,7 @@ impl<'a> Checker<'a> {
                             return err_at(
                                 t.name_span,
                                 format!(
-                                    "`typ {} is {}` — `{}` is not a declared iface",
+                                    "`typ {} is {}` - `{}` is not a declared iface",
                                     t.name, iface_name, iface_name
                                 ),
                             );
@@ -453,7 +453,7 @@ impl<'a> Checker<'a> {
                     return err_at(
                         sig.name_span,
                         format!(
-                            "`typ {} is {}`: `{}` has the wrong signature to implement `{}.{}` — expected first param `{}`, then {}",
+                            "`typ {} is {}`: `{}` has the wrong signature to implement `{}.{}` - expected first param `{}`, then {}",
                             typ_name,
                             iface_name,
                             m.name,
@@ -540,7 +540,7 @@ impl<'a> Checker<'a> {
                     return err_at(
                         stmt.span,
                         format!(
-                            "`{}` is a reserved stdlib namespace (docs/STDLIB.md) — rename the binding",
+                            "`{}` is a reserved stdlib namespace (docs/STDLIB.md) - rename the binding",
                             name
                         ),
                     );
@@ -565,7 +565,7 @@ impl<'a> Checker<'a> {
                     return err_at(
                         stmt.span,
                         format!(
-                            "`{}` is a reserved stdlib namespace (docs/STDLIB.md) — rename the binding",
+                            "`{}` is a reserved stdlib namespace (docs/STDLIB.md) - rename the binding",
                             name
                         ),
                     );
@@ -594,7 +594,7 @@ impl<'a> Checker<'a> {
                             return err_at(
                                 target.span,
                                 format!(
-                                    "cannot assign to `{}` — it's `let`-bound (immutable); declare it `mut` to allow assignment (SPEC.md §6)",
+                                    "cannot assign to `{}` - it's `let`-bound (immutable); declare it `mut` to allow assignment (SPEC.md §6)",
                                     name
                                 ),
                             );
@@ -616,13 +616,13 @@ impl<'a> Checker<'a> {
                     Some((false, _)) => {
                         return err_at(
                             stmt.span,
-                            "`fail` used inside a non-fallible function — mark its return type `?` to allow `fail` (SPEC.md §12)",
+                            "`fail` used inside a non-fallible function - mark its return type `?` to allow `fail` (SPEC.md §12)",
                         )
                     }
                     None => {
                         return err_at(
                             stmt.span,
-                            "`fail` used at top level — top-level code isn't a fallible function, so it has no failure channel to signal through (SPEC.md §12)",
+                            "`fail` used at top level - top-level code isn't a fallible function, so it has no failure channel to signal through (SPEC.md §12)",
                         )
                     }
                 }
@@ -705,7 +705,7 @@ impl<'a> Checker<'a> {
                 return err_at(
                     e.span,
                     format!(
-                        "`ret` value has type `{}`, but the function declares `-> {}` — fix-it: change the `ret` expression or the `-> T` annotation so they match",
+                        "`ret` value has type `{}`, but the function declares `-> {}` - fix-it: change the `ret` expression or the `-> T` annotation so they match",
                         type_str(&actual),
                         type_str(ret_ty)
                     ),
@@ -743,7 +743,7 @@ impl<'a> Checker<'a> {
                     return err_at(
                         expr.span,
                         format!(
-                            "undefined variable `{}` — fix-it: declare it with `let {} = …` or `mut {} = …` before use (SPEC.md §6)",
+                            "undefined variable `{}` - fix-it: declare it with `let {} = ...` or `mut {} = ...` before use (SPEC.md §6)",
                             name, name, name
                         ),
                     );
@@ -788,7 +788,7 @@ impl<'a> Checker<'a> {
                                 return err_at(
                                     expr.span,
                                     format!(
-                                        "`{}` expects {} argument(s), found {} — fix-it: pass exactly the declared arity (CuNi refuses silent coercion)",
+                                        "`{}` expects {} argument(s), found {} - fix-it: pass exactly the declared arity (CuNi refuses silent coercion)",
                                         fname,
                                         sig.params.len(),
                                         args.len()
@@ -803,7 +803,7 @@ impl<'a> Checker<'a> {
                                 return err_at(
                                     expr.span,
                                     format!(
-                                        "`{}` is fallible — unwrap the result with `??` (SPEC.md §12)",
+                                        "`{}` is fallible - unwrap the result with `??` (SPEC.md §12)",
                                         fname
                                     ),
                                 );
@@ -814,7 +814,7 @@ impl<'a> Checker<'a> {
                             return err_at(
                             expr.span,
                             format!(
-                                "undefined function `{}` — fix-it: define `def {}(...) -> T do … end` above the call, or check spelling",
+                                "undefined function `{}` - fix-it: define `def {}(...) -> T do ... end` above the call, or check spelling",
                                 fname, fname
                             ),
                         );
@@ -863,7 +863,7 @@ impl<'a> Checker<'a> {
                                                     );
                                                 }
                                             }
-                                            // uncertain — stay silent rather
+                                            // uncertain - stay silent rather
                                             // than false-reject (same rule
                                             // as check_call_arg_types)
                                         }
@@ -873,7 +873,7 @@ impl<'a> Checker<'a> {
                                         return err_at(
                                             expr.span,
                                             format!(
-                                                "unknown stdlib function `{}.{}` — see docs/STDLIB.md",
+                                                "unknown stdlib function `{}.{}` - see docs/STDLIB.md",
                                                 ns, name
                                             ),
                                         );
@@ -916,7 +916,7 @@ impl<'a> Checker<'a> {
                                         return err_at(
                                             expr.span,
                                             format!(
-                                                "cannot `.push` onto `{}` — it's `let`-bound (immutable); declare it `mut` to allow mutation (SPEC.md §11)",
+                                                "cannot `.push` onto `{}` - it's `let`-bound (immutable); declare it `mut` to allow mutation (SPEC.md §11)",
                                                 var_name
                                             ),
                                         );
@@ -988,11 +988,11 @@ impl<'a> Checker<'a> {
         Ok(())
     }
 
-    /// `dec` operand rules (docs/DECIMAL.md §3–5). Arithmetic (`+ - * /`)
+    /// `dec` operand rules (docs/DECIMAL.md §3-5). Arithmetic (`+ - * /`)
     /// and comparisons need `(dec, dec)`; any mix of `dec` with another type
     /// is refused with an explicit-conversion fix-it; `%` is refused on `dec`
     /// entirely. Operand pairs with no `dec` involved keep the checker's
-    /// existing leniency — this only ADDS rejections for dec-involved cases,
+    /// existing leniency - this only ADDS rejections for dec-involved cases,
     /// never new ones for old programs.
     fn check_dec_binary(
         &self,
@@ -1028,7 +1028,7 @@ impl<'a> Checker<'a> {
         if matches!(op, BinOp::Mod) {
             return err_at(
                 span,
-                "`%` is not defined on `dec` — fix-it: there is no remainder for exact decimals; restructure the computation (docs/DECIMAL.md §3)",
+                "`%` is not defined on `dec` - fix-it: there is no remainder for exact decimals; restructure the computation (docs/DECIMAL.md §3)",
             );
         }
         if ld != rd {
@@ -1040,7 +1040,7 @@ impl<'a> Checker<'a> {
             return err_at(
                 span,
                 format!(
-                    "cannot mix `dec` and `{other_s}` with `{op_s}` — fix-it: convert explicitly: `dec_of_int(n)` turns an int into a dec, `int_of_dec(d)` turns a dec into an int (truncates toward zero) (docs/DECIMAL.md §5)"
+                    "cannot mix `dec` and `{other_s}` with `{op_s}` - fix-it: convert explicitly: `dec_of_int(n)` turns an int into a dec, `int_of_dec(d)` turns a dec into an int (truncates toward zero) (docs/DECIMAL.md §5)"
                 ),
             );
         }
@@ -1048,13 +1048,13 @@ impl<'a> Checker<'a> {
     }
 
     /// `time` operand rules (docs/TIME.md §3). `time` is an int64 unix
-    /// epoch, UTC — `duration` is plain `int` seconds, and there is no
+    /// epoch, UTC - `duration` is plain `int` seconds, and there is no
     /// implicit time<->int conversion. Valid shapes:
     /// `time + int -> time`, `int + time -> time`, `time - int -> time`,
     /// `time - time -> int` (seconds, trunc toward zero); comparisons need
     /// `(time, time)`. Everything else involving a `time` operand is
     /// refused with a fix-it. Operand pairs with no `time` involved keep
-    /// the checker's existing leniency — this only ADDS rejections for
+    /// the checker's existing leniency - this only ADDS rejections for
     /// time-involved cases, never new ones for old programs.
     fn check_time_binary(
         &self,
@@ -1101,21 +1101,21 @@ impl<'a> Checker<'a> {
         if !shape_ok {
             let why: String = match op {
                 BinOp::Add => {
-                    "only `time + int` / `int + time` are defined — fix-it: a duration is a plain `int` of seconds; `time + time` has no meaning (docs/TIME.md §3)".to_string()
+                    "only `time + int` / `int + time` are defined - fix-it: a duration is a plain `int` of seconds; `time + time` has no meaning (docs/TIME.md §3)".to_string()
                 }
                 BinOp::Sub => {
-                    "only `time - int -> time` and `time - time -> int` are defined — fix-it: `int - time` has no meaning; use `add_seconds(t, -s)` for a negative shift (docs/TIME.md §3)".to_string()
+                    "only `time - int -> time` and `time - time -> int` are defined - fix-it: `int - time` has no meaning; use `add_seconds(t, -s)` for a negative shift (docs/TIME.md §3)".to_string()
                 }
                 _ if is_cmp => {
-                    "time comparisons need `(time, time)` — fix-it: there is no implicit time<->int conversion; compare two times (docs/TIME.md §3)".to_string()
+                    "time comparisons need `(time, time)` - fix-it: there is no implicit time<->int conversion; compare two times (docs/TIME.md §3)".to_string()
                 }
                 _ => {
-                    format!("`{op_s}` is not defined on `time` — fix-it: scale the `int` seconds first, then `time + s` / `time - s` (docs/TIME.md §3)")
+                    format!("`{op_s}` is not defined on `time` - fix-it: scale the `int` seconds first, then `time + s` / `time - s` (docs/TIME.md §3)")
                 }
             };
             return err_at(
                 span,
-                format!("cannot use `{op_s}` here with a `time` operand — {why}"),
+                format!("cannot use `{op_s}` here with a `time` operand - {why}"),
             );
         }
         // Mixed with a non-int other side (e.g. time + str): refuse.
@@ -1136,7 +1136,7 @@ impl<'a> Checker<'a> {
             return err_at(
                 span,
                 format!(
-                    "cannot mix `time` and `{other_s}` with `{op_s}` — fix-it: durations are plain `int` seconds; `parse_time(s)` turns an ISO-8601 string into a time (docs/TIME.md §5)"
+                    "cannot mix `time` and `{other_s}` with `{op_s}` - fix-it: durations are plain `int` seconds; `parse_time(s)` turns an ISO-8601 string into a time (docs/TIME.md §5)"
                 ),
             );
         }
@@ -1232,7 +1232,7 @@ impl<'a> Checker<'a> {
         let mut subst: HashMap<String, Type> = HashMap::new();
         for (i, (param_ty, arg)) in sig.params.iter().zip(args.iter()).enumerate() {
             let Some(actual) = self.infer_expr(arg.expr(), scope, generics) else {
-                continue; // uncertain — stay silent rather than false-reject
+                continue; // uncertain - stay silent rather than false-reject
             };
             if matches!(param_ty, Type::Named(n) if n == "any") {
                 continue;
@@ -1292,7 +1292,7 @@ impl<'a> Checker<'a> {
                 return err_at(
                     arg.span(),
                     format!(
-                        "`{}` argument {} has type `{}`, expected `{}` — fix-it: pass a `{}` value (no approximate / coerced mode)",
+                        "`{}` argument {} has type `{}`, expected `{}` - fix-it: pass a `{}` value (no approximate / coerced mode)",
                         fname,
                         i + 1,
                         type_str(&actual),
@@ -1352,7 +1352,7 @@ impl<'a> Checker<'a> {
                 // Wave-1 stdlib namespaces: `json.parse` etc.
                 // String methods: `split`/`join`/`trim`/`contains`.
                 // (`slice` keeps its existing receiver-sensitive arm below
-                // in spirit — merged here since match arms don't fall through.)
+                // in spirit - merged here since match arms don't fall through.)
                 ExprKind::Field { base, name } => {
                     if let ExprKind::Ident(ns) = &base.kind {
                         if ns == "json" || ns == "time" {

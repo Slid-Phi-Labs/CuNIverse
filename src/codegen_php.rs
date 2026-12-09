@@ -1,6 +1,6 @@
-//! PHP backend — core-subset native seat over [`crate::codegen_core`].
+//! PHP backend - core-subset native seat over [`crate::codegen_core`].
 //!
-//! Emits real PHP: `cuni_say` helper (bool → `True`/`False`), `$`-prefixed
+//! Emits real PHP: `cuni_say` helper (bool -> `True`/`False`), `$`-prefixed
 //! variables, `intdiv` for truncating int division, `cuni_mod` for
 //! Python-floored `%` (PHP's `%` truncates like C), `.` for string concat.
 //! Refuses everything beyond the core subset (see codegen_core docs).

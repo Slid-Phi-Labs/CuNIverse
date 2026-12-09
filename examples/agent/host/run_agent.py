@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thin host: speech → CuNi skill (generated entry + modules) → exactness → effect.
+"""Thin host: speech -> CuNi skill (generated entry + modules) -> exactness -> effect.
 
   cargo build --release
   python3 examples/agent/host/run_agent.py --check-all
@@ -51,7 +51,7 @@ def find_cuni() -> Path:
     w = shutil.which("cuni")
     if w:
         return Path(w)
-    raise SystemExit("cuni not found — cargo build --release or set CUNI_BIN")
+    raise SystemExit("cuni not found - cargo build --release or set CUNI_BIN")
 
 
 def load_manifest() -> dict:
@@ -63,7 +63,7 @@ def skill_by_id(manifest: dict, skill_id: str) -> dict:
         if s["id"] == skill_id:
             return s
     raise SystemExit(
-        f"unknown skill `{skill_id}` — known: "
+        f"unknown skill `{skill_id}` - known: "
         + ", ".join(s["id"] for s in manifest.get("skills", []))
     )
 
@@ -206,7 +206,7 @@ def speech_llm(
     mem_lines = []
     for rec in (memory or [])[-MEMORY_TURNS:]:
         mem_lines.append(
-            f"user:{rec.get('message', '')} → skill:{rec.get('skill', '')}"
+            f"user:{rec.get('message', '')} -> skill:{rec.get('skill', '')}"
         )
     mem_block = "\n".join(mem_lines) if mem_lines else "(none)"
 
@@ -390,13 +390,13 @@ def host_side_effects(skill_id: str, stdout: str, params: dict) -> str | None:
     path = mo.group(1)
     base = os.environ.get("CUNI_AGENT_HTTP_BASE", "").rstrip("/")
     if not base:
-        return f"(host) plan only — set CUNI_AGENT_HTTP_BASE to fetch {path}"
+        return f"(host) plan only - set CUNI_AGENT_HTTP_BASE to fetch {path}"
     url = base + (path if path.startswith("/") else "/" + path)
     try:
         req = urllib.request.Request(url, method="GET")
         with urllib.request.urlopen(req, timeout=15) as resp:
             body = resp.read()[:500].decode("utf-8", errors="replace")
-        return f"(host) GET {url} → {resp.status}\n{body}"
+        return f"(host) GET {url} -> {resp.status}\n{body}"
     except Exception as e:  # noqa: BLE001
         return f"(host) GET {url} failed: {e}"
 
@@ -544,7 +544,7 @@ def check_all(cuni: Path, manifest: dict) -> None:
 
 
 def repl(cuni: Path, manifest: dict, host: str, use_llm: bool) -> None:
-    print("CuNi agent REPL — law is CuNi. Commands: skills | host py|go|js | mode learn|execute|code | quit")
+    print("CuNi agent REPL - law is CuNi. Commands: skills | host py|go|js | mode learn|execute|code | quit")
     print("Examples: spend 4 cap 5 | echo hi | explain exactness | score 3 9 80\n")
     mode = "execute"
     while True:
@@ -578,7 +578,7 @@ def repl(cuni: Path, manifest: dict, host: str, use_llm: bool) -> None:
                 print("mode must be learn|execute|code")
             continue
         if mode == "code":
-            # treat free text as proposed law body → quarantine after check
+            # treat free text as proposed law body -> quarantine after check
             qpath = quarantine_source(line if "def " in line or "say(" in line else f"say(`{line}`)\n")
             print(f"quarantine draft: {qpath}")
             print("(use write_skill.py propose/adopt to promote)")
@@ -603,7 +603,7 @@ def main() -> None:
     manifest = load_manifest()
     skill_ids = [s["id"] for s in manifest["skills"]]
 
-    ap = argparse.ArgumentParser(description="CuNi agent host — speech routes, law is CuNi")
+    ap = argparse.ArgumentParser(description="CuNi agent host - speech routes, law is CuNi")
     ap.add_argument("--host", choices=("py", "go", "js"), default="py")
     ap.add_argument(
         "--message",
@@ -644,7 +644,7 @@ def main() -> None:
         return
 
     cuni = find_cuni()
-    print("AI runs off CuNi — speech routes; law is exact CuNi\n")
+    print("AI runs off CuNi - speech routes; law is exact CuNi\n")
     print(f"cuni: {cuni}")
     print(f"host: {args.host}")
     print(f"mode: {args.mode}")
@@ -689,7 +689,7 @@ def main() -> None:
         )
 
     print("\n== done ==")
-    print("The agent is CuNi that passed exactness — not the chat.")
+    print("The agent is CuNi that passed exactness - not the chat.")
 
 
 if __name__ == "__main__":

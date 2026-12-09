@@ -1,4 +1,4 @@
-//! Perl backend — core-subset native seat over [`crate::codegen_core`].
+//! Perl backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! `$`-sigil vars, `my` bindings, `sub`s unpacking `@_`, `int()`-based
 //! `cuni_div` (native `/` yields float), native floored `%`, `.` for string

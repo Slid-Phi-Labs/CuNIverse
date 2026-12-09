@@ -18,21 +18,21 @@
 
 Shows `examples/few.cuni`, then `cuni check --only py,go,js,c,cpp,rs`. Expect **exactness: PASS (6 langs)** and identical `42` / `cuni` on Python, Go, JavaScript, C, C++, Rust.
 
-**Visual:** [assets/demo-30s.mp4](../assets/demo-30s.mp4) · [HTML](../assets/demo-30s.html)
+**Visual:** [assets/demo-30s.mp4](../assets/demo-30s.mp4) | [HTML](../assets/demo-30s.html)
 
 **Talk track:**  
-*“CuNi is 53 targets. One program. Same stdout — or it refuses.”*
+*"CuNi is 53 targets. One program. Same stdout - or it refuses."*
 
 ### Studio (same promise)
 
 1. Open **[CuNi Studio](https://spl-cuni-studio.fly.dev/)**  
-   → `spend-control.cuni` loads by default (flagship law).
+   -> `spend-control.cuni` loads by default (flagship law).
 
 2. Click **Run exactness**.  
-   → Expect **exactness PASS** (or a clear refuse).
+   -> Expect **exactness PASS** (or a clear refuse).
 
 3. Optional: click **Publish**.  
-   → Exactness PASS → metadata stored → Rider stub.
+   -> Exactness PASS -> metadata stored -> Rider stub.
 
 ---
 
@@ -40,12 +40,12 @@ Shows `examples/few.cuni`, then `cuni check --only py,go,js,c,cpp,rs`. Expect **
 
 1. Switch to **Agent** mode.
 2. Skill should default near **spend** (first in the list).
-3. Speech: `spend 4 cap 5` → **Run skill**.  
-   → Routes to CheckSpend / can_spend → exactness → host runtime (py/go/js).
+3. Speech: `spend 4 cap 5` -> **Run skill**.  
+   -> Routes to CheckSpend / can_spend -> exactness -> host runtime (py/go/js).
 4. Try `spend 9 cap 5` to show a different decision under the same law.
 
 **Talk track:**  
-*“Speech routes. Law is CuNi. Exactness is citizenship — it only runs if it passes.”*
+*"Speech routes. Law is CuNi. Exactness is citizenship - it only runs if it passes."*
 
 ---
 
@@ -74,7 +74,7 @@ In Studio, paste a tiny non-portable snippet or see
 [`docs/EXACTNESS_REFUSAL_EXAMPLES.md`](EXACTNESS_REFUSAL_EXAMPLES.md).
 
 **Talk track:**  
-*“No approximate mode. If the targets diverge, it refuses.”*
+*"No approximate mode. If the targets diverge, it refuses."*
 
 ---
 

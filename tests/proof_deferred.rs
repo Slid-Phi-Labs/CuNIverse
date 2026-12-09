@@ -4,7 +4,7 @@
 //! (infeasible), tcl (broken spec). This test proves otherwise: each of the
 //! six emits real code through its own toolchain (clojure, elixir, runghc,
 //! swipl, escript, tclsh) and produces byte-identical stdout to the Python
-//! gold on the full core subset — say/let/mut, def/ret incl. recursion,
+//! gold on the full core subset - say/let/mut, def/ret incl. recursion,
 //! if/els, whl, int arithmetic (truncating `/`, Python-floored `%`),
 //! comparisons, and/or/not, unary minus, string concat and escapes.
 //! Anything beyond the core subset refuses honestly; nothing is approximated.

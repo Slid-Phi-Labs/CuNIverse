@@ -10,7 +10,7 @@ import (
 //
 // Conventions (documented for third-party verifiers):
 //   - Leaves are the 32-byte receipt digests themselves (no extra leaf
-//     hashing — the digest IS the leaf).
+//     hashing - the digest IS the leaf).
 //   - Parent = SHA-256(left || right), raw byte concatenation.
 //   - A level with an odd node count duplicates its last node.
 //   - A single-leaf tree's root is the leaf itself.

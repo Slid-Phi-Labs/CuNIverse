@@ -17,15 +17,15 @@ Content-Type: application/json
 ```json
 {
   "version": "0.1",
-  "source": "…",
-  "sourceHash": "sha256…",
+  "source": "...",
+  "sourceHash": "sha256...",
   "exactness": {
     "passed": true,
-    "checkedAt": "2026-07-28T…Z",
+    "checkedAt": "2026-07-28T...Z",
     "targets": ["py", "go", "js"],
     "stdoutMatch": true
   },
-  "publishedAt": "…",
+  "publishedAt": "...",
   "publisher": "studio"
 }
 ```
@@ -41,11 +41,11 @@ Content-Type: application/json
 ```json
 {
   "ok": true,
-  "contractId": "ctr_…",
+  "contractId": "ctr_...",
   "status": "active",
-  "sourceHash": "…",
+  "sourceHash": "...",
   "endpoints": {
-    "invoke": "/api/v0/contracts/ctr_…/invoke"
+    "invoke": "/api/v0/contracts/ctr_.../invoke"
   }
 }
 ```

@@ -1,4 +1,4 @@
-//! Awk backend — core-subset native seat over [`crate::codegen_core`].
+//! Awk backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Emits a gawk program: a `BEGIN` block drives everything, `cuni_say`
 //! dispatches on the type tag (booleans print `True`/`False`), `cuni_div`
@@ -6,7 +6,7 @@
 //! concatenation is juxtaposition. Run with `gawk -f`.
 //! Refuses everything beyond the core subset (see codegen_core docs).
 //!
-//! Precision note: awk numbers are doubles, exact for integers below 2^53 —
+//! Precision note: awk numbers are doubles, exact for integers below 2^53 -
 //! far above the core fixtures' range. Magnitudes beyond that would lose
 //! precision, so they are out of scope for this seat.
 

@@ -38,7 +38,7 @@ pub enum Item {
     Stmt(Stmt),
 }
 
-/// `use name` — module import (SPEC.md §9).
+/// `use name` - module import (SPEC.md §9).
 #[derive(Debug)]
 pub struct UseDecl {
     pub name: String,
@@ -142,7 +142,7 @@ pub enum StmtKind {
         value: Expr,
     },
     Ret(Option<Expr>),
-    /// `fail expr` — signals failure from a fallible (`-> T ?`) function.
+    /// `fail expr` - signals failure from a fallible (`-> T ?`) function.
     Fail(Expr),
     If {
         cond: Expr,
@@ -206,15 +206,15 @@ impl CallArg {
 pub enum ExprKind {
     Int(i64),
     Float(f64),
-    /// A `dec` literal, stored already scaled by 10⁴ (docs/DECIMAL.md §1–2).
+    /// A `dec` literal, stored already scaled by 10⁴ (docs/DECIMAL.md §1-2).
     /// The parser validates and scales once via `parse_dec_scaled`, so every
     /// seat and the interpreter share one literal semantics.
     Dec(i128),
     /// A `time` literal, stored as int64 unix epoch seconds, UTC
-    /// (docs/TIME.md §1–2). The parser validates the strict ISO-8601 form
+    /// (docs/TIME.md §1-2). The parser validates the strict ISO-8601 form
     /// and converts once via `parse_time_epoch`, so every seat and the
     /// interpreter share one literal semantics. No timezones, no DST, no
-    /// wall-clock `now()` — anything ambiguous refuses at type-check.
+    /// wall-clock `now()` - anything ambiguous refuses at type-check.
     Time(i64),
     Bool(bool),
     Str(String),
@@ -304,7 +304,7 @@ pub fn parse_dec_scaled(text: &str) -> Result<i128, String> {
     }
     if frac_part.len() > DEC_FRAC_DIGITS {
         return Err(format!(
-            "dec literal `{text}dec` has {} fractional digits; scale is {} — refusing (no silent rounding)",
+            "dec literal `{text}dec` has {} fractional digits; scale is {} - refusing (no silent rounding)",
             frac_part.len(),
             DEC_FRAC_DIGITS,
         ));
@@ -314,26 +314,26 @@ pub fn parse_dec_scaled(text: &str) -> Result<i128, String> {
     } else {
         int_part
             .parse::<i128>()
-            .map_err(|_| format!("dec literal `{text}dec` is out of range — refusing"))?
+            .map_err(|_| format!("dec literal `{text}dec` is out of range - refusing"))?
     };
     let mut frac_val: i128 = if frac_part.is_empty() {
         0
     } else {
         frac_part
             .parse::<i128>()
-            .map_err(|_| format!("dec literal `{text}dec` is out of range — refusing"))?
+            .map_err(|_| format!("dec literal `{text}dec` is out of range - refusing"))?
     };
     for _ in frac_part.len()..DEC_FRAC_DIGITS {
         frac_val = frac_val
             .checked_mul(10)
-            .ok_or_else(|| format!("dec literal `{text}dec` is out of range — refusing"))?;
+            .ok_or_else(|| format!("dec literal `{text}dec` is out of range - refusing"))?;
     }
     let scaled_int = int_val
         .checked_mul(DEC_SCALE)
-        .ok_or_else(|| format!("dec literal `{text}dec` is out of range — refusing"))?;
+        .ok_or_else(|| format!("dec literal `{text}dec` is out of range - refusing"))?;
     scaled_int
         .checked_add(frac_val)
-        .ok_or_else(|| format!("dec literal `{text}dec` is out of range — refusing"))
+        .ok_or_else(|| format!("dec literal `{text}dec` is out of range - refusing"))
 }
 
 /// Canonical `dec` rendering of a scaled i128 (docs/DECIMAL.md §6):
@@ -456,14 +456,14 @@ pub fn check_dec_literals_in_range(
     }
     match bad {
         Some(v) => Err(format!(
-            "{seat} seat: dec literal with scaled value {v} is outside the int64 range — refusing (docs/DECIMAL.md §7)"
+            "{seat} seat: dec literal with scaled value {v} is outside the int64 range - refusing (docs/DECIMAL.md §7)"
         )),
         None => Ok(()),
     }
 }
 
 /// `time` = int64 unix epoch seconds, UTC only (docs/TIME.md §1).
-/// No timezones, no wall-clock `now()`, no DST — anything ambiguous
+/// No timezones, no wall-clock `now()`, no DST - anything ambiguous
 /// refuses at type-check.
 
 /// Days since the unix epoch for a proleptic-Gregorian civil date
@@ -480,7 +480,7 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
 }
 
 /// Proleptic-Gregorian civil date for days since the unix epoch
-/// (Hinnant's `civil_from_days`). Floor-correct for negative inputs —
+/// (Hinnant's `civil_from_days`). Floor-correct for negative inputs -
 /// pre-1970 times must round-trip exactly.
 fn civil_from_days(z: i64) -> (i64, i64, i64) {
     let z = z + 719468;
@@ -498,13 +498,13 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 /// Parse a `time` literal's raw ISO-8601 text (e.g. `"2026-10-01T21:30:25Z"`)
 /// into int64 unix epoch seconds. This is the ONE place literal semantics
 /// live: the parser calls it, and codegens may reuse it. Strict
-/// `YYYY-MM-DDTHH:MM:SSZ` only — offsets, fractional seconds, missing `Z`,
+/// `YYYY-MM-DDTHH:MM:SSZ` only - offsets, fractional seconds, missing `Z`,
 /// non-canonical forms, leap seconds, and years outside 0001..=9999 are
 /// all refused with a clear message, never silently normalized.
 pub fn parse_time_epoch(text: &str) -> Result<i64, String> {
     let refuse = |why: &str| {
         format!(
-            "invalid time literal `\"{text}\"t`: {why} — refusing (strict ISO-8601 UTC `YYYY-MM-DDTHH:MM:SSZ` only, docs/TIME.md §2)"
+            "invalid time literal `\"{text}\"t`: {why} - refusing (strict ISO-8601 UTC `YYYY-MM-DDTHH:MM:SSZ` only, docs/TIME.md §2)"
         )
     };
     let b = text.as_bytes();
@@ -684,7 +684,7 @@ pub fn check_time_literals_in_range(program: &Program, seat: &str) -> Result<(),
     }
     match bad {
         Some(v) => Err(format!(
-            "{seat} seat: time literal with negative epoch {v} cannot be a uint256 — refusing (docs/TIME.md §7)"
+            "{seat} seat: time literal with negative epoch {v} cannot be a uint256 - refusing (docs/TIME.md §7)"
         )),
         None => Ok(()),
     }
@@ -743,7 +743,7 @@ mod tests {
     #[test]
     fn time_literal_refuses_non_canonical() {
         // Offsets, fractional seconds, missing Z, bad separators, leap
-        // seconds, impossible dates, year 0000 — all refuse.
+        // seconds, impossible dates, year 0000 - all refuse.
         for bad in [
             "2026-10-01T21:30:25+00:00",
             "2026-10-01T21:30:25.000Z",

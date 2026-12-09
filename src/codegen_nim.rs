@@ -1,4 +1,4 @@
-//! Nim backend — custom core-subset native seat (seat id `nim`).
+//! Nim backend - custom core-subset native seat (seat id `nim`).
 //!
 //! Nim is statically typed with mandatory declarations, so this seat is a
 //! custom emitter rather than a [`crate::codegen_core`] spec (same precedent

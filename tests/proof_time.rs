@@ -1,22 +1,22 @@
 //! Time exactness proof profile ("Trust Provable, in all things").
 //!
-//! `examples/proof-time/time.cuni` states one time law once — settlement,
-//! vesting, expiries, rate windows — and this suite gates it the way the
+//! `examples/proof-time/time.cuni` states one time law once - settlement,
+//! vesting, expiries, rate windows - and this suite gates it the way the
 //! profile promises:
 //!
-//! 1. **Behavioral exactness** — `cuni check --only py,go,js,ts,c,cpp,rs,
+//! 1. **Behavioral exactness** - `cuni check --only py,go,js,ts,c,cpp,rs,
 //!    rb,lua,java,sql` emits the fixture and runs each artifact with that
 //!    target's OWN toolchain, requiring byte-identical stdout and
 //!    `exactness: PASS` on exit 0. `time` is an int64 unix epoch, UTC only,
 //!    no timezones, no `now()` (docs/TIME.md). Inexact seats don't get to
 //!    silently drift: they refuse, and refusals are tested below.
-//! 2. **Pinned verdicts** — the 14 driver outputs are asserted exactly, so
+//! 2. **Pinned verdicts** - the 14 driver outputs are asserted exactly, so
 //!    the time law can't silently change under the gate.
-//! 3. **Deployability** — `cuni check --only sol` emits a real Solidity
+//! 3. **Deployability** - `cuni check --only sol` emits a real Solidity
 //!    contract and compiles it with the real `solc` (a contract has no
 //!    stdout, so successful compilation to bytecode IS the sol
 //!    verification). The sol seat is uint256: non-negative times only.
-//! 4. **Refusals** — malformed literals fail at the front-end; `time * int`,
+//! 4. **Refusals** - malformed literals fail at the front-end; `time * int`,
 //!    `time + time`, and mixed time/int arithmetic are type errors with
 //!    fix-its; `parse_time` of a bad timestamp fails loudly at run time;
 //!    the SQL seat folds literal `parse_time` at emit and refuses dynamic
@@ -142,7 +142,7 @@ fn time_verdicts_are_pinned() {
     assert!(ok, "cuni run failed\nstdout:\n{stdout}\nstderr:\n{stderr}");
     assert_eq!(
         stdout, EXPECTED_VERDICTS,
-        "time verdicts drifted — the law changed without the gate catching it"
+        "time verdicts drifted - the law changed without the gate catching it"
     );
 }
 
@@ -153,7 +153,7 @@ fn time_sol_compiles_to_deployable_bytecode() {
     let (ok, stdout, stderr) = run_cuni(&["check", FIXTURE, "--only", "sol", "--timeout", "180"]);
     assert!(
         ok,
-        "sol seat failed — the contract did not compile under real solc\nstdout:\n{stdout}\nstderr:\n{stderr}"
+        "sol seat failed - the contract did not compile under real solc\nstdout:\n{stdout}\nstderr:\n{stderr}"
     );
     assert!(
         stdout.contains("exactness: PASS"),
@@ -164,7 +164,7 @@ fn time_sol_compiles_to_deployable_bytecode() {
 #[test]
 fn time_malformed_literals_are_refused_at_the_front_end() {
     // Strict ISO-8601 UTC only: month 13, timezone offsets, fractional
-    // seconds, and missing `Z` never become a value — the parser refuses.
+    // seconds, and missing `Z` never become a value - the parser refuses.
     for src in [
         "say(\"2026-13-01T00:00:00Z\"t)\n",
         "say(\"2026-10-01T21:30:25+02:00\"t)\n",
@@ -176,7 +176,7 @@ fn time_malformed_literals_are_refused_at_the_front_end() {
         let both = format!("{stdout}\n{stderr}");
         assert!(
             !ok,
-            "malformed time literal was accepted: {src} — it must be refused"
+            "malformed time literal was accepted: {src} - it must be refused"
         );
         assert!(
             both.contains("refus"),
@@ -214,7 +214,7 @@ fn time_bad_arithmetic_shapes_are_type_errors() {
         let both = format!("{stdout}\n{stderr}");
         assert!(
             !ok,
-            "bad time arithmetic shape was accepted: {src} — it must be refused"
+            "bad time arithmetic shape was accepted: {src} - it must be refused"
         );
         assert!(
             both.contains(want),
@@ -226,7 +226,7 @@ fn time_bad_arithmetic_shapes_are_type_errors() {
 #[test]
 fn time_parse_time_of_bad_input_is_loud() {
     // `parse_time` of a malformed timestamp fails loudly at run time on
-    // every seat — never a silent value. `cuni check` must fail at the RUN
+    // every seat - never a silent value. `cuni check` must fail at the RUN
     // stage (the program is well-typed; only the timestamp is bad).
     let (ok, stdout, stderr) = run_scratch(
         "say(parse_time(\"tomorrow\"))\n",
@@ -235,7 +235,7 @@ fn time_parse_time_of_bad_input_is_loud() {
     let both = format!("{stdout}\n{stderr}");
     assert!(
         !ok,
-        "parse_time of a bad timestamp was accepted — it must fail loudly"
+        "parse_time of a bad timestamp was accepted - it must fail loudly"
     );
     assert!(
         both.contains("front-end  ok"),
@@ -261,7 +261,7 @@ fn time_parse_time_of_bad_input_is_loud() {
     let err = String::from_utf8_lossy(&out.stderr).into_owned();
     assert!(
         !out.status.success(),
-        "bad parse_time ran clean — it must fail"
+        "bad parse_time ran clean - it must fail"
     );
     assert!(
         err.contains("parse_time") && err.to_lowercase().contains("refus"),
@@ -283,7 +283,7 @@ fn time_sql_seat_folds_literals_and_refuses_dynamic_strings() {
     );
     assert!(
         ok,
-        "SQL seat refused a literal parse_time — it should fold it"
+        "SQL seat refused a literal parse_time - it should fold it"
     );
 
     let (ok, stdout, stderr) = run_scratch(
@@ -293,7 +293,7 @@ fn time_sql_seat_folds_literals_and_refuses_dynamic_strings() {
     let both = format!("{stdout}\n{stderr}");
     assert!(
         !ok,
-        "SQL seat accepted parse_time of a dynamic string — it must refuse"
+        "SQL seat accepted parse_time of a dynamic string - it must refuse"
     );
     assert!(
         both.contains("refus"),
@@ -309,7 +309,7 @@ fn time_sol_seat_refuses_negative_times() {
         &["--only", "sol", "--timeout", "120"],
     );
     let both = format!("{stdout}\n{stderr}");
-    assert!(!ok, "sol seat accepted a negative time — it must refuse");
+    assert!(!ok, "sol seat accepted a negative time - it must refuse");
     assert!(
         both.contains("refus"),
         "sol negative-time refusal message is unclear\n{both}"
@@ -318,10 +318,10 @@ fn time_sol_seat_refuses_negative_times() {
 
 #[test]
 fn time_solana_seat_refuses() {
-    // v1 has no time form in the Solana logic core — refuse, never fake.
+    // v1 has no time form in the Solana logic core - refuse, never fake.
     let (ok, stdout, stderr) = run_scratch_emit_solana("say(\"2026-10-01T21:30:25Z\"t)\n");
     let both = format!("{stdout}\n{stderr}");
-    assert!(!ok, "Solana seat accepted a time literal — it must refuse");
+    assert!(!ok, "Solana seat accepted a time literal - it must refuse");
     assert!(
         both.contains("refus"),
         "Solana time refusal message is unclear\n{both}"

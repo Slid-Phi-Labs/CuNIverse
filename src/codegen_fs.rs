@@ -1,8 +1,8 @@
-//! F# backend — core-subset native seat over [`crate::codegen_core`].
+//! F# backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Emits an `.fsx` script, run with `dotnet fsi` (no compilation step):
 //! - Real `mutable` bindings and `while` loops; `let rec` defs (recursion
-//!   needs `rec` — exercised by `fact` in the fixtures).
+//!   needs `rec` - exercised by `fact` in the fixtures).
 //! - `ret` becomes `raise (CuniRet (box e))` inside a per-def
 //!   `try ... with CuniRet v -> unbox v`: the honest early-return mapping
 //!   for a language with no `return` statement. The exit is non-local, so
@@ -10,7 +10,7 @@
 //! - Defs are `let rec` with explicit type annotations (`int64`/`string`/
 //!   `bool`, from the CuNi signatures): without annotations F# would default
 //!   an unconstrained numeric parameter to 32-bit `int`, and `inline` (the
-//!   other fix) is unavailable — F# rejects `inline` on recursive defs
+//!   other fix) is unavailable - F# rejects `inline` on recursive defs
 //!   (FS1114), and `fact` recurses. The annotations are added by a small
 //!   post-process over the AST; the core has already refused any def whose
 //!   types aren't int/str/bool.
@@ -28,11 +28,11 @@
 //!   booleans), and the core's C-style `==` / `!=` (emitted for non-string
 //!   operands) become F#'s `=` / `<>`;
 //! - `fs_indent_try`: re-indent `try` bodies one level to satisfy F#'s
-//!   offside rule — the core emits `def` bodies only one level under the
+//!   offside rule - the core emits `def` bodies only one level under the
 //!   `fn_open_fmt` line that already contains `try`.
 //!
 //! Refuses everything beyond the core subset (see codegen_core docs). A bare
-//! `ret` with no value has no mapping and fails at run time — loud, never
+//! `ret` with no value has no mapping and fails at run time - loud, never
 //! silently dropped.
 
 use crate::ast::{Item, Program, Type};
@@ -138,7 +138,7 @@ const SPEC: LangSpec = LangSpec {
     mut_fmt: "let mutable {name} = {expr}",
     assign_fmt: "{name} <- {expr}",
     // Tuple-style params: `let rec add (a, b) =`; call sites emit
-    // `add(x, y)`, which applies the function to a tuple — valid F#.
+    // `add(x, y)`, which applies the function to a tuple - valid F#.
     // `type_defs` (below) rewrites the opening line with real annotations.
     fn_open_fmt: "let rec {name} ({params}) =\n    try",
     fn_close: "    with CuniRet v -> unbox v",
@@ -209,7 +209,7 @@ fn type_defs(program: &Program, src: &str) -> Result<String, String> {
 
 /// Re-indent `try` bodies one extra level. The core emits `def` bodies one
 /// indent level under `fn_open_fmt`, but F#'s offside rule needs the `try`
-/// block indented *under* the baked-in `try` line — so lines between
+/// block indented *under* the baked-in `try` line - so lines between
 /// `    try` and `    with` gain 4 spaces. The shape is fixed by this
 /// emitter's own `fn_open_fmt`/`fn_close`, never by user code.
 fn fs_indent_try(src: &str) -> String {

@@ -10,7 +10,7 @@ from __future__ import annotations
 def gen_budget(*, usd: int = 3, cap: int = 5) -> str:
     return f"""use budget
 
-# generated entry — args from host speech/CLI
+# generated entry - args from host speech/CLI
 say(allow_spend({int(usd)}))
 say(clamp_spend({int(usd)}, {int(cap)}))
 """
@@ -23,14 +23,14 @@ def gen_spend(*, amount: int = 4, cap: int = 5) -> str:
     """
     return f"""use spend_control
 
-# generated entry — speech → can_spend / CheckSpend (exact on py/go/js)
+# generated entry - speech -> can_spend / CheckSpend (exact on py/go/js)
 say(as_flag(can_spend({int(amount)}, {int(cap)})))
 say(as_flag(can_spend({int(amount) + 5}, {int(cap)})))
 """
 
 
 def gen_text(*, name: str = "CuNi", a: str = "law", b: str = "speech") -> str:
-    # escape for CuNi string literals in backticks — keep simple alnum
+    # escape for CuNi string literals in backticks - keep simple alnum
     name, a, b = _s(name), _s(a), _s(b)
     return f"""use text
 
@@ -86,7 +86,7 @@ say(plan_get("{path}"))
 
 
 def gen_mind() -> str:
-    # static mind — read from disk preferred; this is fallback
+    # static mind - read from disk preferred; this is fallback
     return """use budget
 use text
 use score

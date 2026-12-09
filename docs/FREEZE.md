@@ -1,6 +1,6 @@
 # Freeze (2026-07-26)
 
-**Build only:** hosted CuNi Studio — playground against **emit + `cuni check`**, with **Notelog** and **Critic Book**.
+**Build only:** hosted CuNi Studio - playground against **emit + `cuni check`**, with **Notelog** and **Critic Book**.
 
 ## In scope
 
@@ -17,4 +17,4 @@
 - Pinata, INGOT, fetchgate, Umbra, quant side quests
 - Growth agents / press spam
 
-Unfreeze only when Studio is live and the convert path (link → install → exactness) works without hand-holding.
+Unfreeze only when Studio is live and the convert path (link -> install -> exactness) works without hand-holding.

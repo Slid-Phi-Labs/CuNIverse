@@ -1,7 +1,7 @@
 """Agent pack integration for CuNi Studio.
 
 Speech routes to skills; law is CuNi; exactness is citizenship.
-Skill writer: propose → quarantine until PASS → optional adopt.
+Skill writer: propose -> quarantine until PASS -> optional adopt.
 Chat modes: execute | learn | code.
 """
 
@@ -167,7 +167,7 @@ def run_skill(
                 "source": source,
                 "exactness": "FAIL",
                 "check_log": check_log,
-                "error": "skill failed exactness — refuse",
+                "error": "skill failed exactness - refuse",
                 "summary": next(
                     (ln for ln in check_log.splitlines() if "exactness:" in ln),
                     "exactness: FAIL",
@@ -340,7 +340,7 @@ def chat_turn(
     http_base: str | None = None,
     plan: bool = False,
 ) -> dict:
-    """High-level chat: optional multi-step plan → run each skill."""
+    """High-level chat: optional multi-step plan -> run each skill."""
     steps = plan_steps(message) if plan or ";" in message else [message]
     results = []
     for step in steps:
@@ -357,7 +357,7 @@ def chat_turn(
                     "exactness": chk.get("exactness"),
                     "check_log": chk.get("check_log"),
                     "summary": chk.get("summary"),
-                    "note": "quarantine — adopt only after PASS",
+                    "note": "quarantine - adopt only after PASS",
                 }
             )
             continue
@@ -402,7 +402,7 @@ def adopt_skill(data_dir: Path, name: str, source: str, cuni: Path, timeout: int
         return {
             "ok": False,
             "adopted": False,
-            "error": "refuse adopt — exactness FAIL",
+            "error": "refuse adopt - exactness FAIL",
             **chk,
         }
     dest_dir = data_dir / "adopted_skills"

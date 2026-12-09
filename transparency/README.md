@@ -1,7 +1,7 @@
 # CuNi Transparency Log
 
 An append-only, Merkle-rooted (RFC 6962) public transparency log for
-[CuNi](https://github.com/ceedot-rock/cuni) v0.10.0 **exactness receipts** — signed statements that a given
+[CuNi](https://github.com/ceedot-rock/cuni) v0.10.0 **exactness receipts** - signed statements that a given
 CuNi program produced a given output on a given input, exactly. It
 works like Certificate Transparency (CT): every receipt is publicly
 logged under a Merkle tree root that is itself published (here, in
@@ -16,7 +16,7 @@ Produce receipts with the [CuNi compiler](https://github.com/ceedot-rock/cuni)
 (`cuni check --json --sign <keyfile>`), or try exactness with no install
 in [CuNi Studio](https://spl-cuni-studio.fly.dev/).
 
-## What the log proves — and what it does NOT
+## What the log proves - and what it does NOT
 
 This section is the honest boundary of the project. Read it before
 relying on the log for anything.
@@ -24,7 +24,7 @@ relying on the log for anything.
 **The log proves:**
 
 - A receipt **existed** at a given time (its position in the log is
-  anchored by an hourly Merkle root committed to public git history —
+  anchored by an hourly Merkle root committed to public git history -
   v0.1.0 tree-heads are timestamped by the git commit, not separately
   signed; see "What it does NOT prove").
 - The receipt was **signed by the key it claims** (every logged
@@ -33,20 +33,20 @@ relying on the log for anything.
   rewritten history breaks the published roots, and anyone can detect
   it with `verify.sh`).
 - A receipt has **not been retroactively removed** once its root was
-  published — removal would break inclusion proofs.
+  published - removal would break inclusion proofs.
 
 **The log does NOT prove:**
 
-- That the receipt's **claim is true** — the log proves a statement
+- That the receipt's **claim is true** - the log proves a statement
   was *made*, not that it was *correct*.
-- That the stated key **belongs to who it says** — there is no
+- That the stated key **belongs to who it says** - there is no
   identity binding in v0.1 (Rider identity logging is planned as
   Phase 2).
-- That the code that produced the receipt was **honest** — a
+- That the code that produced the receipt was **honest** - a
   compromised or lying signer produces valid, logged, false receipts.
-- That the CuNi program itself was correct — receipt *content*
+- That the CuNi program itself was correct - receipt *content*
   disputes are CuNi's domain, not the log's.
-- That the log operator never equivocated — v0.1.0 tree-heads are
+- That the log operator never equivocated - v0.1.0 tree-heads are
   **not separately signed**; rewriting published history is detectable
   (it breaks published roots and the public git log), but defending
   against split-view attacks needs out-of-band root comparison, which
@@ -90,12 +90,12 @@ fails to verify is rejected, never logged.
 
 ```
 cuni-transparency/
-├── log/                # the append-only receipt store: leaves/, proofs/, roots/
-├── submissions/pending/# inbox — receipts awaiting validation
-├── keys/               # log signing keys (pubkeys; bootstrap TEST key)
-├── crates/             # Rust: Merkle tree + publisher crates
-├── verify.sh           # receipt + inclusion verification, no account needed
-└── docs/               # key rotation, release signing, design notes
+ log/                # the append-only receipt store: leaves/, proofs/, roots/
+ submissions/pending/# inbox - receipts awaiting validation
+ keys/               # log signing keys (pubkeys; bootstrap TEST key)
+ crates/             # Rust: Merkle tree + publisher crates
+ verify.sh           # receipt + inclusion verification, no account needed
+ docs/               # key rotation, release signing, design notes
 ```
 
 *Exact directory names and crate contents are builder A/B territory;
@@ -112,7 +112,7 @@ this layout is the intended shape as of v0.1.0.*
 - **Signature must verify:** the publisher checks the Ed25519
   signature against the receipt's *stated* public key before logging.
   Invalid signatures are rejected with the file left in place for
-  auditability — nothing invalid ever enters `log/`.
+  auditability - nothing invalid ever enters `log/`.
 - **Dedupe:** byte-identical resubmissions are accepted once; the
   second copy is dropped (no duplicate log entries).
 - **500/run cap:** the publisher processes at most 500 submissions
@@ -133,14 +133,14 @@ this layout is the intended shape as of v0.1.0.*
 Rotation is a first-class log event: a rotation is published as a
 log entry of type `key-rotation`, signed with the *previous* key,
 naming the previous and next public keys and the reason. The full
-policy — cadence, compromise procedure, and the normative MUST list
-for implementers — is in
+policy - cadence, compromise procedure, and the normative MUST list
+for implementers - is in
 [`docs/KEY-ROTATION.md`](docs/KEY-ROTATION.md).
 
 ## Release signing
 
 CuNi release artifacts (tarballs, `CHECKSUMS.txt`) are being moved to
-**keyless Sigstore/cosign signing via GitHub OIDC** — the plan,
+**keyless Sigstore/cosign signing via GitHub OIDC** - the plan,
 workflow template, and exact user-side verification commands are in
 [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md). **Planned for
 the next CuNi release; not yet applied.**
@@ -152,14 +152,14 @@ the next CuNi release; not yet applied.**
   hole in the honest-boundaries section above. Explicitly **out of
   scope for v0.1**.
 - **Hosted API:** a read API over the log (inclusion proofs by
-  receipt hash, root history). Also out of scope for v0.1 — the
+  receipt hash, root history). Also out of scope for v0.1 - the
   log is git-backed and everything is verifiable from a clone.
 
 ## FAQ
 
 **Q: If anyone can log a receipt, what stops someone logging lies?**
 
-Nothing — and that's by design. The log is a *public record of
+Nothing - and that's by design. The log is a *public record of
 claims*, not a truth oracle. A false receipt signed by a real key is
 logged exactly like a true one, and anyone can point at it forever.
 The value is accountability: statements can't be quietly retracted,
@@ -167,9 +167,9 @@ and a signer who issues false receipts leaves permanent evidence.
 
 **Q: Why is the bootstrap key a TEST key?**
 
-Because a production signing key deserves a real ceremony — key
+Because a production signing key deserves a real ceremony - key
 generation on controlled hardware, published fingerprints, witnesses
-— and that hasn't happened yet. Shipping a pretend-authoritative key
+- and that hasn't happened yet. Shipping a pretend-authoritative key
 would be dishonest; labeling the current key TEST is the honest
 default. The ceremony will be announced when scheduled.
 
@@ -181,12 +181,12 @@ needs only the repo contents and a shell with standard tooling.
 **Q: What's the difference between this and signing a receipt myself?**
 
 Signing proves *who said it*. Logging proves *when it was said* and
-*that it can't be unsaid* — the receipt is committed to a
+*that it can't be unsaid* - the receipt is committed to a
 tamper-evident history anchored by published hourly roots. A
 signature alone can be shown selectively; a logged signature cannot
 be hidden after the fact.
 
-**Q: The log accepts receipts from any key — isn't that a spam vector?**
+**Q: The log accepts receipts from any key - isn't that a spam vector?**
 
 Partially mitigated: invalid-signature receipts are rejected, exact
 duplicates are dropped, and the 500-per-run cap bounds ingestion.
@@ -195,15 +195,15 @@ question, tied to Rider identity.
 
 ## Related
 
-- [CuNi](https://github.com/ceedot-rock/cuni) — the exact multi-target
+- [CuNi](https://github.com/ceedot-rock/cuni) - the exact multi-target
   language whose signed exactness receipts this log records.
-- [CuNi Studio](https://spl-cuni-studio.fly.dev/) — hosted playground;
+- [CuNi Studio](https://spl-cuni-studio.fly.dev/) - hosted playground;
   run the exactness gate in the browser.
-- [Agent-Rider](https://github.com/ceedot-rock/Agent-Rider) — the agent
+- [Agent-Rider](https://github.com/ceedot-rock/Agent-Rider) - the agent
   network; binding logged receipts to Rider signed-agent identities is
   Phase 2 (planned).
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0 - see [LICENSE](LICENSE).
 Copyright 2026 Corey Tasz / Slid Phi Labs.

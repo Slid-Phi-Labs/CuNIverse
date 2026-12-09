@@ -1,8 +1,8 @@
-//! `publisher` — hourly append job for the CuNi transparency log.
+//! `publisher` - hourly append job for the CuNi transparency log.
 //!
 //! Reads `submissions/pending/*.json`; for each receipt: checks the required
 //! fields, reconstructs the unsigned bytes and verifies the Ed25519 signature
-//! against the receipt's OWN stated `signer_pubkey` (self-consistency — the
+//! against the receipt's OWN stated `signer_pubkey` (self-consistency - the
 //! log proves existence + self-consistency, NOT authority), dedupes by leaf
 //! hash, and appends valid receipts. Then recomputes the RFC 6962 root over
 //! ALL leaves (via `ctlog`), writes `log/roots/<utc-hour>.json` +

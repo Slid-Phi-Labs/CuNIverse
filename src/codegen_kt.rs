@@ -1,4 +1,4 @@
-//! Kotlin backend — custom core-subset native seat (seat id `kt`).
+//! Kotlin backend - custom core-subset native seat (seat id `kt`).
 //!
 //! Kotlin is statically typed with mandatory parameter types, so this seat is
 //! a custom emitter rather than a [`crate::codegen_core`] spec (the core spec
@@ -30,7 +30,7 @@
 //!   no helper needed). `%` truncates in Kotlin, so every `%` goes through
 //!   `cuni_mod` (Python-floored `((a % b) + b) % b`; a zero divisor throws
 //!   `ArithmeticException`, crashing the seat the way Python's
-//!   `ZeroDivisionError` crashes the gold — a run failure, never silent
+//!   `ZeroDivisionError` crashes the gold - a run failure, never silent
 //!   divergence).
 //! - `say` is type-routed at emit time to the `Long`/`String`/`Boolean`
 //!   overloads; booleans print `True`/`False`.
@@ -38,13 +38,13 @@
 //!   /`>=` on `String` use `Comparable.compareTo` (same byte order as the py
 //!   seat for the ASCII fixtures; lexicographic by UTF-16 code unit).
 //! - Function parameters are Kotlin `val`s, so a body that assigns to a
-//!   parameter gets a `var` copy (`var n: Long = n`) first — the same
+//!   parameter gets a `var` copy (`var n: Long = n`) first - the same
 //!   observable behavior as CuNi's parameter binding, without a kotlinc
 //!   "val cannot be reassigned" failure.
 //! - `def main` is refused (clash with `fun main`), as is any `def` starting
 //!   with `cuni_` (helper collision).
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;

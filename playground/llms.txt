@@ -1,6 +1,6 @@
 # CuNi (Code:uNiTY)
 
-> CuNi Protocol: 53 catalog targets, one program, same stdout or refuse. New in 0.2.0: Solidity seat — same source compiles to a deployable EVM smart contract (solc).
+> CuNi Protocol: 53 catalog targets, one program, same stdout or refuse. New in 0.2.0: Solidity seat - same source compiles to a deployable EVM smart contract (solc).
 
 ## Protocol
 - JSON: https://spl-cuni-studio.fly.dev/.well-known/cuni-protocol.json
@@ -29,14 +29,14 @@
 - Solidity seat: same CuNi source compiles to a human-readable, solc-verified EVM contract. No Python lowering.
 - CLI: cuni --emit-sol examples/casino/provably-fair-dice.cuni
 - Reader: .sol ingests back to CuNi; round-trip verified against the interpreter.
-- Law: exactness or refuse — a contract that cannot be exact does not compile.
+- Law: exactness or refuse - a contract that cannot be exact does not compile.
 
 
 ## Citizen PASS gate (Agent-Rider)
 - Verify-by-source: POST https://spl-cuni-studio.fly.dev/api/pass  {"source":"..."}
 - Alias: POST https://spl-cuni-studio.fly.dev/api/citizen/pass
-- Publish push: POST /api/publish → Rider /api/v0/contracts with citizen_receipt (when CUNI_RIDER_URL set)
-- Exactness or refuse (py/go/js). Fund = Rider settle/XPay — not PCC.
+- Publish push: POST /api/publish -> Rider /api/v0/contracts with citizen_receipt (when CUNI_RIDER_URL set)
+- Exactness or refuse (py/go/js). Fund = Rider settle/XPay - not PCC.
 - Docs: https://github.com/ceedot-rock/cuni/blob/master/docs/PASS_GATE.md
 
 ## Humans

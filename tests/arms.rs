@@ -2,7 +2,7 @@
 //! registry (`arms.json`) must agree with the human page (`ARMS.md`).
 //!
 //! A silent drift here is how a product turns back into a pile of repos.
-//! This test does not judge an arm's quality — only that every arm still
+//! This test does not judge an arm's quality - only that every arm still
 //! exists, points at a real entry/doc, and is named on the page.
 
 use serde_json::Value;

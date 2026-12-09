@@ -1,4 +1,4 @@
-# Removed Catalog Entries ("Fat Trim") — 2026-10-02
+# Removed Catalog Entries ("Fat Trim") - 2026-10-02
 
 The CuNi catalog listed 144 languages. 31 entries were removed because they
 can **never** be natively supported: no real, installable toolchain exists
@@ -72,28 +72,28 @@ real, HDLs/shaders as compute targets, config languages with real interpreters).
 ## Summary
 
 - **Removed**: 31 entries
-- **Remaining**: 113 entries (144 − 31)
+- **Remaining**: 113 entries (144 - 31)
 - All removals documented above with per-entry reasons.
 - Entries kept despite obscurity (with reason): `st-iec` (matiec exists),
   `bat`/`ahk` (real, Windows-only), `cu` (nvcc real), `vhdl`/`sv`/`glsl`/`wgsl`
   (real HDL/shader toolchains), `nix`/`jsonnet`/`dhall` (real interpreters),
   `qml` (Qt real), `openscad` (real), `datalog` (real implementations),
-  `carbon` (Google toolchain exists), `vy` (Vyper — the onchain seat, not a duplicate).
+  `carbon` (Google toolchain exists), `vy` (Vyper - the onchain seat, not a duplicate).
 
 ---
 
-# Second Cut: Focus Trim — 2026-10-02
+# Second Cut: Focus Trim - 2026-10-02
 
 **This is a different kind of removal.** The 31 entries above were cut because
 they can *never* be natively supported. The 60 entries below are **real
-languages with real toolchains** — cut purely as a focus decision: the catalog
+languages with real toolchains** - cut purely as a focus decision: the catalog
 is now the top 50 plus the onchain chain profiles. Nothing below reflects on
 the quality of these languages; they were cut for scope, not for cause.
 
 **Criteria**: every catalog entry beyond position 50, except the onchain
-chain profiles (`vy`, `move`, `cairo` — the shipped 0.8.0 Onchain Division).
+chain profiles (`vy`, `move`, `cairo` - the shipped 0.8.0 Onchain Division).
 
-**Preserved**: `vy` (Vyper), `move` (Move), `cairo` (Cairo) — onchain profiles.
+**Preserved**: `vy` (Vyper), `move` (Move), `cairo` (Cairo) - onchain profiles.
 
 ## Removed: real languages, out of scope (60)
 
@@ -162,7 +162,7 @@ chain profiles (`vy`, `move`, `cairo` — the shipped 0.8.0 Onchain Division).
 
 ## Summary (both cuts)
 
-- **First cut**: 31 entries (never natively supportable) — 144 → 113
-- **Second cut**: 60 entries (real languages, out of top-50 scope) — 113 → 53
+- **First cut**: 31 entries (never natively supportable) - 144 -> 113
+- **Second cut**: 60 entries (real languages, out of top-50 scope) - 113 -> 53
 - **Remaining**: 53 entries = top 50 + 3 onchain profiles (vy, move, cairo)
 - All 91 removals documented with per-entry reasons.

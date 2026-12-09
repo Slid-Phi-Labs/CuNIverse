@@ -1,7 +1,7 @@
 //! Reverse CuNi: ingest CuNi-shaped subsets of supported languages into `.cuni`, or refuse.
 //!
 //! DOCUMENTED SUBSET (v2). Ingest accepts code shaped like CuNi's own emitters
-//! produce, and refuses everything else — never silently mistranslates.
+//! produce, and refuses everything else - never silently mistranslates.
 //!
 //! - `py`: CuNi-shaped Python: `def name(p: T, ...) -> T:` / `def name(p, ...):`
 //!   with `return`/`if`/`else`/`let`-style bodies, top-level `print(...)` /
@@ -19,7 +19,7 @@
 //!   each argument at every call site is classified (literals, constructor
 //!   normalizations, binding types), and a parameter takes the unique type
 //!   all its call sites agree on; return type comes from `return`
-//!   expressions. Uninferrable (no call sites, mixed types) refuses —
+//!   expressions. Uninferrable (no call sites, mixed types) refuses -
 //!   never defaulted, never guessed.
 //! - `c`/`cpp`: `static Val name(Val p, ...) { return <cuni_*>(...); if (...){} }`,
 //!   `Val x = e;`, `cuni_say(e);` inside `int main(void)`. Everything is
@@ -39,14 +39,14 @@
 //!   / `$x = expr` (sigils stripped outside strings), `print EXPR, "\n"` /
 //!   `say(EXPR)`, `return`, `if`/`else`/`unless`; same inference as JS.
 //!   Regexes, interpolation, `.` concat, loops, modules refuse.
-//! - `sh`: top-level only — `x=value`, `x=$((expr))`, `"$var"` interpolation,
+//! - `sh`: top-level only - `x=value`, `x=$((expr))`, `"$var"` interpolation,
 //!   `echo`, `if [ a -op b ]; then/elif/else/fi`. Shell functions, loops,
 //!   `$( )`, backticks, pipes refuse.
-//! - `sql`: `SELECT <expr>;` statements → `say(<expr>)`; `'...'` strings,
-//!   `=`/`<>` → `==`/`!=`, `AND`/`OR`/`NOT` folded. `FROM`/DDL refuse.
+//! - `sql`: `SELECT <expr>;` statements -> `say(<expr>)`; `'...'` strings,
+//!   `=`/`<>` -> `==`/`!=`, `AND`/`OR`/`NOT` folded. `FROM`/DDL refuse.
 //! - `wat`: `(func $n (param $p T)* (result T) <single expr>)`, T in
-//!   i32/i64→int, f32/f64→float; const/local.get/call/add/sub/mul/signed and
-//!   float comparisons; `(start $f)` → top-level call. Locals, `if`,
+//!   i32/i64->int, f32/f64->float; const/local.get/call/add/sub/mul/signed and
+//!   float comparisons; `(start $f)` -> top-level call. Locals, `if`,
 //!   div/rem (trap on zero), memories refuse.
 //! - every other catalog language: these seats emit a Python lowering, so
 //!   ingest strips the leading `#` CuNi header lines and applies the Python
@@ -57,7 +57,7 @@
 //!
 //! SAFETY NETS (all ingesters):
 //! 1. Prelude/runtime helpers are skipped by name; anything that does not fit
-//!    the subset is skipped or refused — never guessed.
+//!    the subset is skipped or refused - never guessed.
 //! 2. After conversion, the produced `.cuni` must lex, parse, AND typecheck
 //!    via the real CuNi front-end (`self_check`), or ingest refuses. A
 //!    dropped/skipped definition that is still referenced therefore refuses
@@ -106,12 +106,12 @@ pub fn ingest_file(path: &Path) -> Result<String, String> {
         Some(id) => ingest_lowering(&src, id)?,
         None => {
             return Err(format!(
-                "ingest: refuse unknown seat `.{ext}` — no catalog language maps to it"
+                "ingest: refuse unknown seat `.{ext}` - no catalog language maps to it"
             ))
         }
     };
     let cuni = format!(
-        "# ingested into CuNi — subset ingestion; exactness still required (run `cuni check`)\n{cuni}"
+        "# ingested into CuNi - subset ingestion; exactness still required (run `cuni check`)\n{cuni}"
     );
     self_check(&cuni)?;
     Ok(cuni)
@@ -126,7 +126,7 @@ fn self_check(cuni_src: &str) -> Result<(), String> {
     ));
     std::fs::write(&path, cuni_src).map_err(|e| format!("ingest: self-check write failed: {e}"))?;
     let r = crate::check::load_program(&path)
-        .map_err(|e| format!("ingest: produced .cuni failed the CuNi front-end — refusing: {e}"));
+        .map_err(|e| format!("ingest: produced .cuni failed the CuNi front-end - refusing: {e}"));
     let _ = std::fs::remove_file(&path);
     r.map(|_| ())
 }
@@ -458,7 +458,7 @@ impl XP {
                 break;
             };
             let r = self.add()?;
-            // C/Rust emit comparisons as cuni_cmp(a,b) </> 0 — fold back.
+            // C/Rust emit comparisons as cuni_cmp(a,b) </> 0 - fold back.
             if let Ix::Call(f, args) = &l {
                 if (f == "cuni_cmp" || f == "v_cmp") && args.len() == 2 {
                     if let Ix::Int(0) = r {
@@ -699,8 +699,8 @@ impl XP {
             ELang::Rb | ELang::Lua => match name {
                 // Both native backends lower int division through a prelude
                 // helper; map it back to CuNi `/`. Other prelude helpers
-                // (`_cuni_slice`, `_cuni_repr`, …) stay as calls and the
-                // CuNi front-end refuses them — never silently kept.
+                // (`_cuni_slice`, `_cuni_repr`, ...) stay as calls and the
+                // CuNi front-end refuses them - never silently kept.
                 "_cuni_div" => bin2("/"),
                 _ => Ok(Ix::Call(name.into(), args)),
             },
@@ -1240,7 +1240,7 @@ fn go_stmt(chunk: &str, indent: usize) -> Result<Vec<String>, String> {
 }
 
 // ---------------------------------------------------------------------------
-// Java — the CuNi Java backend's own output shape
+// Java - the CuNi Java backend's own output shape
 // ---------------------------------------------------------------------------
 //
 // Subset: `class Main` with `static` methods (`static <ret> name(params)`),
@@ -1248,7 +1248,7 @@ fn go_stmt(chunk: &str, indent: usize) -> Result<Vec<String>, String> {
 // statement subset the Java backend emits: `return`, `if/else`, local
 // bindings (`long`/`double`/`String`/`boolean` + boxed forms), `say(...)`,
 // `.add(...)` (CuNi `.push`), and plain assignments. Generic methods
-// (`<T>`), nested classes/enums, and the `cuni_*` helpers are skipped —
+// (`<T>`), nested classes/enums, and the `cuni_*` helpers are skipped -
 // helpers never appear in user code, and the round-trip harness only feeds
 // this ingester artifacts the Java backend itself produced.
 
@@ -1264,7 +1264,7 @@ const JAVA_PRELUDE: &[&str] = &[
     "cuni_div",
     "cuni_slice",
     // CuNi `dec` helpers (docs/DECIMAL.md): exactness machinery, not user
-    // code — BigInteger params are outside the ingest subset.
+    // code - BigInteger params are outside the ingest subset.
     "cuni_dec_str",
     "cuni_dec_div", // Wave-1 stdlib (docs/STDLIB.md).
     // CuNi `time` helpers (docs/TIME.md): exactness machinery, not user
@@ -1311,7 +1311,7 @@ fn ingest_java(src: &str) -> Result<String, String> {
     let mut main_body = None;
     for f in &funcs {
         // Java sigs start with the return type (`static long add(`), so the
-        // method name is the identifier immediately before `(` — unlike Go,
+        // method name is the identifier immediately before `(` - unlike Go,
         // `extract_funcs`' own `name` field holds the return type here.
         let sig = f.sig.trim();
         let paren = match sig.find('(') {
@@ -1532,7 +1532,7 @@ fn split_java_binding(t: &str) -> Option<(&str, &str)> {
 //     agree on (with the function's own bindings + inferred params as the
 //     type environment).
 //
-// Anything uninferrable — no call sites, mixed types, non-literal-only args —
+// Anything uninferrable - no call sites, mixed types, non-literal-only args -
 // refuses with a clear message. Never guessed, never defaulted.
 // ---------------------------------------------------------------------------
 
@@ -1588,7 +1588,7 @@ fn bin_ty(op: &str, l: Ty, r: Ty) -> Ty {
             (Ty::Float, Ty::Float) | (Ty::Float, Ty::Int) | (Ty::Int, Ty::Float) => Ty::Float,
             _ => Ty::Unknown,
         },
-        // CuNi `/` truncates on (int, int), else float — either way known.
+        // CuNi `/` truncates on (int, int), else float - either way known.
         "/" => match (l, r) {
             (Ty::Int, Ty::Int) => Ty::Int,
             (Ty::Float, Ty::Float) | (Ty::Float, Ty::Int) | (Ty::Int, Ty::Float) => Ty::Float,
@@ -2131,7 +2131,7 @@ fn infer_untyped(
             }
             if t == Ty::Unknown {
                 return Err(format!(
-                    "ingest: refuse {seat} def `{}` — cannot infer type of param `{pn}` \
+                    "ingest: refuse {seat} def `{}` - cannot infer type of param `{pn}` \
                      (no agreeing call-site; types are erased in this backend)",
                     f.name
                 ));
@@ -2159,7 +2159,7 @@ fn infer_untyped(
         }
         if ret == Ty::Unknown {
             return Err(format!(
-                "ingest: refuse {seat} def `{}` — cannot infer return type \
+                "ingest: refuse {seat} def `{}` - cannot infer return type \
                  (types are erased in this backend)",
                 f.name
             ));
@@ -2190,14 +2190,14 @@ const JS_PRELUDE: &[&str] = &[
     "_cuni_mod",
     "_cuni_add",
     // CuNi `dec` helpers (docs/DECIMAL.md): exactness machinery, not user
-    // code — and uninferrable (BigInt params), so they must be skipped.
+    // code - and uninferrable (BigInt params), so they must be skipped.
     "_cuni_dec_str",
     "_cuni_dec_mul",
     "_cuni_dec_div",
     "_cuni_dec_of_int",
     "_cuni_int_of_dec", // Wave-1 stdlib (docs/STDLIB.md).
     // CuNi `time` helpers (docs/TIME.md): exactness machinery, not user
-    // code — and uninferrable (BigInt params), so they must be skipped.
+    // code - and uninferrable (BigInt params), so they must be skipped.
     "_cuni_time_str",
     "_cuni_parse_time",
     "_cuni_add_seconds",
@@ -2643,7 +2643,7 @@ fn ingest_js(src: &str) -> Result<String, String> {
         .ok_or("ingest: refuse JS without function main")?;
     // Two-pass call-site type recovery: the JS backend erases types, so
     // params/returns are inferred from literal call-site arguments and
-    // return expressions. Uninferrable defs refuse — never defaulted.
+    // return expressions. Uninferrable defs refuse - never defaulted.
     let (sigs, untyped) = infer_untyped(
         &funcs,
         &main,
@@ -2712,8 +2712,8 @@ fn js_def(
     )))
 }
 
-/// Legacy def parser (kept for sigs outside the inference subset — e.g. TS
-/// annotations — where the old skip/refuse behavior is preserved verbatim).
+/// Legacy def parser (kept for sigs outside the inference subset - e.g. TS
+/// annotations - where the old skip/refuse behavior is preserved verbatim).
 fn js_def_legacy(f: &Func) -> Result<Option<String>, String> {
     let sig = f.sig.trim();
     let paren = sig.find('(').ok_or("ingest: bad JS sig")?;
@@ -3236,13 +3236,13 @@ const PY_PRELUDE_SKIP: &[&str] = &[
     "_cuni_len",
     "_cuni_iter",
     // CuNi `dec` helpers (docs/DECIMAL.md): exactness machinery, not user
-    // code — the class body is skipped by the `class` arm above.
+    // code - the class body is skipped by the `class` arm above.
     "_cuni_tdiv",
     "_cuni_dec_str",
     "_cuni_dec_of_int",
     "_cuni_int_of_dec", // Wave-1 stdlib (docs/STDLIB.md).
     // CuNi `time` helpers (docs/TIME.md): exactness machinery, not user
-    // code — the class body is skipped by the `class` arm above.
+    // code - the class body is skipped by the `class` arm above.
     "CuniTime",
     "_cuni_time_str",
     "_cuni_parse_time",
@@ -3522,7 +3522,7 @@ fn py_if(lines: &[&str], i: usize, ind: usize, rest: &str) -> Result<(Vec<String
 }
 
 // ---------------------------------------------------------------------------
-// Ruby and Lua (native `def`/`function` … `end` backends)
+// Ruby and Lua (native `def`/`function` ... `end` backends)
 // ---------------------------------------------------------------------------
 // Both backends erase CuNi types, so params/returns are recovered by the
 // shared call-site inference (`infer_untyped`), exactly like the JS seat.
@@ -3535,8 +3535,8 @@ fn py_if(lines: &[&str], i: usize, ind: usize, rest: &str) -> Result<(Vec<String
 // first binding of a name in a scope ingests as `let` and later ones as bare
 // reassignments; `if`/`while` bodies get a fresh scope clone so branch-local
 // bindings can never leak into (or clobber) the outer scope. Code that truly
-// needed `mut` then fails the CuNi front-end with "cannot assign to `x` —
-// it's `let`-bound" — an honest refusal, never a mistranslation.
+// needed `mut` then fails the CuNi front-end with "cannot assign to `x` -
+// it's `let`-bound" - an honest refusal, never a mistranslation.
 
 /// Prelude helpers the Ruby backend always emits; user defs with these names
 /// are the runtime, not user code, and are skipped on ingest.
@@ -3554,12 +3554,12 @@ const RB_PRELUDE: &[&str] = &[
     "_cuni_mod",
     "_cuni_add",
     // CuNi `dec` helpers (docs/DECIMAL.md): exactness machinery, not user
-    // code — and uninferrable, so they must be skipped.
+    // code - and uninferrable, so they must be skipped.
     "_cuni_tdiv",
     "_cuni_dec_of_int",
     "_cuni_int_of_dec", // Wave-1 stdlib (docs/STDLIB.md).
     // CuNi `time` helpers (docs/TIME.md): exactness machinery, not user
-    // code — and uninferrable, so they must be skipped.
+    // code - and uninferrable, so they must be skipped.
     "CuniTime",
     "_cuni_time_str",
     "_cuni_parse_time",
@@ -3601,7 +3601,7 @@ const LUA_PRELUDE: &[&str] = &[
     "_cuni_len",
     "kwargs",
     // CuNi `dec` helpers (docs/DECIMAL.md): exactness machinery, not user
-    // code — and uninferrable, so they must be skipped.
+    // code - and uninferrable, so they must be skipped.
     "_cuni_dec_refuse",
     "_cuni_dec_tdiv",
     "_cuni_dec_abs_over",
@@ -3614,7 +3614,7 @@ const LUA_PRELUDE: &[&str] = &[
     "_cuni_dec_of_int",
     "_cuni_int_of_dec", // Wave-1 stdlib (docs/STDLIB.md).
     // CuNi `time` helpers (docs/TIME.md): exactness machinery, not user
-    // code — and uninferrable, so they must be skipped.
+    // code - and uninferrable, so they must be skipped.
     "CuniTime",
     "_cuni_time_refuse",
     "_cuni_time_add",
@@ -3842,7 +3842,7 @@ fn extract_end_funcs(el: EndLang, lines: &[&str]) -> Result<(Vec<Func>, Vec<Stri
                     ));
                 }
                 // One-line def (`function abs(n) return ... end`): the Lua
-                // prelude uses these. Prelude ones are runtime — skip; a user
+                // prelude uses these. Prelude ones are runtime - skip; a user
                 // one-liner is outside the subset and refuses honestly.
                 if is_one_line_def(rest) {
                     let name = rest.split('(').next().unwrap_or("").trim().to_string();
@@ -3997,7 +3997,7 @@ fn ingest_end_lang(el: EndLang, src: &str) -> Result<String, String> {
 fn end_def(el: EndLang, f: &Func, sigs: &HashMap<String, TypedSig>) -> Result<String, String> {
     let seat = el.seat();
     let tsig = sigs.get(&f.name).ok_or_else(|| {
-        format!("ingest: refuse {seat} def `{}` — cannot infer signature (types are erased in this backend)", f.name)
+        format!("ingest: refuse {seat} def `{}` - cannot infer signature (types are erased in this backend)", f.name)
     })?;
     let params: Vec<String> = tsig
         .params
@@ -4056,7 +4056,7 @@ fn end_body(
 /// Parse an `end`-terminated block; every statement sits at exactly `ind`
 /// spaces. `bound` holds the names already bound in this scope: the first
 /// binding of a name emits `let`, later ones emit bare reassignment.
-/// Returns (cuni lines, next line index) — the index points at the closing
+/// Returns (cuni lines, next line index) - the index points at the closing
 /// `end`/`else` or the first dedented line.
 fn end_block(
     el: EndLang,
@@ -4210,7 +4210,7 @@ fn end_if(
     if ni < lines.len() && indent_of(lines[ni]) == ind && is_end_line(lines[ni].trim()) {
         ni += 1;
     } else {
-        return Err(format!("ingest: bad {seat} if — missing `end`"));
+        return Err(format!("ingest: bad {seat} if - missing `end`"));
     }
     v.push(format!("{pad}end"));
     Ok((v, ni))
@@ -4238,7 +4238,7 @@ fn end_while(
     if ni < lines.len() && indent_of(lines[ni]) == ind && is_end_line(lines[ni].trim()) {
         ni += 1;
     } else {
-        return Err(format!("ingest: bad {seat} while — missing `end`"));
+        return Err(format!("ingest: bad {seat} while - missing `end`"));
     }
     v.push(format!("{pad}end"));
     Ok((v, ni))
@@ -4263,7 +4263,7 @@ fn ingest_lowering(src: &str, seat_id: &str) -> Result<String, String> {
     }
     if stripped == 0 {
         return Err(format!(
-            "ingest: refuse .{seat_id} without the CuNi lowering header — not a CuNi artifact"
+            "ingest: refuse .{seat_id} without the CuNi lowering header - not a CuNi artifact"
         ));
     }
     ingest_py(&lines.join("\n"))
@@ -4377,7 +4377,7 @@ fn ingest_awk(src: &str) -> Result<String, String> {
                 || t.starts_with("BEGIN"))
             {
                 return Err(format!(
-                    "ingest: refuse awk `{t}` — pattern-action rules are outside the subset (function + BEGIN only)"
+                    "ingest: refuse awk `{t}` - pattern-action rules are outside the subset (function + BEGIN only)"
                 ));
             }
         }
@@ -4401,7 +4401,7 @@ fn ingest_awk(src: &str) -> Result<String, String> {
     )?;
     for u in &untyped {
         return Err(format!(
-            "ingest: refuse awk — could not infer types for `{u}` (untyped params, no call sites)"
+            "ingest: refuse awk - could not infer types for `{u}` (untyped params, no call sites)"
         ));
     }
     let mut out = String::new();
@@ -4411,7 +4411,7 @@ fn ingest_awk(src: &str) -> Result<String, String> {
         }
         let sig = sigs
             .get(&f.name)
-            .ok_or_else(|| format!("ingest: refuse awk — no signature for `{}`", f.name))?;
+            .ok_or_else(|| format!("ingest: refuse awk - no signature for `{}`", f.name))?;
         let mut bound = HashSet::new();
         let body = awk_block(&f.body, 1, &mut bound)?;
         out.push_str(&format!(
@@ -4705,14 +4705,14 @@ fn ingest_pl(src: &str) -> Result<String, String> {
     )?;
     for u in &untyped {
         return Err(format!(
-            "ingest: refuse perl — could not infer types for `{u}` (untyped params, no call sites)"
+            "ingest: refuse perl - could not infer types for `{u}` (untyped params, no call sites)"
         ));
     }
     let mut out = String::new();
     for f in funcs {
         let sig = sigs
             .get(&f.name)
-            .ok_or_else(|| format!("ingest: refuse perl — no signature for `{}`", f.name))?;
+            .ok_or_else(|| format!("ingest: refuse perl - no signature for `{}`", f.name))?;
         let mut bound = HashSet::new();
         let body = pl_block(&f.body, 1, &mut bound)?;
         out.push_str(&format!(
@@ -4814,7 +4814,7 @@ fn pl_stmt(chunk: &str, indent: usize, bound: &mut HashSet<String>) -> Result<St
         return Ok(s);
     }
     if t.starts_with("unless") && t[6..].starts_with(|c: char| c.is_whitespace() || c == '(') {
-        // unless (c) { } -> if (not (c)) — exact desugar
+        // unless (c) { } -> if (not (c)) - exact desugar
         let (cond, then_b, else_b) = split_if(t)?;
         if else_b.is_some() {
             return Err("ingest: refuse perl `unless/else` (outside subset)".into());
@@ -4855,7 +4855,7 @@ fn pl_stmt(chunk: &str, indent: usize, bound: &mut HashSet<String>) -> Result<St
 }
 
 // --- sh (POSIX shell) ------------------------------------------------------
-// Subset: top-level only — `x=value`, `x=$((expr))`, `x="a$var"`, `echo args`,
+// Subset: top-level only - `x=value`, `x=$((expr))`, `x="a$var"`, `echo args`,
 // `if [ ... ]; then ... elif ... else ... fi` with -gt/-lt/-ge/-le/-eq/-ne and
 // =/!= tests. No functions, no loops, no case, no command substitution,
 // no pipes. Bare words are shell strings (so `echo hello` -> say("hello")).
@@ -4868,7 +4868,7 @@ fn sh_word(word: &str) -> Result<String, String> {
     if w.is_empty() {
         return Err("ingest: refuse sh empty word".into());
     }
-    // $(( arithmetic )) — check before the `$(` refusal below
+    // $(( arithmetic )) - check before the `$(` refusal below
     if w.starts_with("$((") && w.ends_with("))") {
         let inner = sh_dollar_vars(&w[3..w.len() - 2])?;
         let e = XP::new(inner.trim(), ELang::Js)?.expr()?;
@@ -5956,7 +5956,7 @@ say(is_big(3))
         std::fs::write(&pypath, &pyart).unwrap();
         let gold = match run_artifact(pylang, &pypath).expect("gold run") {
             RunRes::Out(s) => s,
-            RunRes::NoToolchain => panic!("python3 missing — cannot establish gold"),
+            RunRes::NoToolchain => panic!("python3 missing - cannot establish gold"),
         };
 
         // emit target artifact, run it (must run cleanly; stdout is informational)
@@ -5981,7 +5981,7 @@ say(is_big(3))
                 let out2 = crate::interp::run(&prog2).expect("ingested must run");
                 // The oracle is the py gold (canonical CuNi semantics): the
                 // ingested program must MEAN the same as the original .cuni.
-                // Native artifact stdout is not the oracle here — the harness
+                // Native artifact stdout is not the oracle here - the harness
                 // only requires the artifact to run cleanly; meaning is
                 // checked on the re-ingested program. (Native bool printing
                 // was normalized to `True`/`False` on every backend, so

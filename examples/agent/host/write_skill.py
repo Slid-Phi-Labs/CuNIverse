@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Skill writer: propose CuNi law → exactness gate → optional adopt.
+"""Skill writer: propose CuNi law -> exactness gate -> optional adopt.
 
   python3 examples/agent/host/write_skill.py propose path/to/draft.cuni
   python3 examples/agent/host/write_skill.py adopt my_skill path/to/draft.cuni
@@ -69,7 +69,7 @@ def main() -> None:
                     shutil.copy(mod, work / f"{m}.cuni")
             ok, out = check_file(cuni, main)
         print(out)
-        print("CITIZEN" if ok else "REFUSE — not adopted")
+        print("CITIZEN" if ok else "REFUSE - not adopted")
         sys.exit(0 if ok else 1)
 
     # adopt

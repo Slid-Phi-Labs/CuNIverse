@@ -4,12 +4,12 @@ use std::collections::HashMap;
 /// A toy, best-effort Python emitter for the CuNi AST. It exists to prove the
 /// pipeline (parse -> emit) works end to end for the constructs the spec has
 /// fully defined; it is NOT the real "compile-or-refuse" compiler described in
-/// SPEC.md — it never rejects a program, it just does its best and leaves a
+/// SPEC.md - it never rejects a program, it just does its best and leaves a
 /// comment where the mapping is genuinely undefined (see NOTES below).
 ///
 /// NOTES / known gaps surfaced by writing this:
 /// - `fail expr` (signaling failure from a fallible function body) emits
-///   `raise CuNiError(expr)` — `CuNiError` is a single exception class emitted
+///   `raise CuNiError(expr)` - `CuNiError` is a single exception class emitted
 ///   once per program (see gen_program). `??`'s existing `except Exception`
 ///   handling already catches it, same as any other exception. A still-`...`
 ///   stub body emits `raise NotImplementedError()` instead, since "not
@@ -30,7 +30,7 @@ use std::collections::HashMap;
 ///   not a substitute for the type checker this still needs.
 /// - `link` (SPEC.md §19) additionally emits an HTTP handler (stdlib
 ///   `http.server`-shaped, taking a `BaseHTTPRequestHandler` instance) and an
-///   always-fallible `<name>_remote` client stub (stdlib `urllib.request`) —
+///   always-fallible `<name>_remote` client stub (stdlib `urllib.request`) -
 ///   zero third-party dependencies, matching the ratified interop proposal.
 ///   See `gen_link_handler`/`gen_link_remote` and `py_wire_encode`/`decode`.
 pub fn generate(program: &Program) -> String {
@@ -73,7 +73,7 @@ impl Codegen {
             if let Item::Def(f) = item {
                 if f.is_link {
                     // The remote client stub is always fallible (a network
-                    // call can always fail even if the local body can't) —
+                    // call can always fail even if the local body can't) -
                     // registering it here lets the existing `??`/Unwrap
                     // codegen path (gen_binding) handle it for free, exactly
                     // like any other fallible function call.
@@ -160,7 +160,7 @@ impl Codegen {
         self.line(0, "def _cuni_tdiv(a, b):");
         self.line(
             1,
-            "# Truncation toward zero (docs/DECIMAL.md §3) — Python's // floors.",
+            "# Truncation toward zero (docs/DECIMAL.md §3) - Python's // floors.",
         );
         self.line(1, "q = abs(a) // abs(b)");
         self.line(1, "return -q if (a < 0) != (b < 0) else q");
@@ -197,7 +197,7 @@ impl Codegen {
         );
         self.line(
             1,
-            "# type inference. Mixing with plain int is refused (TypeError) — the",
+            "# type inference. Mixing with plain int is refused (TypeError) - the",
         );
         self.line(1, "# typeck already rejected it; this is defense in depth.");
         self.line(1, "__slots__ = ()");
@@ -211,28 +211,28 @@ impl Codegen {
         self.line(2, "if not isinstance(o, CuniDec):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix dec and non-dec — convert explicitly\")",
+            "raise TypeError(\"cuni: cannot mix dec and non-dec - convert explicitly\")",
         );
         self.line(2, "return CuniDec(int(self) + int(o))");
         self.line(1, "def __sub__(self, o):");
         self.line(2, "if not isinstance(o, CuniDec):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix dec and non-dec — convert explicitly\")",
+            "raise TypeError(\"cuni: cannot mix dec and non-dec - convert explicitly\")",
         );
         self.line(2, "return CuniDec(int(self) - int(o))");
         self.line(1, "def __mul__(self, o):");
         self.line(2, "if not isinstance(o, CuniDec):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix dec and non-dec — convert explicitly\")",
+            "raise TypeError(\"cuni: cannot mix dec and non-dec - convert explicitly\")",
         );
         self.line(2, "return CuniDec(_cuni_tdiv(int(self) * int(o), 10000))");
         self.line(1, "def __truediv__(self, o):");
         self.line(2, "if not isinstance(o, CuniDec):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix dec and non-dec — convert explicitly\")",
+            "raise TypeError(\"cuni: cannot mix dec and non-dec - convert explicitly\")",
         );
         self.line(2, "if int(o) == 0:");
         self.line(3, "raise ZeroDivisionError(\"cuni: dec division by zero\")");
@@ -277,8 +277,8 @@ impl Codegen {
             1,
             "# Strict ISO-8601 UTC -> CuniTime (docs/TIME.md §2, §5). Bad input",
         );
-        self.line(1, "# raises loudly — never a silent value.");
-        self.line(1, "def _bad(): raise ValueError(\"cuni: parse_time: bad ISO-8601 UTC timestamp — refused\")");
+        self.line(1, "# raises loudly - never a silent value.");
+        self.line(1, "def _bad(): raise ValueError(\"cuni: parse_time: bad ISO-8601 UTC timestamp - refused\")");
         self.line(1, "if not isinstance(s, str) or len(s) != 20: _bad()");
         self.line(1, "if s[4] != \"-\" or s[7] != \"-\" or s[10] != \"T\" or s[13] != \":\" or s[16] != \":\" or s[19] != \"Z\": _bad()");
         self.line(
@@ -352,7 +352,7 @@ impl Codegen {
         );
         self.line(
             1,
-            "# with anything but a plain int duration is refused (TypeError) —",
+            "# with anything but a plain int duration is refused (TypeError) -",
         );
         self.line(
             1,
@@ -370,19 +370,19 @@ impl Codegen {
         self.line(2, "if isinstance(o, CuniTime):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot add time + time — refusing\")",
+            "raise TypeError(\"cuni: cannot add time + time - refusing\")",
         );
         self.line(2, "if not isinstance(o, int):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix time and non-int — refusing\")",
+            "raise TypeError(\"cuni: cannot mix time and non-int - refusing\")",
         );
         self.line(2, "return CuniTime(int(self) + int(o))");
         self.line(1, "def __radd__(self, o):");
         self.line(2, "if isinstance(o, CuniTime) or not isinstance(o, int):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix time and non-int — refusing\")",
+            "raise TypeError(\"cuni: cannot mix time and non-int - refusing\")",
         );
         self.line(2, "return CuniTime(int(o) + int(self))");
         self.line(1, "def __sub__(self, o):");
@@ -391,7 +391,7 @@ impl Codegen {
         self.line(2, "if not isinstance(o, int):");
         self.line(
             3,
-            "raise TypeError(\"cuni: cannot mix time and non-int — refusing\")",
+            "raise TypeError(\"cuni: cannot mix time and non-int - refusing\")",
         );
         self.line(2, "return CuniTime(int(self) - int(o))");
         self.line(1, "def __neg__(self):");
@@ -407,7 +407,7 @@ impl Codegen {
             1,
             "\"\"\"Value-based integer rule (docs/STDLIB.md §1.1): accept iff the",
         );
-        self.line(1, "number's exact value is an integer in ±(2^53−1).\"\"\"");
+        self.line(1, "number's exact value is an integer in +/-(2^53-1).\"\"\"");
         self.line(1, "t = tok.strip()");
         self.line(1, "neg = t.startswith(\"-\")");
         self.line(1, "if neg: t = t[1:]");
@@ -424,16 +424,16 @@ impl Codegen {
         self.line(2, "digits = (ip + fp).lstrip(\"0\")");
         self.line(1, "else: digits, f = mant.lstrip(\"0\"), 0");
         self.line(1, "if not digits: return 0");
-        self.line(1, "if len(digits) > 16: raise CuNiError(\"json.parse: number is not an integer in ±(2^53−1)\")");
+        self.line(1, "if len(digits) > 16: raise CuNiError(\"json.parse: number is not an integer in +/-(2^53-1)\")");
         self.line(1, "d = int(digits)");
         self.line(1, "while d % 10 == 0 and d != 0: d //= 10; f -= 1");
         self.line(1, "k = f - exp");
         self.line(1, "if k <= 0: v = d * (10 ** (-k))");
         self.line(1, "else:");
-        self.line(2, "if k > 16 or d % (10 ** k) != 0: raise CuNiError(\"json.parse: number is not an integer in ±(2^53−1)\")");
+        self.line(2, "if k > 16 or d % (10 ** k) != 0: raise CuNiError(\"json.parse: number is not an integer in +/-(2^53-1)\")");
         self.line(2, "v = d // (10 ** k)");
         self.line(1, "if neg: v = -v");
-        self.line(1, "if abs(v) > _CUNI_JSON_INT_MAX: raise CuNiError(\"json.parse: number is not an integer in ±(2^53−1)\")");
+        self.line(1, "if abs(v) > _CUNI_JSON_INT_MAX: raise CuNiError(\"json.parse: number is not an integer in +/-(2^53-1)\")");
         self.line(1, "return v");
         self.out.push('\n');
         self.line(0, "def _cuni_json_parse(s):");
@@ -546,13 +546,13 @@ impl Codegen {
         self.line(0, "class CuNiError(Exception):");
         self.line(
             1,
-            "\"\"\"Raised by `fail` — CuNi's explicit failure-signaling statement.\"\"\"",
+            "\"\"\"Raised by `fail` - CuNi's explicit failure-signaling statement.\"\"\"",
         );
         self.out.push('\n');
 
         // Top-level `ret` (e.g. inside a `??` handler on a top-level `let`)
         // has no enclosing function in CuNi's source, but Python forbids
-        // `return` outside one — module-level code isn't a function. So
+        // `return` outside one - module-level code isn't a function. So
         // every top-level statement is collected and wrapped in an implicit
         // `main()`, called at the bottom. This is a real gap the spec hasn't
         // addressed yet (see SPEC.md open items): what a top-level `ret`
@@ -589,7 +589,7 @@ impl Codegen {
                 self.line(
                     0,
                     &format!(
-                        "# use {} — portable CuNi module, not resolved by this toy backend",
+                        "# use {} - portable CuNi module, not resolved by this toy backend",
                         u.name
                     ),
                 );
@@ -613,7 +613,7 @@ impl Codegen {
                 // Do NOT subclass the iface ABC: CuNi realizes iface methods
                 // as free functions (`def area(c: Circle)`), not methods on
                 // the struct. Inheriting from an ABC with abstract methods
-                // would make `Circle(...)` raise TypeError at runtime — the
+                // would make `Circle(...)` raise TypeError at runtime - the
                 // same "is is documentary at the target, checked by CuNi"
                 // posture as Go/JS backends. CuNi's typeck enforces `is`.
                 self.line(0, "@dataclass");
@@ -700,9 +700,9 @@ impl Codegen {
 
     /// `link Name(...) -> T [?] do ... end` additionally emits an HTTP
     /// handler (mount it yourself, per the ratified "codegen-only, no
-    /// bundled runtime" decision — see INTEROP_PROPOSAL.md item 6) that
+    /// bundled runtime" decision - see INTEROP_PROPOSAL.md item 6) that
     /// decodes a JSON request, calls the local function above, and encodes
-    /// the JSON response — or a `{"error": ...}` response on any exception,
+    /// the JSON response - or a `{"error": ...}` response on any exception,
     /// which naturally also covers `fail`/stub bodies without any extra
     /// casework, since Python's `except Exception` already catches those.
     fn gen_link_handler(&mut self, f: &FnDecl) {
@@ -874,7 +874,7 @@ impl Codegen {
                 self.line(indent, &text);
             }
             StmtKind::Todo => {
-                self.line(indent, "raise NotImplementedError(\"...\")  # CuNi stub body (`...`) — not yet written");
+                self.line(indent, "raise NotImplementedError(\"...\")  # CuNi stub body (`...`) - not yet written");
             }
         }
     }
@@ -891,7 +891,7 @@ impl Codegen {
 
     /// `let name = expr ?? do handler end` is the only Unwrap position this
     /// toy backend supports (see module docs). `name` is only bound on the
-    /// success path — the handler is expected to diverge (`ret`), matching
+    /// success path - the handler is expected to diverge (`ret`), matching
     /// every example program written against the spec so far.
     fn gen_binding(
         &mut self,
@@ -1202,12 +1202,12 @@ fn kind_of_literal(e: &Expr) -> Option<VarKind> {
 }
 
 /// `link`'s wire codec (SPEC.md §19): an `int` field is encoded as a JSON
-/// *string*, not a JSON number — JSON has no arbitrary-precision integer
+/// *string*, not a JSON number - JSON has no arbitrary-precision integer
 /// type, and JS's own `Number` silently loses precision above 2^53, so a
 /// decimal-string encoding is the one representation all three v1 targets
 /// can round-trip losslessly (checks.rs's `find_bad_link_type` restricts
 /// `link` to scalar types specifically so this codec never has to recurse
-/// into a `list`/`map`/`typ` shape). float/str/bool pass through as-is —
+/// into a `list`/`map`/`typ` shape). float/str/bool pass through as-is -
 /// JSON already has a native, lossless representation for each of those on
 /// every target this toy backend supports.
 fn py_wire_encode(expr: &str, ty: &Type) -> String {

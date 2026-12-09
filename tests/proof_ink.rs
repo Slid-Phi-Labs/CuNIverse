@@ -3,31 +3,31 @@
 //! `examples/onchain/ink/demo.cuni` states a small vault-validator + tiered
 //! fee law once; this suite gates it the way the profile promises:
 //!
-//! 1. **Behavioral exactness** — `--emit-ink-ref` emits the standalone logic
+//! 1. **Behavioral exactness** - `--emit-ink-ref` emits the standalone logic
 //!    reference (real Rust, no dependencies); the gate compiles it with
 //!    plain `rustc`, runs it, and requires byte-identical stdout to the
 //!    CuNi interpreter gold. The driver outputs are pinned.
-//! 2. **Contract shape** — `--emit-ink` emits a genuine ink! contract:
+//! 2. **Contract shape** - `--emit-ink` emits a genuine ink! contract:
 //!    `#[ink::contract]`, `#[ink(storage)]`, `#[ink(constructor)]`,
 //!    one `#[ink(message)]` per CuNi function, and the two delimited
 //!    regions (`CUNI-LOGIC-CORE-*` / `CUNI-INK-SHELL-*`).
-//! 3. **Logic-core chain** — the delimited `mod logic` is extracted from
+//! 3. **Logic-core chain** - the delimited `mod logic` is extracted from
 //!    the emitted contract, compiled STANDALONE with plain `rustc` (the
 //!    shell is excluded by construction), run, and its stdout is asserted
 //!    byte-identical to the pinned outputs. The exact code that would ship
 //!    inside the on-chain contract is the code the gate ran.
-//! 4. **Golden snapshot** — the full contract text is pinned in
+//! 4. **Golden snapshot** - the full contract text is pinned in
 //!    `tests/snapshots/proof_ink_demo.rs.snap`; any unexpected change
 //!    fails loudly.
-//! 5. **Money bridge** — `examples/finance/fee_schedule.cuni` (tiered-fee
+//! 5. **Money bridge** - `examples/finance/fee_schedule.cuni` (tiered-fee
 //!    law on `dec`, six driver lines) goes through the same gate;
 //!    its outputs are pinned.
-//! 6. **Honest refusals** — float, list, struct/enum, `??`, `%` on `dec`,
+//! 6. **Honest refusals** - float, list, struct/enum, `??`, `%` on `dec`,
 //!    and mixed `dec`/`int` arithmetic refuse with clear messages.
 //!
 //! Honest boundaries (see also docs/ONCHAIN.md): the logic core is
 //! gate-proven; the contract shell is NOT compiled here (no ink! toolchain
-//! on this machine — `cargo-contract` is checked for and expected absent);
+//! on this machine - `cargo-contract` is checked for and expected absent);
 //! nothing has executed on-chain. No mocked toolchains, no skipped asserts.
 
 use std::path::PathBuf;
@@ -85,7 +85,7 @@ fn run_cuni(args: &[&str]) -> (bool, String, String) {
 }
 
 /// Compile a Rust file with plain `rustc` (no dependencies) and run it,
-/// returning stdout. Panics loudly on any failure — the gate never skips.
+/// returning stdout. Panics loudly on any failure - the gate never skips.
 fn rustc_and_run(rs_path: &PathBuf, bin_path: &PathBuf) -> String {
     let compile = Command::new("rustc")
         .args([
@@ -109,7 +109,7 @@ fn rustc_and_run(rs_path: &PathBuf, bin_path: &PathBuf) -> String {
     String::from_utf8_lossy(&run.stdout).into_owned()
 }
 
-/// The CuNi interpreter gold for a fixture — the source of truth the gate
+/// The CuNi interpreter gold for a fixture - the source of truth the gate
 /// compares against.
 fn cuni_gold(fixture: &str) -> String {
     let (ok, stdout, stderr) = run_cuni(&["run", fixture]);
@@ -147,7 +147,7 @@ fn demo_outputs_are_pinned() {
     assert_eq!(
         cuni_gold(FIXTURE),
         EXPECTED_OUTPUTS,
-        "demo outputs drifted — the law changed without the gate catching it"
+        "demo outputs drifted - the law changed without the gate catching it"
     );
 }
 
@@ -174,7 +174,7 @@ fn demo_reference_gate_rustc() {
 
 /// Extract the delimited logic module from a `--emit-ink` artifact: unwrap
 /// `mod logic { ... }`, drop the single shell-owned no_std adaptation
-/// import (`use ink::prelude::string::String;` — documented in the
+/// import (`use ink::prelude::string::String;` - documented in the
 /// emitter), dedent one level.
 fn extract_logic_core(program_src: &str) -> String {
     let start_marker = "// CUNI-LOGIC-CORE-START";
@@ -252,15 +252,15 @@ fn demo_contract_shape_snapshot_and_standalone_logic_core() {
     //    change fails loudly.
     let snap_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(SNAPSHOT);
     let snap = std::fs::read_to_string(&snap_path)
-        .expect("golden snapshot missing — regenerate it, do not delete the assert");
+        .expect("golden snapshot missing - regenerate it, do not delete the assert");
     assert_eq!(
         src, snap,
-        "emitted ink! contract diverged from the golden snapshot — \
+        "emitted ink! contract diverged from the golden snapshot - \
          if this change is intended, re-emit the snapshot and say why"
     );
 
     // 4. Extract the logic core and compile it STANDALONE with plain rustc
-    //    (no ink!, no cargo-contract — the shell is excluded by
+    //    (no ink!, no cargo-contract - the shell is excluded by
     //    construction). This is the most this machine can honestly verify.
     let core = extract_logic_core(&src);
     std::fs::write(&core_path, &core).expect("failed to write extracted logic core");
@@ -279,7 +279,7 @@ fn money_bridge_fee_schedule() {
     assert_eq!(
         cuni_gold(FEE_FIXTURE),
         EXPECTED_FEE_OUTPUTS,
-        "fee_schedule gold drifted — the law changed"
+        "fee_schedule gold drifted - the law changed"
     );
     let dir = workdir("fee");
     let ref_path = dir.join("fee_ref.rs");
@@ -297,7 +297,7 @@ fn money_bridge_fee_schedule() {
 #[test]
 fn refusals_are_honest() {
     // Each program must be refused by --emit-ink with a clear message on
-    // stderr and a non-zero exit — never a silent wrong artifact.
+    // stderr and a non-zero exit - never a silent wrong artifact.
     let cases: &[(&str, &str)] = &[
         ("float", "def f() -> int do\n ret 1\nend\nsay(1.5)\n"),
         (

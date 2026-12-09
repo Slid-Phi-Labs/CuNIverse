@@ -3,35 +3,35 @@
 //! `examples/onchain/move/demo.cuni` states a small vault-validator + tiered
 //! fee law once; this suite gates it the way the profile promises:
 //!
-//! 1. **Behavioral exactness** — `--emit-move-ref` emits the standalone
+//! 1. **Behavioral exactness** - `--emit-move-ref` emits the standalone
 //!    logic reference (Python, no dependencies); the gate runs it with
 //!    `python3` and requires byte-identical stdout to the CuNi interpreter
 //!    gold. The driver outputs are pinned. The reference enforces the
 //!    unsigned seat's envelope explicitly (`_cuni_u64` / `_cuni_u128` raise
-//!    loudly instead of wrapping — the same loud refusal Move gets from
+//!    loudly instead of wrapping - the same loud refusal Move gets from
 //!    native abort-on-overflow).
-//! 2. **Module shape** — `--emit-move` emits a genuine Move module:
+//! 2. **Module shape** - `--emit-move` emits a genuine Move module:
 //!    `module 0xCUNI::<name>` (clearly-marked placeholder address),
 //!    the pure logic as `fun` definitions plus the `run` entry driver,
 //!    one `public entry fun` wrapper per CuNi function, and the two
 //!    delimited regions (`CUNI-LOGIC-CORE-*` / `CUNI-MOVE-SHELL-*`).
-//! 3. **Logic-core chain** — the delimited logic region is extracted from
+//! 3. **Logic-core chain** - the delimited logic region is extracted from
 //!    the emitted module and asserted byte-identical to the standalone
 //!    Move core emit. The exact Move text that would ship on-chain is the
 //!    text the gate extracted.
-//! 4. **Golden snapshot** — the full module text is pinned in
+//! 4. **Golden snapshot** - the full module text is pinned in
 //!    `tests/snapshots/proof_move_demo.move.snap`; any unexpected change
 //!    fails loudly.
-//! 5. **Money bridge** — `examples/finance/fee_schedule.cuni` (tiered-fee
+//! 5. **Money bridge** - `examples/finance/fee_schedule.cuni` (tiered-fee
 //!    law on `dec`, six driver lines) goes through the same gate;
 //!    its outputs are pinned.
-//! 6. **Honest refusals** — float, list, struct/enum, `??`, `%` on `dec`,
+//! 6. **Honest refusals** - float, list, struct/enum, `??`, `%` on `dec`,
 //!    mixed `dec`/`int` arithmetic, and (unsigned-seat specific) negative
 //!    `int`/`dec` literals and unary negation refuse with clear messages.
 //!
 //! Honest boundaries (see also docs/ONCHAIN.md): the logic core is
 //! gate-proven via the Python reference; the Move text and module shell are
-//! NOT compiled here (no Move toolchain on this machine — `aptos`/`sui`
+//! NOT compiled here (no Move toolchain on this machine - `aptos`/`sui`
 //! are checked for and expected absent); nothing has executed on-chain.
 //! No mocked toolchains, no skipped asserts.
 
@@ -89,7 +89,7 @@ fn run_cuni(args: &[&str]) -> (bool, String, String) {
 }
 
 /// Run a Python reference with `python3`, returning stdout. Panics loudly on
-/// any failure — the gate never skips.
+/// any failure - the gate never skips.
 fn python3_and_run(py_path: &PathBuf) -> String {
     let run = Command::new("python3")
         .arg(py_path.to_str().expect("non-utf8 temp path"))
@@ -104,7 +104,7 @@ fn python3_and_run(py_path: &PathBuf) -> String {
     String::from_utf8_lossy(&run.stdout).into_owned()
 }
 
-/// The CuNi interpreter gold for a fixture — the source of truth the gate
+/// The CuNi interpreter gold for a fixture - the source of truth the gate
 /// compares against.
 fn cuni_gold(fixture: &str) -> String {
     let (ok, stdout, stderr) = run_cuni(&["run", fixture]);
@@ -144,7 +144,7 @@ fn demo_outputs_are_pinned() {
     assert_eq!(
         cuni_gold(FIXTURE),
         EXPECTED_OUTPUTS,
-        "demo outputs drifted — the law changed without the gate catching it"
+        "demo outputs drifted - the law changed without the gate catching it"
     );
 }
 
@@ -228,10 +228,10 @@ fn demo_module_shape_snapshot_and_logic_core_chain() {
     //    change fails loudly.
     let snap_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(SNAPSHOT);
     let snap = std::fs::read_to_string(&snap_path)
-        .expect("golden snapshot missing — regenerate it, do not delete the assert");
+        .expect("golden snapshot missing - regenerate it, do not delete the assert");
     assert_eq!(
         src, snap,
-        "emitted Move module diverged from the golden snapshot — \
+        "emitted Move module diverged from the golden snapshot - \
          if this change is intended, re-emit the snapshot and say why"
     );
 
@@ -239,7 +239,7 @@ fn demo_module_shape_snapshot_and_logic_core_chain() {
     //    law: helpers, the validation/fee functions, and the driver.
     //    (Byte-verbatim equivalence with the standalone Move core emit is
     //    pinned by the `program_embeds_move_core_verbatim` unit test; the
-    //    behavior gate is the Python reference — no Move toolchain here.)
+    //    behavior gate is the Python reference - no Move toolchain here.)
     let extracted = extract_logic_core(&src);
     assert!(
         extracted.contains("public entry fun run()"),
@@ -263,7 +263,7 @@ fn money_bridge_fee_schedule() {
     assert_eq!(
         cuni_gold(FEE_FIXTURE),
         EXPECTED_FEE_OUTPUTS,
-        "fee_schedule gold drifted — the law changed"
+        "fee_schedule gold drifted - the law changed"
     );
     let dir = workdir("fee");
     let ref_path = dir.join("fee_ref.py");
@@ -280,7 +280,7 @@ fn money_bridge_fee_schedule() {
 #[test]
 fn refusals_are_honest() {
     // Each program must be refused by --emit-move with a clear message on
-    // stderr and a non-zero exit — never a silent wrong artifact. The
+    // stderr and a non-zero exit - never a silent wrong artifact. The
     // negative cases are unsigned-seat specific: Move has no signed
     // integers, so they refuse at emit.
     let cases: &[(&str, &str)] = &[

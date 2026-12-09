@@ -1,4 +1,4 @@
-//! Dart backend — core-subset native seat, hand-written (not over
+//! Dart backend - core-subset native seat, hand-written (not over
 //! [`crate::codegen_core`]).
 //!
 //! Core's `LangSpec` cannot express Dart: it hard-codes the comparison as
@@ -27,7 +27,7 @@
 //!   is valid Dart and keeps the emitter honest about CuNi's dynamic core.
 //! - `$` is escaped in string literals (Dart interpolates `$`).
 //!
-//! Honest caveat: Dart ints are 64-bit (wraparound beyond ±2^63), and
+//! Honest caveat: Dart ints are 64-bit (wraparound beyond +/-2^63), and
 //! `compareTo` orders by UTF-16 code unit (identical to Python's code-point
 //! order for BMP text); both are Dart's own semantics, not CuNi lies.
 //!

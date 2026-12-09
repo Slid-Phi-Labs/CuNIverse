@@ -1,4 +1,4 @@
-"""φ-rest — after fire, rest.
+"""φ-rest - after fire, rest.
 
 Called site bytes: φ-split + AES-256-GCM (cryptography) or φ-split +
 BLAKE2s stream (stdlib fallback), open once, serve from RAM.

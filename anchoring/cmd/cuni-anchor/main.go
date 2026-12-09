@@ -1,6 +1,6 @@
 // Command cuni-anchor batches CuNi receipts into a Merkle tree, anchors the
 // root on Base with a single transaction, and verifies individual receipts
-// against the chain — no Slid Phi Labs server involved at verify time.
+// against the chain - no Slid Phi Labs server involved at verify time.
 //
 // Subcommands:
 //
@@ -171,7 +171,7 @@ func cmdAnchor(args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Printf("DRY RUN — transaction built and signed, NOT broadcast\n")
+		fmt.Printf("DRY RUN - transaction built and signed, NOT broadcast\n")
 		fmt.Printf("from:       %s\n", built.From)
 		fmt.Printf("chain_id:   %d\n", built.ChainID)
 		fmt.Printf("nonce:      %d\n", built.Nonce)
@@ -185,7 +185,7 @@ func cmdAnchor(args []string) error {
 			if err := os.WriteFile(*outTx, []byte(raw+"\n"), 0o644); err != nil {
 				return err
 			}
-			fmt.Printf("raw tx written to %s — broadcast later with any Ethereum tool\n", *outTx)
+			fmt.Printf("raw tx written to %s - broadcast later with any Ethereum tool\n", *outTx)
 		}
 		return nil
 	}

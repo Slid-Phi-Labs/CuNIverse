@@ -1,6 +1,6 @@
-# Cross-lang exactness demo: Python → TypeScript
+# Cross-lang exactness demo: Python -> TypeScript
 
-**SOLIDIFY S022.** Paste Python N, get TypeScript X, prove identical stdout — or refuse.
+**SOLIDIFY S022.** Paste Python N, get TypeScript X, prove identical stdout - or refuse.
 
 ## Fixture
 
@@ -16,10 +16,10 @@ print(add(2, 3))
 ## Commands
 
 ```console
-# Paste N → emit TS + prove against CuNi gold
+# Paste N -> emit TS + prove against CuNi gold
 cuni bank paste add.py --from py --to ts -o add.ts
 
-# Or: ingest → check py+ts seats
+# Or: ingest -> check py+ts seats
 cuni ingest add.py -o add.cuni
 cuni check add.cuni --only py,ts --json
 ```
@@ -27,10 +27,10 @@ cuni check add.cuni --only py,ts --json
 ## Result (this tree, cuni 0.10.0)
 
 ```text
-bank: PASS — from=py to=ts out=add.ts source_hash=5c56fb7f27053ff6
+bank: PASS - from=py to=ts out=add.ts source_hash=5c56fb7f27053ff6
 ```
 
-`cuni check --only py,ts --json` → `result.json`:
+`cuni check --only py,ts --json` -> `result.json`:
 
 | Field | Value |
 |-------|-------|
@@ -65,4 +65,4 @@ main();
 
 ## Teaching point
 
-Bank is ingest → emit → prove. TypeScript is a first-class catalog seat (`ts`, JS family). Python deposit and TS withdraw print the same bytes, or the paste refuses.
+Bank is ingest -> emit -> prove. TypeScript is a first-class catalog seat (`ts`, JS family). Python deposit and TS withdraw print the same bytes, or the paste refuses.

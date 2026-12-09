@@ -20,8 +20,8 @@ import (
 //     characters are emitted as raw UTF-8.
 //
 // Why not the receipt's own `source_hash` field as the leaf? In CuNi
-// receipts, source_hash commits to the *game/law source* — two different
-// verdict receipts about the same game share it — so it cannot detect a
+// receipts, source_hash commits to the *game/law source* - two different
+// verdict receipts about the same game share it - so it cannot detect a
 // swapped or edited receipt. The leaf digest must commit to the whole
 // receipt. The receipt's source_hash (when present) is still carried in
 // the proof and cross-checked by the verifier; see Proof.SourceHash.

@@ -1,4 +1,4 @@
-//! Bash backend — custom core-subset native seat (seat id `sh`).
+//! Bash backend - custom core-subset native seat (seat id `sh`).
 //!
 //! Bash has no user functions inside `$(( ))`, so integer arithmetic is
 //! emitted as `$(( ))`-ready text at statement level: `say`/`let`/`mut`
@@ -15,7 +15,7 @@
 //! Refuses everything beyond the core subset with the same honest `Err`s as
 //! the core.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;
@@ -110,7 +110,7 @@ impl Emitter {
         None
     }
 
-    /// Bind `name`; rename (`x__1`, …) when shadowing so a rebinding never
+    /// Bind `name`; rename (`x__1`, ...) when shadowing so a rebinding never
     /// collides with an earlier live binding.
     fn bind(&mut self, name: &str, ty: Ty) -> Result<String, String> {
         let emitted = match self.lookup(name) {
@@ -204,7 +204,7 @@ impl Emitter {
                 Item::Ext(_) => return Err("ext: beyond core subset; refusing".into()),
             }
         }
-        // Second pass: function bodies (any order — signatures are complete).
+        // Second pass: function bodies (any order - signatures are complete).
         let mut fns: Vec<String> = Vec::new();
         for name in self.order.clone() {
             let f = program
@@ -271,7 +271,7 @@ impl Emitter {
         }
         // A def with no ret would silently echo nothing; the core refuses
         // bare ret, and a missing ret is a loud shell error only if the
-        // caller misuses it — keep the body as written.
+        // caller misuses it - keep the body as written.
         let _ = ret;
         s.push_str("}\n");
         Ok(s)

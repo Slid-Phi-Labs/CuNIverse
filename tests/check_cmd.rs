@@ -1,4 +1,4 @@
-//! Black-box tests for `cuni check` — the platform exactness gate.
+//! Black-box tests for `cuni check` - the platform exactness gate.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -20,7 +20,7 @@ fn check(args: &[&str]) -> (bool, String, String) {
     )
 }
 
-/// `examples/full.cuni` uses floats and iface — Solidity has no float type,
+/// `examples/full.cuni` uses floats and iface - Solidity has no float type,
 /// so the sol seat must YEET with a clear reason (not silently emit). The 7
 /// core-subset native seats (php, pl, r, ml, lisp, pas, f90) also honestly
 /// refuse: iface is beyond their core subset. The other 105 seats emit+run.
@@ -46,7 +46,7 @@ fn check_full_example_sol_honest_refusal() {
     );
 }
 
-/// `examples/structs.cuni` declares a custom `typ` — no Solidity mapping, so
+/// `examples/structs.cuni` declares a custom `typ` - no Solidity mapping, so
 /// sol yeets with a clear reason. The 7 core-subset seats also refuse (typ
 /// beyond core subset). The other 105 seats emit+run.
 #[test]
@@ -70,7 +70,7 @@ fn check_structs_sol_honest_refusal() {
     );
 }
 
-/// `examples/named_fields.cuni` — same honest-refusal contract as structs:
+/// `examples/named_fields.cuni` - same honest-refusal contract as structs:
 /// sol + 7 core-subset seats refuse, 105 others emit+run.
 #[test]
 fn check_named_fields_sol_honest_refusal() {
@@ -191,7 +191,7 @@ fn ingest_python_subset_roundtrip() {
 
 #[test]
 fn check_ext_collision_fails_js_yeet() {
-    // ext-collision.cuni gets yeeted on JS emit — exactness must FAIL (not silent pass)
+    // ext-collision.cuni gets yeeted on JS emit - exactness must FAIL (not silent pass)
     let (ok, stdout, _) = check(&["examples/ext-collision.cuni", "--timeout", "60"]);
     assert!(
         !ok,

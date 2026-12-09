@@ -1,4 +1,4 @@
-//! Move module backend — Aptos/Sui Move writer.
+//! Move module backend - Aptos/Sui Move writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -7,13 +7,13 @@
 //! `public entry fun` wrappers) that wraps it.
 //!
 //! Three renderings, one law:
-//! - `move_logic_core` — the pure logic in Move: `fun` definitions plus a
+//! - `move_logic_core` - the pure logic in Move: `fun` definitions plus a
 //!   `public entry fun run()` driver. This is the chain's language, as
 //!   embedded in the module.
-//! - `generate_reference` — the standalone runnable reference of the same
+//! - `generate_reference` - the standalone runnable reference of the same
 //!   logic in Python (run with `python3`); its stdout is what the CuNi gate
 //!   proves byte-identical to CuNi gold. No Move toolchain is needed.
-//! - `generate_program` — the full Move module: the logic core embedded
+//! - `generate_program` - the full Move module: the logic core embedded
 //!   verbatim (clearly delimited), plus the module shell (also clearly
 //!   delimited) that requires the Move toolchain (`aptos`/`sui` CLI).
 //!
@@ -23,13 +23,13 @@
 //! - CuNi `dec` is a scaled u128 (scale 10^4); negative decimals are
 //!   refused at emit. `*` is `trunc(a*b/10000)`, `/` is `trunc(a*10000/b)`
 //!   toward zero (unsigned `/` already truncates). Move aborts loudly on
-//!   overflow, underflow, and division by zero — that abort IS this seat's
+//!   overflow, underflow, and division by zero - that abort IS this seat's
 //!   loud refusal, matching the interpreter's checked-arithmetic posture.
 //!   The Python reference enforces the same envelope explicitly (`_cuni_u64`
 //!   / `_cuni_u128` raise instead of wrapping), so a loud abort on one
 //!   side can never become a silent wrap on the other.
 //! - Canonical `dec` rendering for `say` follows docs/DECIMAL.md §6
-//!   (`cuni_dec_str` in Move, `_cuni_dec_str` in Python — same law).
+//!   (`cuni_dec_str` in Move, `_cuni_dec_str` in Python - same law).
 //! - `float`, `list`, `map`, `opt`, `??`, structs, and enums are honestly
 //!   refused: a Move entry function's verifiable core is integer/decimal
 //!   math, and the backend will not guess at mappings it cannot prove.
@@ -41,7 +41,7 @@
 //!   `range` directly. Same iteration sequence, stated in the code.
 //!
 //! Honest boundaries: the logic core is gate-proven via `generate_reference`
-//! (a Python rendering run with `python3` — no Move toolchain on the check
+//! (a Python rendering run with `python3` - no Move toolchain on the check
 //! machine); the Move text itself and the module shell are NOT compiled here
 //! and nothing has executed on-chain. See `docs/ONCHAIN.md` for the full
 //! verification matrix.
@@ -239,7 +239,7 @@ pub fn generate_program(program: &Program, mod_name: &str) -> Result<String, Str
     mline(
         &mut out,
         0,
-        "/// STRUCTURE — two delimited regions, one law (same logic or refuse):",
+        "/// STRUCTURE - two delimited regions, one law (same logic or refuse):",
     );
     mline(
         &mut out,
@@ -307,7 +307,7 @@ pub fn generate_program(program: &Program, mod_name: &str) -> Result<String, Str
     mline(
         &mut out,
         0,
-        "/// overflow/underflow/division-by-zero — the loud refusal, never a wrap.",
+        "/// overflow/underflow/division-by-zero - the loud refusal, never a wrap.",
     );
     out.push('\n');
 
@@ -337,7 +337,7 @@ pub fn generate_program(program: &Program, mod_name: &str) -> Result<String, Str
     mline(&mut out, 0, LOGIC_END);
     out.push('\n');
 
-    // Region 2: the module shell — one entry wrapper per CuNi function.
+    // Region 2: the module shell - one entry wrapper per CuNi function.
     // Pure-logic modules need no on-chain state struct; the wrappers are
     // the invocation surface.
     mline(&mut out, 0, SHELL_START);
@@ -501,7 +501,7 @@ impl MoveGen {
     }
 
     /// Move `dec` helpers: canonical renderer (§6) and the explicit
-    /// conversions. Arithmetic itself is inline — Move's native abort on
+    /// conversions. Arithmetic itself is inline - Move's native abort on
     /// overflow/underflow/division-by-zero IS the loud refusal.
     fn gen_helpers(&mut self) {
         self.line(
@@ -567,7 +567,7 @@ impl MoveGen {
         self.line(1, "let q = d / 10000u128;");
         self.line(
             1,
-            "assert!(q <= 18446744073709551615u128, 2); // cuni: int_of_dec overflow — refused",
+            "assert!(q <= 18446744073709551615u128, 2); // cuni: int_of_dec overflow - refused",
         );
         self.line(1, "(q as u64)");
         self.line(0, "}");
@@ -655,7 +655,7 @@ impl MoveGen {
                     return Err("two-binding for has no Move-logic form; refusing".into());
                 }
                 // Move's `for` iterates vectors, not integer ranges, so
-                // `range(a, b)` lowers to an explicit `while` — same sequence.
+                // `range(a, b)` lowers to an explicit `while` - same sequence.
                 let (start_s, end_e) = match &iter.kind {
                     ExprKind::Call { callee, args } => {
                         let is_range = matches!(&callee.kind, ExprKind::Ident(n) if n == "range");
@@ -748,7 +748,7 @@ impl MoveGen {
         };
         scope.insert(name.to_string(), kind);
         // `gen_expr` on a `Str` already yields a `String`
-        // (`std::string::utf8(...)`), so no wrapping is needed here —
+        // (`std::string::utf8(...)`), so no wrapping is needed here -
         // unlike the Rust seats, where `"..."` is a `&str`.
         let v = self.gen_expr(value, scope)?;
         let m = if is_mut { "mut " } else { "" };
@@ -855,14 +855,14 @@ impl MoveGen {
                     });
                 }
                 // dec/dec: inline ops; Move aborts loudly on overflow or
-                // division by zero — the loud refusal, never a wrap.
+                // division by zero - the loud refusal, never a wrap.
                 if lk == MoveKind::Dec && rk == MoveKind::Dec {
                     let body = match op {
                         BinOp::Add => format!("({} + {})", l, r),
                         BinOp::Sub => format!("({} - {})", l, r),
                         BinOp::Mul => format!("(({} * {}) / 10000u128)", l, r),
                         BinOp::Div => format!("(({} * 10000u128) / {})", l, r),
-                        BinOp::Mod => return Err("`%` is not defined on `dec` — refusing".into()),
+                        BinOp::Mod => return Err("`%` is not defined on `dec` - refusing".into()),
                         BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Gt | BinOp::Le | BinOp::Ge => {
                             let o = match op {
                                 BinOp::Eq => "==",
@@ -882,7 +882,7 @@ impl MoveGen {
                 }
                 if lk != rk {
                     return Err(format!(
-                        "cannot mix `{}` and `{}` with `{}` — convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`",
+                        "cannot mix `{}` and `{}` with `{}` - convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`",
                         kind_name(lk),
                         kind_name(rk),
                         op_name(op),
@@ -1191,7 +1191,7 @@ impl PyGen {
         }
         self.line(
             0,
-            "\"\"\"CuNi Move backend — standalone logic reference (run with python3).",
+            "\"\"\"CuNi Move backend - standalone logic reference (run with python3).",
         );
         self.line(0, "");
         self.line(
@@ -1204,7 +1204,7 @@ impl PyGen {
         );
         self.line(
             0,
-            "gates raise loudly instead of wrapping — the same loud refusal the",
+            "gates raise loudly instead of wrapping - the same loud refusal the",
         );
         self.line(
             0,
@@ -1228,7 +1228,7 @@ impl PyGen {
         self.line(1, "if not 0 <= v <= _CUNI_U64_MAX:");
         self.line(
             2,
-            "raise OverflowError(\"cuni: int out of u64 range — refused\")",
+            "raise OverflowError(\"cuni: int out of u64 range - refused\")",
         );
         self.line(1, "return v");
         self.out.push('\n');
@@ -1240,7 +1240,7 @@ impl PyGen {
         self.line(1, "if not 0 <= v <= _CUNI_U128_MAX:");
         self.line(
             2,
-            "raise OverflowError(\"cuni: dec scaled value out of u128 range — refused\")",
+            "raise OverflowError(\"cuni: dec scaled value out of u128 range - refused\")",
         );
         self.line(1, "return v");
         self.out.push('\n');
@@ -1630,7 +1630,7 @@ impl PyGen {
                         BinOp::Sub => "_cuni_dsub",
                         BinOp::Mul => "_cuni_dmul",
                         BinOp::Div => "_cuni_ddiv",
-                        BinOp::Mod => return Err("`%` is not defined on `dec` — refusing".into()),
+                        BinOp::Mod => return Err("`%` is not defined on `dec` - refusing".into()),
                         BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Gt | BinOp::Le | BinOp::Ge => {
                             let o = match op {
                                 BinOp::Eq => "==",
@@ -1650,7 +1650,7 @@ impl PyGen {
                 }
                 if lk != rk {
                     return Err(format!(
-                        "cannot mix `{}` and `{}` with `{}` — convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`",
+                        "cannot mix `{}` and `{}` with `{}` - convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`",
                         kind_name(lk),
                         kind_name(rk),
                         op_name(op),

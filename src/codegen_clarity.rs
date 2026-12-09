@@ -1,4 +1,4 @@
-//! Clarity contract backend — Stacks Clarity writer.
+//! Clarity contract backend - Stacks Clarity writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -7,31 +7,31 @@
 //! functions returning `(ok ...)` responses) that wraps it.
 //!
 //! Two artifacts, one law:
-//! - `generate_reference` — the standalone logic-core reference: Python,
+//! - `generate_reference` - the standalone logic-core reference: Python,
 //!   run with `python3`; its `main` driver prints the `say` outputs. This is
 //!   what the gate proves byte-identical to CuNi gold.
-//! - `generate_program` — the full Clarity contract: the pure logic as
+//! - `generate_program` - the full Clarity contract: the pure logic as
 //!   `define-private` helpers (clearly delimited), plus the `define-public`
 //!   shell (also clearly delimited) that requires the Clarity toolchain.
 //!
 //! Exactness notes:
 //! - CuNi `int` is Clarity `int` (128-bit signed). Clarity's `/` and `mod`
 //!   truncate toward zero like CuNi's; division or modulo by zero aborts
-//!   loudly at runtime — never a value, never silent. 128-bit overflow
+//!   loudly at runtime - never a value, never silent. 128-bit overflow
 //!   aborts loudly too. (Re-verify the truncate claim on the Clarity
-//!   toolchain before deployment — see honest boundaries.)
+//!   toolchain before deployment - see honest boundaries.)
 //! - CuNi `dec` is a scaled Clarity `int` (scale 10^4, docs/DECIMAL.md):
 //!   `a + b` / `a - b` on the scaled integers; `a * b` lowers to
-//!   `(/ (* a b) 10000)`; `a / b` lowers to `(/ (* a 10000) b)` —
+//!   `(/ (* a b) 10000)`; `a / b` lowers to `(/ (* a 10000) b)` -
 //!   truncation toward zero throughout; `%` on `dec` is refused
 //!   (docs/DECIMAL.md §3). `dec_of_int` / `int_of_dec` lower to
 //!   `(* n 10000)` / `(/ d 10000)`.
 //! - CuNi `str` is `(string-ascii N)` where N is the widest string literal
-//!   in the program (minimum 1). `+` on strings is `(concat a b)` — Clarity
+//!   in the program (minimum 1). `+` on strings is `(concat a b)` - Clarity
 //!   tracks the widened length in the type system, so no silent truncation.
-//!   Clarity has no int→string conversion, so interpolating a non-`str`
+//!   Clarity has no int->string conversion, so interpolating a non-`str`
 //!   value refuses at emit.
-//! - `say` becomes `(print ...)` — the on-chain print event. For `dec`,
+//! - `say` becomes `(print ...)` - the on-chain print event. For `dec`,
 //!   `print` shows the exact *scaled* integer (12499 for 1.2499); the
 //!   canonical `1.2499` rendering (docs/DECIMAL.md §6) is proven in the
 //!   Python reference the gate runs, not in the contract.
@@ -45,7 +45,7 @@
 //!   mappings it cannot prove.
 //!
 //! Honest boundaries: the logic core is gate-proven via `generate_reference`
-//! (a Python rendering run with `python3` — no Clarity toolchain on the
+//! (a Python rendering run with `python3` - no Clarity toolchain on the
 //! check machine); the contract shell is NOT compiled here and nothing has
 //! executed on-chain. See `docs/ONCHAIN.md` for the full verification matrix.
 
@@ -101,8 +101,8 @@ const CLARITY_BUILTINS: &[&str] = &[
     "int_of_dec",
 ];
 
-/// `fee_bps` → `fee-bps` (Clarity convention is kebab-case). Case is
-/// preserved and `_` → `-` is injective over CuNi identifiers (which never
+/// `fee_bps` -> `fee-bps` (Clarity convention is kebab-case). Case is
+/// preserved and `_` -> `-` is injective over CuNi identifiers (which never
 /// contain `-`), so this cannot introduce a collision.
 fn kebab(name: &str) -> String {
     name.chars()
@@ -112,7 +112,7 @@ fn kebab(name: &str) -> String {
 
 /// Clarity words a user identifier must not shadow: response constructors,
 /// literals, and every special form this backend emits. A colliding name
-/// gets a `cuni-` prefix, applied uniformly at binding and use sites —
+/// gets a `cuni-` prefix, applied uniformly at binding and use sites -
 /// otherwise e.g. a parameter named `ok` would shadow the `(ok ...)`
 /// constructor this backend emits.
 const CLARITY_RESERVED: &[&str] = &[
@@ -169,7 +169,7 @@ fn clarity_ty(k: Kind, str_width: usize) -> String {
     }
 }
 
-/// A statement list whose last statement is `ret <expr>` — i.e. the block
+/// A statement list whose last statement is `ret <expr>` - i.e. the block
 /// diverges instead of falling through.
 fn ends_in_ret(stmts: &[Stmt]) -> bool {
     matches!(
@@ -192,7 +192,7 @@ pub fn generate_reference(program: &Program) -> Result<String, String> {
 /// delimited) that requires the Clarity toolchain.
 ///
 /// `mod_name` is the `cuni_<stem>` module name from the CLI; the Clarity
-/// contract name is its kebab-case form (`cuni_demo` → `cuni-demo`).
+/// contract name is its kebab-case form (`cuni_demo` -> `cuni-demo`).
 pub fn generate_program(program: &Program, mod_name: &str) -> Result<String, String> {
     let mut g = Codegen::new(program)?;
     g.gen_program(program, mod_name)?;
@@ -440,7 +440,7 @@ impl Codegen {
         self.line(0, ";;");
         self.line(
             0,
-            ";; STRUCTURE — two delimited regions, one law (same logic or refuse):",
+            ";; STRUCTURE - two delimited regions, one law (same logic or refuse):",
         );
         self.line(
             0,
@@ -452,7 +452,7 @@ impl Codegen {
         );
         self.line(
             0,
-            ";;   `say` is `(print ...)` — the on-chain print event. A `dec` prints",
+            ";;   `say` is `(print ...)` - the on-chain print event. A `dec` prints",
         );
         self.line(
             0,
@@ -469,7 +469,7 @@ impl Codegen {
         );
         self.line(
             0,
-            ";;   surface — one `(ok (name-impl ...))` wrapper per CuNi function,",
+            ";;   surface - one `(ok (name-impl ...))` wrapper per CuNi function,",
         );
         self.line(
             0,
@@ -656,7 +656,7 @@ impl Codegen {
     }
 
     /// Compile statements to a Clarity expression in value position.
-    /// `effect`: a tail `say`/call is allowed, yielding `(ok <zero>)` —
+    /// `effect`: a tail `say`/call is allowed, yielding `(ok <zero>)` -
     /// used for `if` branches in statement position.
     fn block(
         &mut self,
@@ -851,7 +851,7 @@ impl Codegen {
         self.expr(cond, scope)
     }
 
-    /// `say(x)` → `(print x)`; a bare call → the call. Anything else refuses.
+    /// `say(x)` -> `(print x)`; a bare call -> the call. Anything else refuses.
     fn effect_expr(&mut self, e: &Expr, scope: &HashMap<String, Kind>) -> Result<String, String> {
         if let ExprKind::Call { callee, args } = &e.kind {
             if matches!(&callee.kind, ExprKind::Ident(n) if n == "say") {
@@ -1018,9 +1018,9 @@ impl Codegen {
                     (Kind::Dec, Kind::Dec) => match op {
                         BinOp::Add => Ok(format!("(+ {l} {r})")),
                         BinOp::Sub => Ok(format!("(- {l} {r})")),
-                        // docs/DECIMAL.md §3: trunc(a·b/10000) toward zero.
+                        // docs/DECIMAL.md §3: trunc(a|b/10000) toward zero.
                         BinOp::Mul => Ok(format!("(/ (* {l} {r}) {DEC_SCALE})")),
-                        // docs/DECIMAL.md §3: trunc(a·10000/b) toward zero.
+                        // docs/DECIMAL.md §3: trunc(a|10000/b) toward zero.
                         BinOp::Div => Ok(format!("(/ (* {l} {DEC_SCALE}) {r})")),
                         BinOp::Mod => {
                             Err("`%` is not defined on `dec` (docs/DECIMAL.md §3); refusing".into())
@@ -1084,7 +1084,7 @@ impl Codegen {
                 StrPartExpr::Text(t) => format!("u\"{}\"", Self::esc(t)?),
                 StrPartExpr::Expr(e) => {
                     if self.kind(e, scope)? != Kind::Str {
-                        return Err("interpolating a non-`str` value has no Clarity form (no int→string conversion); refusing".into());
+                        return Err("interpolating a non-`str` value has no Clarity form (no int->string conversion); refusing".into());
                     }
                     self.expr(e, scope)?
                 }
@@ -1133,7 +1133,7 @@ impl Codegen {
             "say" => Err("say is a statement, not an expression; refusing".into()),
             "range" => Err("range() has no Clarity form (`for` is refused); refusing".into()),
             "len" => Err(
-                "`len` returns `uint` in Clarity and there is no uint→int conversion; refusing"
+                "`len` returns `uint` in Clarity and there is no uint->int conversion; refusing"
                     .into(),
             ),
             "abs" | "min" | "max" => Err(format!(
@@ -1451,7 +1451,7 @@ def int_of_dec(d):
         }
     }
 
-    /// `say(x)` → `print` with canonical rendering; a bare call → the call.
+    /// `say(x)` -> `print` with canonical rendering; a bare call -> the call.
     fn gen_effect(
         &mut self,
         indent: usize,

@@ -80,13 +80,13 @@ use cuni::install;
 /// Exit-code contract. The gate is machine-readable: a shell, Rider, or
 /// Studio must be able to tell "the program diverged" from "you forgot a
 /// file" without parsing prose.
-///   0 — exactness pass / success
-///   1 — refusal or divergence (check FAIL, emit refused, run failed,
+///   0 - exactness pass / success
+///   1 - refusal or divergence (check FAIL, emit refused, run failed,
 ///       prove/audit FAIL)
-///   2 — usage error (unknown flag, missing/invalid args) or missing
+///   2 - usage error (unknown flag, missing/invalid args) or missing
 ///       toolchain
 /// Default `cuni check` seat set: the money seats (audit's gold set) plus
-/// JavaScript — the seats a normal install can actually run. The full
+/// JavaScript - the seats a normal install can actually run. The full
 /// 53-entry catalog stays available via `cuni check --all`; `--only`
 /// overrides both.
 const DEFAULT_CHECK_SEATS: &[&str] = &["py", "rs", "go", "java", "sql", "js"];
@@ -129,10 +129,10 @@ fn work_dir(prefix: &str) -> PathBuf {
 fn print_usage() {
     eprintln!(
         "\
-cuni — nine calls. Exact stdout, or refuse.
+cuni - nine calls. Exact stdout, or refuse.
   check     exactness gate
   translate paste N, get X (same as `cuni bank`)
-  ingest    foreign source → .cuni, or refuse
+  ingest    foreign source -> .cuni, or refuse
   audit     money law vs a foreign implementation, signed receipt
   money     decimal / finance seats (py, rs, go, java, sql)
   time      time law (py, go, js, c, cpp, rs, java, sql)
@@ -164,22 +164,22 @@ Commands:
           PASS/FAIL.
           Prints:  exactness: PASS (N native seats)
           --json prints ONLY the machine-readable receipt (source hash,
-          cuni version, seat list, pass/fail, stdout hash) — no human output.
+          cuni version, seat list, pass/fail, stdout hash) - no human output.
           --receipt also writes <file>.receipt.json.
           --sign <keyfile> adds Ed25519 signature fields to the receipt
           (keypair from `cuni audit --gen-key`); combines with --json.  emit    The compiler: emit catalog seats for a .cuni file. Same flags as
           the bare-file form. Refuses instead of emitting a wrong seat.
-  run     Evaluate in-process (no emit). Optional `--lang py|go|js|…` emits a seat.
+  run     Evaluate in-process (no emit). Optional `--lang py|go|js|...` emits a seat.
           Not a substitute for check.
   version Print `cuni <version>` (same as --version).
 
 Extra commands (explicit; unchanged behavior):
   ingest  Reverse CuNi: CuNi-shaped subsets of py, go, js/ts, c/cpp, rs, awk,
-          pl, sh, sql, wat → .cuni, or refuse. Other catalog seats: only
+          pl, sh, sql, wat -> .cuni, or refuse. Other catalog seats: only
           artifacts carrying the CuNi lowering header (via the Python
           subset); anything else refuses. The result must pass the CuNi
           front-end or ingest refuses.
-  bank    Paste N, get X. Ingest → emit → prove, or refuse. v1 --from py|cuni.
+  bank    Paste N, get X. Ingest -> emit -> prove, or refuse. v1 --from py|cuni.
           `cuni translate` is this call. `translate paste ...` matches bank.
   prove   Run a foreign implementation; it must match CuNi gold stdout.
   money   `check` on the money seats. `--only` / `--all` still override.
@@ -198,7 +198,7 @@ Extra commands (explicit; unchanged behavior):
   install [--os windows|macos|linux|any] [--arch x86_64|aarch64|arm64|any]
           [--avx yes|no|any] [--dir PATH] [--manifest PATH] [--arms a,b] [--show]
           The machine is the one you name, not the PC where you type this.
-          any × any writes a tree for Windows, macOS, and Linux, on x86_64
+          any x any writes a tree for Windows, macOS, and Linux, on x86_64
           and ARM. Arms are the nine CuNi calls. Compressors are not calls.
           On a terminal, an empty system or arch answer means any.
           With no --arms, a terminal asks. Otherwise the nine public
@@ -226,7 +226,7 @@ fn cmd_version() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// `cuni emit` — the bare-file compiler promoted to a real subcommand.
+/// `cuni emit` - the bare-file compiler promoted to a real subcommand.
 /// Identical flags and behavior to `cuni <file.cuni> [flags]`; the bare
 /// form keeps working exactly as today for backward compatibility.
 fn cmd_emit(args: &[String]) -> ExitCode {
@@ -549,7 +549,7 @@ fn cmd_check(args: &[String]) -> ExitCode {
     }
 
     // Seat selection: --only wins; otherwise --all runs the full catalog;
-    // the default is the money-seat set (py, rs, go, java, sql, js) — seats
+    // the default is the money-seat set (py, rs, go, java, sql, js) - seats
     // a normal install can actually run.
     let only: Option<Vec<String>> = match only {
         Some(ids) => Some(ids),
@@ -651,7 +651,7 @@ fn cmd_check(args: &[String]) -> ExitCode {
     // exactness divergence (exit 1).
     if !missing_toolchains.is_empty() {
         eprintln!(
-            "cuni check: toolchain missing: {} — install the seat toolchain or narrow with --only",
+            "cuni check: toolchain missing: {} - install the seat toolchain or narrow with --only",
             missing_toolchains.join(", ")
         );
         return ex_usage();
@@ -750,7 +750,7 @@ fn emit_seat_to(program: &ast::Program, lang: &langs::Lang, out_path: &str) -> R
                 "JS global"
             };
             return Err(format!(
-                "refusing to compile for {seat_id}: `ext {name}` shadows the {what} `{name}` inside its own {seat_id}: body — rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)"
+                "refusing to compile for {seat_id}: `ext {name}` shadows the {what} `{name}` inside its own {seat_id}: body - rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)"
             ));
         }
     }
@@ -1030,7 +1030,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
     if let Some(out_path) = emit_py {
         if let Some(name) = checks::find_ext_collision(&program, "py") {
             eprintln!(
-                "cuni: refusing to compile for py: `ext {}` shadows the Python builtin `{}` inside its own py: body — rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)",
+                "cuni: refusing to compile for py: `ext {}` shadows the Python builtin `{}` inside its own py: body - rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)",
                 name, name
             );
             return ExitCode::FAILURE;
@@ -1299,7 +1299,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
     if let Some(out_path) = emit_js {
         if let Some(name) = checks::find_ext_collision(&program, "js") {
             eprintln!(
-                "cuni: refusing to compile for js: `ext {}` shadows the JS global `{}` inside its own js: body — rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)",
+                "cuni: refusing to compile for js: `ext {}` shadows the JS global `{}` inside its own js: body - rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)",
                 name, name
             );
             return ExitCode::FAILURE;
@@ -1328,7 +1328,7 @@ fn cmd_compile(args: &[String]) -> ExitCode {
                     "JS global"
                 };
                 eprintln!(
-                    "cuni: refusing to compile for {}: `ext {}` shadows the {} `{}` inside its own {}: body — rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)",
+                    "cuni: refusing to compile for {}: `ext {}` shadows the {} `{}` inside its own {}: body - rename the CuNi binding (see OPEN_ITEMS_PROPOSAL.md item 5)",
                     seat_id, name, what, name, seat_id
                 );
                 return ExitCode::FAILURE;
@@ -1419,7 +1419,7 @@ fn cmd_ingest(args: &[String]) -> ExitCode {
                     eprintln!("cuni ingest: {e}");
                     return ex_usage();
                 }
-                eprintln!("cuni: ingested {} → {}", input, out);
+                eprintln!("cuni: ingested {} -> {}", input, out);
             } else {
                 print!("{cuni}");
             }
@@ -1434,7 +1434,7 @@ fn cmd_ingest(args: &[String]) -> ExitCode {
 
 /// The gold gate, shared by `prove` and `audit`: run `check` on the CuNi
 /// source restricted to `only` seats, and return the seats that ran plus the
-/// py seat's stdout as gold. Reuses `check::check_file_only` — no duplicate
+/// py seat's stdout as gold. Reuses `check::check_file_only` - no duplicate
 /// machinery.
 fn run_gold_gate(cuni_path: &Path, only: &[&str]) -> Result<audit::GoldGate, audit::GoldGateError> {
     let work = work_dir("cuni_gold");
@@ -1477,7 +1477,7 @@ fn cmd_audit(args: &[String]) -> ExitCode {
         match audit::gen_keypair(&name, &cwd) {
             Ok((key_path, pub_path)) => {
                 println!("audit: keypair written");
-                println!("  secret: {} (mode 600 — guard it)", key_path.display());
+                println!("  secret: {} (mode 600 - guard it)", key_path.display());
                 println!("  public: {}", pub_path.display());
                 ExitCode::SUCCESS
             }
@@ -1558,7 +1558,7 @@ fn cmd_audit_law(args: &[String]) -> ExitCode {
             eprintln!("cuni audit: write {out}: {e}");
             return ex_usage();
         }
-        eprintln!("audit: {} — receipt filed at {out}", receipt.verdict);
+        eprintln!("audit: {} - receipt filed at {out}", receipt.verdict);
     } else {
         println!("{json}");
     }
@@ -1607,18 +1607,18 @@ fn cmd_prove(args: &[String]) -> ExitCode {
     match audit::run_foreign_impl(&against_path, Duration::from_secs(120)) {
         Ok(got) => {
             if got == gate.gold_stdout {
-                println!("prove: PASS — {} matches CuNi gold", against);
+                println!("prove: PASS - {} matches CuNi gold", against);
                 ExitCode::SUCCESS
             } else {
                 let gold = String::from_utf8_lossy(&gate.gold_stdout);
                 let got_s = String::from_utf8_lossy(&got);
-                eprintln!("prove: FAIL — {} diverged from CuNi gold", against);
+                eprintln!("prove: FAIL - {} diverged from CuNi gold", against);
                 eprintln!("  --- gold ---\n{gold}  --- impl ---\n{got_s}");
                 ExitCode::FAILURE
             }
         }
         Err(e) => {
-            eprintln!("prove: FAIL — {e}");
+            eprintln!("prove: FAIL - {e}");
             ExitCode::FAILURE
         }
     }
@@ -1668,7 +1668,7 @@ mod tests {
     fn chain_usage_is_exit_2() {
         // ex_usage is the contract for malformed chain invocations.
         // NOTE: --to/--timeout without (or with unparsable) values call
-        // std::process::exit(2) directly, so they are NOT covered here —
+        // std::process::exit(2) directly, so they are NOT covered here -
         // testing them would kill the test runner.
         assert_eq!(
             format!("{:?}", cmd_chain(&args(&["--bogus"]))),

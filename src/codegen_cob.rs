@@ -1,4 +1,4 @@
-//! COBOL backend — custom core-subset native seat (seat id `cob`).
+//! COBOL backend - custom core-subset native seat (seat id `cob`).
 //!
 //! Emits free-format GnuCOBOL (`cobc -x -free`): one `PROGRAM-ID. CUNI-MAIN`
 //! whose `def`s become paragraphs sharing an explicit call frame. Paragraph
@@ -9,24 +9,24 @@
 //! `fact(5)` = 120 verified).
 //!
 //! Types: ints are `PIC S9(19)` (decimal-exact; `DIVIDE ... GIVING`
-//! truncates toward zero — CuNi `/` — verified for negative operands, and
+//! truncates toward zero - CuNi `/` - verified for negative operands, and
 //! `%` is lowered to a floored modulo via a truncated `DIVIDE ... REMAINDER`
 //! plus a sign adjustment). Strings are `PIC X(4096)` buffers with an
 //! explicit length companion; `DISPLAY buf(1:len)` prints exactly (a
-//! zero-length reference modification is legal — verified), `STRING ...
+//! zero-length reference modification is legal - verified), `STRING ...
 //! INTO` concatenates with an explicit overflow refusal, and comparisons use
 //! a length-aware template (COBOL pads the shorter operand with spaces,
 //! which disagrees with lexicographic order when the longer string's next
-//! byte is below `0x20` — the template compares the common prefix, then the
+//! byte is below `0x20` - the template compares the common prefix, then the
 //! longer string wins). Booleans are `PIC 9` 0/1; `say` renders them
 //! `True`/`False`; `and`/`or` short-circuit like the interpreter. Integers
 //! print through a floating-`-` edited picture plus `TRIM ... LEADING`
-//! (a bare `DISPLAY` of `PIC 9(n)` emits leading zeros — verified).
+//! (a bare `DISPLAY` of `PIC 9(n)` emits leading zeros - verified).
 //!
 //! Refuses everything beyond the core subset with honest `Err`s (same
 //! wording family as the core); never approximates.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;
@@ -88,7 +88,7 @@ fn cob_str(s: &str) -> String {
 
 /// A place an int value can live: either a plain data item (literal,
 /// variable, temp) or an inline arithmetic expression (only legal inside
-/// COMPUTE/conditions — materialize before MOVE/DIVIDE/STRING).
+/// COMPUTE/conditions - materialize before MOVE/DIVIDE/STRING).
 enum IPlace {
     Simple(String),
     Expr(String),
@@ -567,7 +567,7 @@ impl Emitter {
     }
 
     /// Int expression reduced to a plain data item (materializing inline
-    /// arithmetic through a temp — required before MOVE/DIVIDE/STRING).
+    /// arithmetic through a temp - required before MOVE/DIVIDE/STRING).
     fn int_item(&mut self, e: &Expr) -> Result<String, String> {
         match self.int_expr(e)? {
             IPlace::Simple(s) => Ok(s),
@@ -772,7 +772,7 @@ impl Emitter {
         }
     }
 
-    /// `MOVE <src> TO <out>.` for a 0/1 bool temp — trivial, but keeps the
+    /// `MOVE <src> TO <out>.` for a 0/1 bool temp - trivial, but keeps the
     /// short-circuit branches readable.
     fn bool_move(&mut self, src: &str, out: &str) -> Result<(), String> {
         self.ln(&format!("IF {src} = 1"));
@@ -889,7 +889,7 @@ impl Emitter {
 
     /// Length-aware string three-way compare into CUNI-CCMP (-1/0/1).
     /// COBOL pads the shorter operand with spaces, which misorders when the
-    /// longer string's next byte is below 0x20 — so compare the common
+    /// longer string's next byte is below 0x20 - so compare the common
     /// prefix first, then let the longer string win.
     fn strcmp(&mut self, lb: &str, ll: &str, rb: &str, rl: &str) -> Result<(), String> {
         self.ln(&format!("MOVE {lb} TO CUNI-CA."));

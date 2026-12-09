@@ -1,4 +1,4 @@
-"""Per-IP daily quotas for CuNi Studio — keep Fly spend bounded.
+"""Per-IP daily quotas for CuNi Studio - keep Fly spend bounded.
 
 Env:
   CUNI_PLAYGROUND_FREE_DAILY   default 40  (run/check/emit)

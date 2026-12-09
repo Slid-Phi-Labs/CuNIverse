@@ -1,4 +1,4 @@
-//! C# backend — core-subset native seat over [`crate::codegen_core`].
+//! C# backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Emits a complete console program (`class Program` + `static void Main`):
 //! - `dynamic` locals, params, and returns: CuNi's core values are
@@ -16,7 +16,7 @@
 //!   a bare C# literal is 32-bit and would silently wrap on overflow where
 //!   the py seat keeps growing. String contents are never touched.
 //! - `def` parameters get an explicit `dynamic` type via a small
-//!   post-process — the core `LangSpec` substitutes parameter *names* only,
+//!   post-process - the core `LangSpec` substitutes parameter *names* only,
 //!   and C# requires a type per parameter.
 //!
 //! Refuses everything beyond the core subset (see codegen_core docs). A

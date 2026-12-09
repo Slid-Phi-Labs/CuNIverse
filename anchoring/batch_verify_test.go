@@ -80,7 +80,7 @@ func anchoredProof(t *testing.T, root [32]byte, batchID, from string) (*Batch, [
 }
 
 func TestCanonicalDigestFormattingIndependent(t *testing.T) {
-	// Same receipt, different pretty-printing and key order → same digest.
+	// Same receipt, different pretty-printing and key order -> same digest.
 	reformatted := `{"seats":[{"emit":true,"id":"py","run":true,"seat":"native"}],"langs":5,"summary":"exactness: PASS (5 langs)","exact":true,"source_hash":"44bf488f09610fad0e535330dddc4dc066fee4e4ea5ff591c201c187c8f1d004","path":"games/casino-baccarat-settle.exactodds"}`
 	d1, err := CanonicalReceiptDigest([]byte(sampleReceiptA))
 	if err != nil {
@@ -130,19 +130,19 @@ func TestVerifyTamperedReceiptFails(t *testing.T) {
 	// Flip the verdict.
 	tampered := strings.Replace(sampleReceiptA, `"exact": true`, `"exact": false`, 1)
 	if _, err := VerifyReceipt(client, []byte(tampered), proofs[0]); err == nil {
-		t.Error("tampered receipt (verdict flipped) verified — must fail")
+		t.Error("tampered receipt (verdict flipped) verified - must fail")
 	} else if !strings.Contains(err.Error(), "digest mismatch") {
 		t.Errorf("tampered receipt failed for the wrong reason: %v", err)
 	}
 	// Edit the summary text.
 	tampered2 := strings.Replace(sampleReceiptA, "PASS", "FAKE", 1)
 	if _, err := VerifyReceipt(client, []byte(tampered2), proofs[0]); err == nil {
-		t.Error("tampered receipt (summary edited) verified — must fail")
+		t.Error("tampered receipt (summary edited) verified - must fail")
 	}
 	// A receipt from outside the batch presented with this proof.
 	outsider := `{"path":"games/other.exactodds","source_hash":"ff","exact":true,"summary":"x","langs":5,"seats":[]}`
 	if _, err := VerifyReceipt(client, []byte(outsider), proofs[0]); err == nil {
-		t.Error("foreign receipt verified against this proof — must fail")
+		t.Error("foreign receipt verified against this proof - must fail")
 	}
 }
 
@@ -156,14 +156,14 @@ func TestVerifyChainMismatchFails(t *testing.T) {
 	otherRoot := leafOf("some-other-batch")
 	client := fakeChain(t, AnchorCalldata("test-batch-1", otherRoot), from, 1792700000)
 	if _, err := VerifyReceipt(client, []byte(sampleReceiptA), proofs[0]); err == nil {
-		t.Error("verify passed against a tx anchoring a different root — must fail")
+		t.Error("verify passed against a tx anchoring a different root - must fail")
 	}
 
 	// Chain carries this root but under a DIFFERENT batch id.
 	root, _ := HexDecode32(proofs[0].BatchRoot)
 	client2 := fakeChain(t, AnchorCalldata("someone-elses-batch", root), from, 1792700000)
 	if _, err := VerifyReceipt(client2, []byte(sampleReceiptA), proofs[0]); err == nil {
-		t.Error("verify passed against a tx for a different batch — must fail")
+		t.Error("verify passed against a tx for a different batch - must fail")
 	}
 }
 

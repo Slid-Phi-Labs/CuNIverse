@@ -543,9 +543,9 @@ fn v_cmp(a: Val, b: Val) -> i32 {
         return if x < y { -1 } else if x > y { 1 } else { 0 };
     }
     if matches!(a, Val::Time(_)) || matches!(b, Val::Time(_)) {
-        panic!("cuni: cannot mix time and non-time — durations are plain int seconds (docs/TIME.md §3)");
+        panic!("cuni: cannot mix time and non-time - durations are plain int seconds (docs/TIME.md §3)");
     }
-    // `dec` compares scaled integers directly — never via f64.
+    // `dec` compares scaled integers directly - never via f64.
     if let (Val::Dec(x), Val::Dec(y)) = (&a, &b) {
         return if x < y { -1 } else if x > y { 1 } else { 0 };
     }
@@ -560,12 +560,12 @@ fn v_cmp(a: Val, b: Val) -> i32 {
     let x = as_f(&a); let y = as_f(&b);
     if x < y { -1 } else if x > y { 1 } else { 0 }
 }
-/// `dec` is a closed world (docs/DECIMAL.md §3–5): both operands dec, or a
+/// `dec` is a closed world (docs/DECIMAL.md §3-5): both operands dec, or a
 /// loud refusal. The typeck already rejected mixes; this is defense in depth.
 fn cuni_dec_pair(a: &Val, b: &Val) -> (i128, i128) {
     match (a, b) {
         (Val::Dec(x), Val::Dec(y)) => (*x, *y),
-        _ => panic!("cuni: cannot mix dec and non-dec — convert explicitly (`dec_of_int` / `int_of_dec`)"),
+        _ => panic!("cuni: cannot mix dec and non-dec - convert explicitly (`dec_of_int` / `int_of_dec`)"),
     }
 }
 const DEC_SCALE: i128 = 10_000;
@@ -575,14 +575,14 @@ fn v_add(a: Val, b: Val) -> Val {
     if matches!(a, Val::Time(_)) || matches!(b, Val::Time(_)) {
         match (&a, &b) {
             (Val::Time(t), Val::Int(s)) | (Val::Int(s), Val::Time(t)) => {
-                return Val::Time(t.checked_add(*s).expect("cuni: time addition overflow — refused"))
+                return Val::Time(t.checked_add(*s).expect("cuni: time addition overflow - refused"))
             }
-            _ => panic!("cuni: cannot mix time with this operand — durations are plain int seconds (docs/TIME.md §3)"),
+            _ => panic!("cuni: cannot mix time with this operand - durations are plain int seconds (docs/TIME.md §3)"),
         }
     }
     if matches!(a, Val::Dec(_)) || matches!(b, Val::Dec(_)) {
         let (x, y) = cuni_dec_pair(&a, &b);
-        return Val::Dec(x.checked_add(y).expect("cuni: dec addition overflow — refused"));
+        return Val::Dec(x.checked_add(y).expect("cuni: dec addition overflow - refused"));
     }
     match (&a,&b) {
         (Val::Float(_), _) | (_, Val::Float(_)) => Val::Float(as_f(&a)+as_f(&b)),
@@ -596,17 +596,17 @@ fn v_sub(a: Val, b: Val) -> Val {
     if matches!(a, Val::Time(_)) || matches!(b, Val::Time(_)) {
         match (&a, &b) {
             (Val::Time(t), Val::Int(s)) => {
-                return Val::Time(t.checked_sub(*s).expect("cuni: time subtraction overflow — refused"))
+                return Val::Time(t.checked_sub(*s).expect("cuni: time subtraction overflow - refused"))
             }
             (Val::Time(x), Val::Time(y)) => {
-                return Val::Int(x.checked_sub(*y).expect("cuni: time difference overflow — refused"))
+                return Val::Int(x.checked_sub(*y).expect("cuni: time difference overflow - refused"))
             }
             _ => panic!("cuni: cannot mix time with this operand (docs/TIME.md §3)"),
         }
     }
     if matches!(a, Val::Dec(_)) || matches!(b, Val::Dec(_)) {
         let (x, y) = cuni_dec_pair(&a, &b);
-        return Val::Dec(x.checked_sub(y).expect("cuni: dec subtraction overflow — refused"));
+        return Val::Dec(x.checked_sub(y).expect("cuni: dec subtraction overflow - refused"));
     }
     match (&a,&b) {
         (Val::Float(_), _) | (_, Val::Float(_)) => Val::Float(as_f(&a)-as_f(&b)),
@@ -621,7 +621,7 @@ fn v_mul(a: Val, b: Val) -> Val {
     if matches!(a, Val::Dec(_)) || matches!(b, Val::Dec(_)) {
         // trunc(x*y/10000) toward zero; i128 `/` truncates natively.
         let (x, y) = cuni_dec_pair(&a, &b);
-        let p = x.checked_mul(y).expect("cuni: dec multiplication overflow — refused");
+        let p = x.checked_mul(y).expect("cuni: dec multiplication overflow - refused");
         return Val::Dec(p / DEC_SCALE);
     }
     match (&a,&b) {
@@ -640,7 +640,7 @@ fn v_div(a: Val, b: Val) -> Val {
         if y == 0 {
             panic!("cuni: dec division by zero");
         }
-        let p = x.checked_mul(DEC_SCALE).expect("cuni: dec division intermediate overflow — refused");
+        let p = x.checked_mul(DEC_SCALE).expect("cuni: dec division intermediate overflow - refused");
         return Val::Dec(p / y);
     }
     match (&a,&b) {
@@ -654,7 +654,7 @@ fn v_mod(a: Val, b: Val) -> Val {
         panic!("cuni: `%` is not defined on `time` (docs/TIME.md §3)");
     }
     if matches!(a, Val::Dec(_)) || matches!(b, Val::Dec(_)) {
-        panic!("cuni: `%` is not defined on `dec` — refusing");
+        panic!("cuni: `%` is not defined on `dec` - refusing");
     }
     // Python-floored modulo (CuNi spec); Rust's % truncates.
     match (a,b) {
@@ -667,8 +667,8 @@ fn v_mod(a: Val, b: Val) -> Val {
 }
 fn v_neg(a: Val) -> Val {
     match a {
-        Val::Dec(d) => Val::Dec(d.checked_neg().expect("cuni: dec negation overflow — refused")),
-        Val::Time(t) => Val::Time(t.checked_neg().expect("cuni: time negation overflow — refused")),
+        Val::Dec(d) => Val::Dec(d.checked_neg().expect("cuni: dec negation overflow - refused")),
+        Val::Time(t) => Val::Time(t.checked_neg().expect("cuni: time negation overflow - refused")),
         Val::Float(f) => Val::Float(-f),
         Val::Int(i) => Val::Int(-i),
         x => x,
@@ -744,7 +744,7 @@ fn v_parse_time(s: Val) -> Val {
         Val::Str(t) => t,
         _ => panic!("cuni: parse_time needs a string"),
     };
-    let bad = || panic!("cuni: parse_time: bad ISO-8601 UTC timestamp — refused");
+    let bad = || panic!("cuni: parse_time: bad ISO-8601 UTC timestamp - refused");
     let b = t.as_bytes();
     if b.len() != 20 {
         bad();
@@ -784,7 +784,7 @@ fn v_parse_time(s: Val) -> Val {
 fn v_add_seconds(t: Val, s: Val) -> Val {
     match (t, s) {
         (Val::Time(t), Val::Int(s)) => {
-            Val::Time(t.checked_add(s).expect("cuni: add_seconds overflow — refused"))
+            Val::Time(t.checked_add(s).expect("cuni: add_seconds overflow - refused"))
         }
         _ => panic!("cuni: add_seconds needs (time, int)"),
     }
@@ -793,7 +793,7 @@ fn v_days_between(a: Val, b: Val) -> Val {
     match (a, b) {
         (Val::Time(a), Val::Time(b)) => {
             // Truncation toward zero (docs/TIME.md §5); i64 `/` truncates natively.
-            Val::Int(a.checked_sub(b).expect("cuni: days_between overflow — refused") / 86400)
+            Val::Int(a.checked_sub(b).expect("cuni: days_between overflow - refused") / 86400)
         }
         _ => panic!("cuni: days_between needs (time, time)"),
     }
@@ -808,7 +808,7 @@ fn v_int_of_dec(d: Val) -> Val {
     match d {
         // Truncation toward zero (docs/DECIMAL.md §5).
         Val::Dec(v) => Val::Int(
-            i64::try_from(v / DEC_SCALE).expect("cuni: int_of_dec out of int range — refused"),
+            i64::try_from(v / DEC_SCALE).expect("cuni: int_of_dec out of int range - refused"),
         ),
         _ => panic!("cuni: int_of_dec needs a dec"),
     }
@@ -835,7 +835,7 @@ fn cuni_say(v: Val) {
 
 /// Wave-1 stdlib runtime (docs/STDLIB.md). Hand-rolled: the rs seat compiles
 /// with `rustc` directly (no cargo, no dependency resolution), so `serde_json`
-/// and the `sha2` crate are unavailable — and unnecessary. These implement the
+/// and the `sha2` crate are unavailable - and unnecessary. These implement the
 /// spec algorithms exactly, shared with the interpreter seat.
 const RT_STDLIB: &str = r#"
 // ================= Wave-1 stdlib (docs/STDLIB.md) =================
@@ -992,13 +992,13 @@ fn v_json_int(tok: &str) -> i64 {
         exp = if eneg { -ed } else { ed };
     }
     if i != t.len() { panic!("json.parse: bad number"); }
-    // Mantissa only — exponent digits must NOT feed `d`.
+    // Mantissa only - exponent digits must NOT feed `d`.
     let digits: Vec<u8> = t[..mant_end].iter().filter(|c| c.is_ascii_digit()).copied().collect();
     let sig: &[u8] = match digits.iter().position(|&c| c != b'0') {
         Some(p) => &digits[p..],
         None => return 0,
     };
-    if sig.len() > 16 { panic!("json.parse: number is not an integer in ±(2^53−1)"); }
+    if sig.len() > 16 { panic!("json.parse: number is not an integer in +/-(2^53-1)"); }
     let mut d: i64 = 0;
     for &c in sig { d = d * 10 + (c - b'0') as i64; }
     let mut f = frac_len as i64;
@@ -1007,16 +1007,16 @@ fn v_json_int(tok: &str) -> i64 {
     let mut v: i64;
     if k <= 0 {
         v = d;
-        for _ in 0..(-k) { v = v.checked_mul(10).unwrap_or_else(|| panic!("json.parse: number is not an integer in ±(2^53−1)")); }
+        for _ in 0..(-k) { v = v.checked_mul(10).unwrap_or_else(|| panic!("json.parse: number is not an integer in +/-(2^53-1)")); }
     } else {
-        if k > 16 { panic!("json.parse: number is not an integer in ±(2^53−1)"); }
+        if k > 16 { panic!("json.parse: number is not an integer in +/-(2^53-1)"); }
         let mut p10: i64 = 1;
         for _ in 0..k { p10 *= 10; }
-        if d % p10 != 0 { panic!("json.parse: number is not an integer in ±(2^53−1)"); }
+        if d % p10 != 0 { panic!("json.parse: number is not an integer in +/-(2^53-1)"); }
         v = d / p10;
     }
     if neg { v = -v; }
-    if v < -9007199254740991 || v > 9007199254740991 { panic!("json.parse: number is not an integer in ±(2^53−1)"); }
+    if v < -9007199254740991 || v > 9007199254740991 { panic!("json.parse: number is not an integer in +/-(2^53-1)"); }
     v
 }
 fn v_json_emit(v: Val) -> Val {

@@ -1,7 +1,7 @@
-//! Tcl backend — handwritten imperative native seat.
+//! Tcl backend - handwritten imperative native seat.
 //!
 //! Emits real Tcl: `set` bindings, `proc` defs, `while {[expr ...]} {...}}`,
-//! `cuni_say` helper (bool → `True`/`False`), `cuni_mod` for Python-floored
+//! `cuni_say` helper (bool -> `True`/`False`), `cuni_mod` for Python-floored
 //! `%` (Tcl's `%` truncates like C; its `/` already truncates toward zero,
 //! which matches CuNi). Expression fragments are bare expr-text words (no
 //! spaces outside quoted strings) so they nest safely inside `[expr ...]`

@@ -46,7 +46,7 @@ function _cuni_mod(a, b) {
 }
 
 // CuNi `dec`: fixed-point decimal, scale 10^4, as BigInt (docs/DECIMAL.md).
-// A plain JS number is NOT exact (f64) — dec never touches Number.
+// A plain JS number is NOT exact (f64) - dec never touches Number.
 function _cuni_dec_str(v) {
     const neg = v < 0n;
     const mag = neg ? -v : v;
@@ -70,7 +70,7 @@ function _cuni_int_of_dec(d) {
 }
 
 // CuNi `time`: unix epoch seconds as BigInt, UTC (docs/TIME.md).
-// A plain JS number is NOT exact past 2^53 — time never touches Number,
+// A plain JS number is NOT exact past 2^53 - time never touches Number,
 // following dec's BigInt precedent (docs/DECIMAL.md §7).
 function _cuni_time_str(v) {
     // Canonical ISO-8601 UTC rendering (docs/TIME.md §4), BigInt math.
@@ -95,8 +95,8 @@ function _cuni_time_str(v) {
 }
 function _cuni_parse_time(s) {
     // Strict ISO-8601 UTC -> BigInt epoch (docs/TIME.md §2, §5).
-    // Bad input throws loudly — never a silent value.
-    const bad = () => { throw new Error("cuni: parse_time: bad ISO-8601 UTC timestamp — refused"); };
+    // Bad input throws loudly - never a silent value.
+    const bad = () => { throw new Error("cuni: parse_time: bad ISO-8601 UTC timestamp - refused"); };
     if (typeof s !== "string" || s.length !== 20) bad();
     if (s[4] !== "-" || s[7] !== "-" || s[10] !== "T" || s[13] !== ":" || s[16] !== ":" || s[19] !== "Z") bad();
     const dig = (i) => { const c = s.charCodeAt(i); if (c < 48 || c > 57) bad(); return BigInt(c - 48); };
@@ -126,10 +126,10 @@ function _cuni_days_between(a, b) {
 
 // JSON: value-based integer rule (docs/STDLIB.md §1.1). JS numbers
 // are f64, so number tokens are validated lexically (exact string
-// arithmetic) BEFORE JSON.parse sees them — JSON.parse would
+// arithmetic) BEFORE JSON.parse sees them - JSON.parse would
 // silently round 9007199254740993 to 9007199254740992.
 function _cuni_json_int_value(tok) {
-    const bad = () => { throw new CuNiError("json.parse: number is not an integer in ±(2^53−1)"); };
+    const bad = () => { throw new CuNiError("json.parse: number is not an integer in +/-(2^53-1)"); };
     let t = tok, neg = false;
     if (t[0] === "-") { neg = true; t = t.slice(1); }
     let mant = t, exp = 0;
@@ -166,7 +166,7 @@ function _cuni_json_parse(s) {
     // Lexical pre-check: string-aware scan so numbers inside strings
     // are skipped; every number token outside strings must satisfy
     // the integer rule. JSON.parse remains the syntax authority.
-    // NOTE: no regex literals containing quotes here — the ingest
+    // NOTE: no regex literals containing quotes here - the ingest
     // extractor is quote-aware but not regex-aware.
     const _cuni_num_re = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
     let _cuni_pi = 0, _cuni_pm;
@@ -189,7 +189,7 @@ function _cuni_json_parse(s) {
 
 function _cuni_json_walk(v) {
     if (typeof v === "number") {
-        if (!Number.isInteger(v) || Math.abs(v) > 9007199254740991) throw new CuNiError("json.parse: number is not an integer in ±(2^53−1)");
+        if (!Number.isInteger(v) || Math.abs(v) > 9007199254740991) throw new CuNiError("json.parse: number is not an integer in +/-(2^53-1)");
         return v;
     }
     if (typeof v === "string" || typeof v === "boolean" || v === null) return v;
@@ -313,7 +313,7 @@ function _cuni_sha256(s) {
     return require("crypto").createHash("sha256").update(s, "utf8").digest("hex");
 }
 
-// Raised by `fail` — CuNi's explicit failure-signaling statement.
+// Raised by `fail` - CuNi's explicit failure-signaling statement.
 class CuNiError extends Error {}
 
 function add(a, b) {

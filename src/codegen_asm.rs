@@ -1,25 +1,25 @@
-//! x86-64 assembly backend — a real native Linux seat.
+//! x86-64 assembly backend - a real native Linux seat.
 //!
 //! Emits Intel-syntax x86-64 assembly for GAS (`as`), linked with `gcc`
 //! (the EXEC arm runs `gcc -x assembler -o <bin> <path>`). The emitted
 //! program links libc; the "mini-runtime" is five small helpers emitted in
 //! the header:
 //!
-//! - `cuni_say_int` — `printf("%ld\n", x)`
-//! - `cuni_say_str` — `printf("%s\n", s)`
-//! - `cuni_say_bool` — prints `True`/`False`
-//! - `cuni_floormod` — Python-floored `%` (`/` truncates toward zero via
+//! - `cuni_say_int` - `printf("%ld\n", x)`
+//! - `cuni_say_str` - `printf("%s\n", s)`
+//! - `cuni_say_bool` - prints `True`/`False`
+//! - `cuni_floormod` - Python-floored `%` (`/` truncates toward zero via
 //!   `idiv`, matching CuNi; int add/sub/mul wrap like the interpreter)
-//! - `cuni_concat` — malloc-based string `+`
+//! - `cuni_concat` - malloc-based string `+`
 //!
 //! Value model: every CuNi value is 8 bytes. `int`/`bool` are int64 values
 //! (bool is 0/1); `str` is a `char *` to NUL-terminated bytes. Locals live
 //! in fixed `rbp`-relative stack slots; expression evaluation is a stack
-//! machine on the hardware stack — every expression leaves its value in
+//! machine on the hardware stack - every expression leaves its value in
 //! `rax`, pushes/pops are always balanced before any `call`, and the stack
 //! stays 16-byte aligned at every call site (System V ABI).
 //!
-//! Supported: the core subset — `say`/`let`/`mut`/assign, `def`/`ret`
+//! Supported: the core subset - `say`/`let`/`mut`/assign, `def`/`ret`
 //! (monomorphic int/str/bool), `if`/`else`, `while`, int arithmetic
 //! `+ - *`, truncating `/`, floored `%`, comparisons, `and`/`or`/`not`
 //! (short-circuit, like the interpreter), unary `-`/`not`, string literals
@@ -721,7 +721,7 @@ impl Emitter {
                     out.push_str("    mov rsi, rax\n");
                     out.push_str("    pop rdi\n");
                     out.push_str("    call strcmp\n");
-                    // strcmp returns int: compare eax (32-bit), not rax —
+                    // strcmp returns int: compare eax (32-bit), not rax -
                     // glibc zero-extends the upper half, so a 64-bit
                     // signed compare would misread e.g. -1 as positive.
                     out.push_str("    cmp eax, 0\n");

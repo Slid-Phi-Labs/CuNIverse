@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""CuNi Hosted Playground — emit + exactness (cuni check) + Notelog + Critic Book.
+"""CuNi Hosted Playground - emit + exactness (cuni check) + Notelog + Critic Book.
 
 Pipeline:
   1. cuni <file> --emit-py/--emit-go/--emit-js (+ --emit-all artifacts)
-  2. cuni check <file> --only py,go,js  → exactness: PASS|FAIL
+  2. cuni check <file> --only py,go,js  -> exactness: PASS|FAIL
      (Studio hosted gate = flagship py/go/js. Full 53-entry catalog is CLI/CI.)
 
 Books:
-  Notelog  — chronological lab notes (auto + manual)
-  Critic   — structured critiques (auto from failures + manual)
+  Notelog  - chronological lab notes (auto + manual)
+  Critic   - structured critiques (auto from failures + manual)
 
 Usage:
   cargo build --release
@@ -49,7 +49,7 @@ DEFAULT_HOST = os.environ.get("CUNI_PLAYGROUND_HOST", "0.0.0.0")
 HTTP_BASE = os.environ.get("CUNI_AGENT_HTTP_BASE", "https://spl-cuni-studio.fly.dev")
 # Hosted Studio flagship gate = py/go/js (Dockerfile ships those runners only).
 # Full 53-entry catalog remains CLI/CI (`cuni check` with no --only). Missing
-# optional c/cpp/rs toolchains must NOT false-FAIL Publish — that would soften
+# optional c/cpp/rs toolchains must NOT false-FAIL Publish - that would soften
 # nothing; it aligns the gate with the product promise + publish metadata targets.
 _CHECK_ONLY_RAW = os.environ.get("CUNI_PLAYGROUND_CHECK_ONLY", "py,go,js").strip()
 CHECK_ONLY = [x.strip() for x in _CHECK_ONLY_RAW.split(",") if x.strip()] or ["py", "go", "js"]
@@ -92,7 +92,7 @@ PHI_REST = PhiRest(
     ],
 )
 
-# Agent pack (examples/agent) — optional if tree incomplete
+# Agent pack (examples/agent) - optional if tree incomplete
 sys_path_agent = str(PLAY)
 if sys_path_agent not in __import__("sys").path:
     __import__("sys").path.insert(0, sys_path_agent)
@@ -192,18 +192,18 @@ def find_cuni() -> Path:
     if which:
         return Path(which)
     raise FileNotFoundError(
-        "cuni binary not found — run `cargo build --release` or set CUNI_BIN"
+        "cuni binary not found - run `cargo build --release` or set CUNI_BIN"
     )
 
 
 def bank_paste(source: str, from_lang: str, to_lang: str) -> dict:
-    """Paste N, get X. Ingest → emit → prove via `cuni bank paste`."""
+    """Paste N, get X. Ingest -> emit -> prove via `cuni bank paste`."""
     from_lang = (from_lang or "py").strip().lower()
     to_lang = (to_lang or "py").strip().lower()
     if from_lang not in ("py", "cuni"):
         return {
             "ok": False,
-            "error": f"refuse --from {from_lang} — v1 is py|cuni (docs/BANK.md)",
+            "error": f"refuse --from {from_lang} - v1 is py|cuni (docs/BANK.md)",
             "arm": "bank",
         }
     cuni = find_cuni()
@@ -445,7 +445,7 @@ def compile_and_check(source: str, mode: str = "run") -> dict:
         main = stage_source(work, source)
 
         if mode == "exec":
-            # Interpreter only. Do not emit — Run is the in-process seat, not the gate.
+            # Interpreter only. Do not emit - Run is the in-process seat, not the gate.
             ran = run_cmd(
                 [str(cuni), "run", str(main), "--timeout", str(TIMEOUT)]
             )
@@ -505,7 +505,7 @@ def compile_and_check(source: str, mode: str = "run") -> dict:
                 "source_hash": src_hash,
             }
 
-        # Exactness via official cuni check path — Studio gate = CHECK_ONLY (default py,go,js).
+        # Exactness via official cuni check path - Studio gate = CHECK_ONLY (default py,go,js).
         # Do not run the full 53-entry catalog here: the Fly image has no c/cpp/rs runners,
         # and the product promise + publish metadata targets are py/go/js.
         check_cmd = [str(cuni), "check", str(main), "--timeout", str(TIMEOUT)]
@@ -575,7 +575,7 @@ def compile_and_check(source: str, mode: str = "run") -> dict:
         }
 
 
-# ── Notelog + Critic Book persistence ──────────────────────────────────────
+#  Notelog + Critic Book persistence 
 
 def _ensure_data() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
@@ -1056,7 +1056,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {"ok": True})
 
 
-        # Machine-facing PASS/refuse gate — Rider may call pre-execute (verify-by-source).
+        # Machine-facing PASS/refuse gate - Rider may call pre-execute (verify-by-source).
         # Same Studio exactness gate as /api/check (CHECK_ONLY). Exactness or refuse.
         # Does NOT fund. Does NOT auto-push to Rider (publish path does the push).
         if path in ("/api/pass", "/api/citizen/pass"):
@@ -1116,7 +1116,7 @@ class Handler(SimpleHTTPRequestHandler):
                         or "exactness FAIL"
                     )
                     append_note(
-                        "[pass] exactness FAIL — refuse",
+                        "[pass] exactness FAIL - refuse",
                         kind="run",
                         meta={"ok": False, "source_hash": src_hash},
                     )
@@ -1127,7 +1127,7 @@ class Handler(SimpleHTTPRequestHandler):
                             "verdict": "REFUSE",
                             "citizen_receipt": None,
                             "exactness": {"passed": False},
-                            "error": "Exactness FAILED – refusing PASS",
+                            "error": "Exactness FAILED - refusing PASS",
                             "diagnostics": diagnostics,
                             "gate": list(CHECK_ONLY),
                             "studio": "called",
@@ -1153,7 +1153,7 @@ class Handler(SimpleHTTPRequestHandler):
                         },
                     }
                 append_note(
-                    f"[pass] exactness PASS hash={src_hash[:12]}…",
+                    f"[pass] exactness PASS hash={src_hash[:12]}...",
                     kind="system",
                     meta={"source_hash": src_hash, "ok": True},
                 )
@@ -1213,7 +1213,7 @@ class Handler(SimpleHTTPRequestHandler):
             finally:
                 _run_sem.release()
 
-        # Studio → Rider publish prototype: exactness gate, then metadata JSON
+        # Studio -> Rider publish prototype: exactness gate, then metadata JSON
         if path == "/api/publish":
             import hashlib
             from datetime import datetime, timezone
@@ -1231,7 +1231,7 @@ class Handler(SimpleHTTPRequestHandler):
                 passed = result.get("ok") is True or exact.startswith("PASS")
                 if not passed:
                     append_note(
-                        f"[publish] exactness FAIL — refuse publish",
+                        f"[publish] exactness FAIL - refuse publish",
                         kind="run",
                         meta={"ok": False},
                     )
@@ -1241,7 +1241,7 @@ class Handler(SimpleHTTPRequestHandler):
                             "ok": False,
                             "verdict": "REFUSE",
                             "citizen_receipt": None,
-                            "error": "Exactness FAILED – refusing to publish",
+                            "error": "Exactness FAILED - refusing to publish",
                             "exactness": {"passed": False},
                             "diagnostics": result.get("exactness")
                             or result.get("summary")
@@ -1294,7 +1294,7 @@ class Handler(SimpleHTTPRequestHandler):
                 out_path = pub_dir / f"{source_hash[:16]}.publish.json"
                 out_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
                 append_note(
-                    f"[publish] exactness PASS hash={source_hash[:12]}… → Rider citizen_receipt",
+                    f"[publish] exactness PASS hash={source_hash[:12]}... -> Rider citizen_receipt",
                     kind="system",
                     meta={"sourceHash": source_hash, "ok": True},
                 )
@@ -1385,9 +1385,9 @@ def main() -> None:
     print(f"  phi-rest={rest['n']}/{rest['bytes']}")
     # Prefer dual-stack display
     display = "localhost" if host in ("0.0.0.0", "::") else host
-    print(f"CuNi Playground (hosted) → http://{display}:{port}/")
+    print(f"CuNi Playground (hosted) -> http://{display}:{port}/")
     print(f"  bind {host}:{port}  timeout={TIMEOUT}s  concurrent={MAX_CONCURRENT}")
-    print("  POST /api/bank  paste N → emit X → prove (v1 --from py)")
+    print("  POST /api/bank  paste N -> emit X -> prove (v1 --from py)")
     print("  GET  /bank      Bank arm UI")
     print("  POST /api/run    emit + cuni check + stdout")
     print("  POST /api/exec   cuni run (in-process interpreter; same stdout, not the gate)")
@@ -1395,8 +1395,8 @@ def main() -> None:
     print("  POST /api/check  emit + cuni check --only " + ",".join(CHECK_ONLY))
     gate = ",".join(CHECK_ONLY)
     print(f"  exactness gate (Studio): {gate}  (full catalog = CLI/CI)")
-    print("  POST /api/pass    exactness PASS/refuse → citizen_receipt (Rider pre-execute)")
-    print("  POST /api/publish  exactness gate → citizen_receipt push (+ remote if CUNI_RIDER_URL)")
+    print("  POST /api/pass    exactness PASS/refuse -> citizen_receipt (Rider pre-execute)")
+    print("  POST /api/publish  exactness gate -> citizen_receipt push (+ remote if CUNI_RIDER_URL)")
     print("  POST /api/rider/register  |  GET /api/rider/registered  (Studio Rider stub)")
     print("  GET/POST /api/notelog   |  /api/criticbook")
     print("  GET /api/langs   emit catalog (exactness runs every id)")

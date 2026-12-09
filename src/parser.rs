@@ -92,7 +92,7 @@ impl<'a> Parser<'a> {
             return Some(self.error(&oddity::refuse(
                 oddity::ASYNC,
                 &format!("`{}` is not in the portable CuNi core (sync only in v0)", name),
-                "remove async/await/spawn from portable `.cuni`; keep the sync core and use `link` as a process boundary — no auto-async rewrite",
+                "remove async/await/spawn from portable `.cuni`; keep the sync core and use `link` as a process boundary - no auto-async rewrite",
             )));
         }
         if oddity::prototype_oddity_ident(name) {
@@ -271,7 +271,7 @@ impl<'a> Parser<'a> {
         if self.check(&Token::Lt) {
             if is_link {
                 return Err(self.error(
-                    "`link` does not support generics — a wire contract needs a concrete type shape",
+                    "`link` does not support generics - a wire contract needs a concrete type shape",
                 ));
             }
             self.advance();
@@ -337,7 +337,7 @@ impl<'a> Parser<'a> {
             return Err(self.error(&oddity::refuse(
                 oddity::POINTERS,
                 "pointer type `*T` is not in the portable CuNi core",
-                "use a named type (`int`, `str`, `list<T>`, `typ`, …) — raw pointer types hard-fail across seats",
+                "use a named type (`int`, `str`, `list<T>`, `typ`, ...) - raw pointer types hard-fail across seats",
             )));
         }
         let (name, _) = self.expect_ident()?;
@@ -643,7 +643,7 @@ impl<'a> Parser<'a> {
             Token::Star => Err(self.error(&oddity::refuse(
                 oddity::POINTERS,
                 "unary `*` dereference is not in the portable CuNi core",
-                "do not dereference pointers; use values / indices / fields — CuNi refuses pointer provenance and unsafe aliasing across seats",
+                "do not dereference pointers; use values / indices / fields - CuNi refuses pointer provenance and unsafe aliasing across seats",
             ))),
             _ => self.parse_postfix(),
         }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render assets/demo-30s.mp4 + .gif — exact on-screen copy, 30 seconds, 16:9."""
+"""Render assets/demo-30s.mp4 + .gif - exact on-screen copy, 30 seconds, 16:9."""
 from __future__ import annotations
 
 import os
@@ -119,7 +119,7 @@ def frame(t: float) -> Image.Image:
     )
     od.text(
         (64, 530),
-        "6 native seats   ·   53-entry gate",
+        "6 native seats   |   53-entry gate",
         font=font(22),
         fill=ink(a4, FG),
     )
@@ -137,7 +137,7 @@ def frame(t: float) -> Image.Image:
 
 def main() -> None:
     tmp = Path(tempfile.mkdtemp(prefix="cuni_demo30_"))
-    print(f"rendering {FRAMES} frames → {tmp}", flush=True)
+    print(f"rendering {FRAMES} frames -> {tmp}", flush=True)
     for i in range(FRAMES):
         t = i / FPS
         frame(t).save(tmp / f"f{i:04d}.png")

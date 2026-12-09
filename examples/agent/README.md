@@ -1,14 +1,14 @@
 # Agent mind = CuNi
 
 **Thesis:** AI *runs off* CuNi. Models are **speech**. CuNi is **law**.  
-Design: [`docs/AI_IS_CUNI.md`](../../docs/AI_IS_CUNI.md) · Studio: https://spl-cuni-studio.fly.dev/
+Design: [`docs/AI_IS_CUNI.md`](../../docs/AI_IS_CUNI.md) | Studio: https://spl-cuni-studio.fly.dev/
 
 ```
-speech (stub | LLM)  →  skill id + params
-law     (generated or static .cuni)  →  cuni check MUST PASS
-effect  (py | go | js)  →  run emitted code
-host tools (optional)  →  e.g. HTTP after tool_plan_get
-session  →  examples/agent/sessions/*.jsonl
+speech (stub | LLM)  ->  skill id + params
+law     (generated or static .cuni)  ->  cuni check MUST PASS
+effect  (py | go | js)  ->  run emitted code
+host tools (optional)  ->  e.g. HTTP after tool_plan_get
+session  ->  examples/agent/sessions/*.jsonl
 ```
 
 ## Quick start
@@ -19,7 +19,7 @@ cargo build --release
 # every skill is a citizen
 python3 examples/agent/host/run_agent.py --check-all
 
-# speech → params → law → host
+# speech -> params -> law -> host
 python3 examples/agent/host/run_agent.py --message "spend 4 cap 5" --host go
 python3 examples/agent/host/run_agent.py --message "echo hello" --host js
 python3 examples/agent/host/run_agent.py --message "score 3 9 80" --host py
@@ -52,7 +52,7 @@ python3 examples/agent/host/run_agent.py --message "get /api/health" --host py
 
 | id | Params (from speech) | Description |
 |----|----------------------|-------------|
-| `mind` | — | Full composed identity |
+| `mind` | - | Full composed identity |
 | `budget` | `spend N`, `cap M` | allow_spend / clamp_spend |
 | `text` | `tag Name`, `join a b` | tag_line / join_two |
 | `score` | `score a b n` | prefer / score_ok |
@@ -67,13 +67,13 @@ python3 examples/agent/host/run_agent.py --message "get /api/health" --host py
 | `*.cuni` modules | Pure law libraries |
 | `entry_*.cuni` / `mind.cuni` | Static entrypoints (CI) |
 | `host/lawgen.py` | Generate entries with host args |
-| `host/run_agent.py` | Speech → gate → effect → session |
+| `host/run_agent.py` | Speech -> gate -> effect -> session |
 | `sessions/` | JSONL logs (gitignored) |
 
 ## Exactness is citizenship
 
 No skill runs unless `cuni check` PASSes on the entry (static or generated).  
-CI: `.github/workflows/exactness.yml` → agent pack job.
+CI: `.github/workflows/exactness.yml` -> agent pack job.
 
 ## REPL
 

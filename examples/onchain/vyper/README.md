@@ -1,7 +1,7 @@
-# CuNi → Vyper (EVM) demo
+# CuNi -> Vyper (EVM) demo
 
 `demo.cuni` is the onchain demo law: `int` + `dec` + `bool` + `str`,
-`def`/`if`/`ret`, comparisons, arithmetic, `say` — the exact subset the
+`def`/`if`/`ret`, comparisons, arithmetic, `say` - the exact subset the
 Vyper seat proves.
 
 ```sh
@@ -14,7 +14,7 @@ python3 demo_ref.py   # byte-identical to `cuni run demo.cuni`
 ```
 
 Exactness notes: CuNi `int` is Vyper `int256`; CuNi `dec` is `int256`
-scaled 10⁴ (docs/DECIMAL.md) — deliberately NOT Vyper's native `decimal`
+scaled 10⁴ (docs/DECIMAL.md) - deliberately NOT Vyper's native `decimal`
 (scale 10¹⁰). The logic core is `@internal @pure` functions
 (underscore-prefixed, the Vyper docs' own pattern); the shell is one
 `@external @pure` wrapper per `def`. The shell is not compiled here (no

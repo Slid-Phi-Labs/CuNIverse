@@ -1,6 +1,6 @@
 use crate::ast::{FnDecl, Item, Program, Type};
 
-/// Reserved global identifiers per target, narrow and hand-picked — not an
+/// Reserved global identifiers per target, narrow and hand-picked - not an
 /// exhaustive list of every builtin/global a target exposes (Python's alone
 /// would be enormous and mostly irrelevant to `ext` bodies in practice).
 /// Scoped specifically to names an `ext` body plausibly *calls*, where a CuNi
@@ -11,7 +11,7 @@ use crate::ast::{FnDecl, Item, Program, Type};
 ///
 /// Go has no entry here: Go has no ambient/global identifiers of this kind
 /// (imports are explicit, so there's nothing an `ext` name could silently
-/// shadow) — this check is a no-op for the Go backend.
+/// shadow) - this check is a no-op for the Go backend.
 const JS_RESERVED: &[&str] = &[
     "fetch",
     "console",
@@ -30,7 +30,7 @@ const PY_RESERVED: &[&str] = &[
 
 /// Checks every `ext` declaration in `program` against the reserved-name list
 /// for `target` ("py", "go", or "js"). Returns the first colliding `ext` name
-/// found, if any — deliberately over-conservative (refuses even if the
+/// found, if any - deliberately over-conservative (refuses even if the
 /// colliding `ext` body doesn't actually reference the global), since a false
 /// refusal is far cheaper than the silent runtime bug it prevents (see
 /// OPEN_ITEMS_PROPOSAL.md item 5, option (b)).
@@ -56,7 +56,7 @@ fn is_wire_scalar(ty: &Type) -> bool {
 
 /// `link` (SPEC.md §19) generates a JSON wire codec per param/return type.
 /// v1 scope is deliberately narrow: only scalar types (`int`, `float`,
-/// `str`, `bool`) have a codec generator here — `list<T>`/`map<K,V>`/`typ`
+/// `str`, `bool`) have a codec generator here - `list<T>`/`map<K,V>`/`typ`
 /// fields would need a recursive, per-shape (de)serializer this toy
 /// compiler doesn't build yet. Rather than silently emit a wrong or
 /// half-working codec for an unsupported shape, the compiler refuses,

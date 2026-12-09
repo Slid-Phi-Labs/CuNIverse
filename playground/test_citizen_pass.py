@@ -43,7 +43,7 @@ def _refuse_body(diagnostics: str = "exactness FAIL") -> dict:
         "verdict": "REFUSE",
         "citizen_receipt": None,
         "exactness": {"passed": False},
-        "error": "Exactness FAILED – refusing PASS",
+        "error": "Exactness FAILED - refusing PASS",
         "diagnostics": diagnostics,
         "studio": "called",
     }

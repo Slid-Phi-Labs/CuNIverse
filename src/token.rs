@@ -74,7 +74,7 @@ pub enum Token {
 
     /// A single `target: raw text` line inside an `ext` block, e.g. `py:
     /// requests.get(url).text`. Produced only while the lexer is scanning the
-    /// body of an `ext ... do ... end` block (see `Lexer::in_ext_body`) — the
+    /// body of an `ext ... do ... end` block (see `Lexer::in_ext_body`) - the
     /// raw text is never run through normal CuNi tokenization, since it's
     /// foreign target-language code and may contain characters CuNi's own
     /// grammar doesn't accept (`!`, `;`, `&`, ...).

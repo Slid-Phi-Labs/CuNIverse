@@ -7,7 +7,7 @@
       "id": "spend",
       "entry": "entry_spend.cuni",
       "modules": ["spend_control.cuni"],
-      "description": "Flagship: can_spend / CheckSpend (params: amount, cap) — Studio default law"
+      "description": "Flagship: can_spend / CheckSpend (params: amount, cap) - Studio default law"
     },
     {
       "id": "mind",

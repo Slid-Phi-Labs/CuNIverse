@@ -1,4 +1,4 @@
-//! SAID — self-addressing identifier.
+//! SAID - self-addressing identifier.
 //!
 //! The program is the hash of its source bytes, not the path. Lab-owned.
 //! Inspired by content-addressed code (Unison's idea), not their language.

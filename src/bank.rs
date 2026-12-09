@@ -1,4 +1,4 @@
-//! CuNi Bank — paste N, get X. Ingest → emit → prove, or refuse.
+//! CuNi Bank - paste N, get X. Ingest -> emit -> prove, or refuse.
 
 use crate::check;
 use crate::emit;
@@ -18,7 +18,7 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
         return ExitCode::FAILURE;
     }
     if args[0] != "paste" {
-        eprintln!("cuni bank: unknown `{}` — want `paste`", args[0]);
+        eprintln!("cuni bank: unknown `{}` - want `paste`", args[0]);
         return ExitCode::FAILURE;
     }
     let mut input = None;
@@ -60,7 +60,7 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
         return ExitCode::FAILURE;
     };
     if from != "py" && from != "cuni" {
-        eprintln!("cuni bank: refuse --from {from} — v1 is py|cuni (docs/BANK.md)");
+        eprintln!("cuni bank: refuse --from {from} - v1 is py|cuni (docs/BANK.md)");
         return ExitCode::FAILURE;
     }
     let Some(lang) = langs::find(&to) else {
@@ -91,14 +91,14 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
             let program = match check::load_program(&cuni_path) {
                 Ok(p) => p,
                 Err(e) => {
-                    eprintln!("cuni bank: refuse — ingested CuNi failed\n{e}");
+                    eprintln!("cuni bank: refuse - ingested CuNi failed\n{e}");
                     return ExitCode::FAILURE;
                 }
             };
             let artifact = match emit::generate_exact(&program, lang) {
                 Ok(a) => a,
                 Err(e) => {
-                    eprintln!("cuni bank: refuse — {e}");
+                    eprintln!("cuni bank: refuse - {e}");
                     return ExitCode::FAILURE;
                 }
             };
@@ -118,13 +118,13 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
             );
             if !report.passed() {
                 eprintln!(
-                    "cuni bank: refuse — gold exactness failed\n{}",
+                    "cuni bank: refuse - gold exactness failed\n{}",
                     report.summary
                 );
                 return ExitCode::FAILURE;
             }
             let Some(gold) = check::gold_stdout(&report).map(|s| s.to_string()) else {
-                eprintln!("cuni bank: refuse — no gold stdout");
+                eprintln!("cuni bank: refuse - no gold stdout");
                 return ExitCode::FAILURE;
             };
             if let Err(e) = prove_seat(lang, &out_path, &gold) {
@@ -132,7 +132,7 @@ pub fn cmd_bank(args: &[String]) -> ExitCode {
                 return ExitCode::FAILURE;
             }
             println!(
-                "bank: PASS — from={from} to={} out={} source_hash={hash}",
+                "bank: PASS - from={from} to={} out={} source_hash={hash}",
                 lang.id,
                 out_path.display()
             );

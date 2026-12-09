@@ -5,7 +5,7 @@ use std::collections::HashMap;
 /// A toy, best-effort Go emitter for the CuNi AST. Like codegen_py.rs, it exists
 /// to prove the pipeline (parse -> emit) works end to end for the constructs the
 /// spec has fully defined; it is NOT the real "compile-or-refuse" compiler
-/// described in SPEC.md — it never rejects a program, it just does its best and
+/// described in SPEC.md - it never rejects a program, it just does its best and
 /// leaves a marker where the mapping is genuinely undefined (see NOTES below).
 ///
 /// Go is the odd one out among the three v1 targets: it's the only statically
@@ -22,7 +22,7 @@ use std::collections::HashMap;
 ///   *both* optionality and pointer/reference semantics for the same T, this
 ///   representation collapses them. Not a real problem for anything the spec
 ///   currently expresses, but the coupling is worth naming.
-/// - Fallible (`?`) functions map 1:1 onto Go's own `(T, error)` convention —
+/// - Fallible (`?`) functions map 1:1 onto Go's own `(T, error)` convention -
 ///   this is the cleanest fit of any construct in the whole exercise. `fail
 ///   expr` inside a fallible function becomes `return zeroValue,
 ///   fmt.Errorf("%v", expr)`, since Go's error channel already *is* a real
@@ -30,14 +30,14 @@ use std::collections::HashMap;
 ///   `return zeroValue, fmt.Errorf("not implemented")` (distinct from `fail`:
 ///   "not written yet" isn't "this call failed"). Either construct used in a
 ///   *non-fallible* function has no error channel available, so it emits
-///   `panic(...)` instead — a real runtime crash, not a graceful error,
+///   `panic(...)` instead - a real runtime crash, not a graceful error,
 ///   because Go's static return type leaves no other honest option (a real
 ///   type checker would reject `fail` outside a fallible function at compile
 ///   time; this toy backend has none).
 /// - `??` (Unwrap) is only handled when it is the direct value of a `let`/`mut`
 ///   statement, exactly like codegen_py.rs. Two sub-shapes:
 ///     - unwrapping a call to a function known to be fallible ->
-///       `name, err := call(...); if err != nil { handler }` — this is just
+///       `name, err := call(...); if err != nil { handler }` - this is just
 ///       idiomatic Go error handling, no invention needed.
 ///     - unwrapping anything else (assumed `opt<T>`, i.e. `*T`) ->
 ///       `tmp := expr; if tmp == nil { handler }; name := *tmp`.
@@ -48,25 +48,25 @@ use std::collections::HashMap;
 ///   That's a genuinely interesting asymmetry: Go's strictness turns an
 ///   unhandled construct into a hard refusal, which is actually closer to the
 ///   spec's "compile-or-refuse" ideal than either of the other two targets
-///   manages by accident — even though this backend still isn't doing real
+///   manages by accident - even though this backend still isn't doing real
 ///   refusal logic on purpose.
 /// - `list<T>` -> Go slice `[]T`; `map<K,V>` -> Go's native `map[K]V`. This part
-///   really is close to a gift — almost no impedance mismatch, except that Go
+///   really is close to a gift - almost no impedance mismatch, except that Go
 ///   slice/map *literals* require an explicit element type (`[]int{...}`, not
 ///   a bare `{...}`), which Python and JS don't need. That type is taken from
 ///   the `let`/`mut` annotation when present (`mut names: list<str> = []`) and
-///   otherwise guessed from the first literal element — a lightweight
+///   otherwise guessed from the first literal element - a lightweight
 ///   heuristic, not real type inference, in the same spirit as codegen_py.rs's
 ///   disclosed map-vs-list loop guessing (see below).
 /// - `.push(x)` on a list is a *statement-level rewrite*, not an expression
 ///   substitution: Go's `append` returns a new slice rather than mutating in
 ///   place, so `names.push(x)` cannot become `names.append(x)` (there is no
 ///   such method) or even `append(names, x)` as a bare expression statement
-///   (its result would be silently discarded, which is wrong — the original
+///   (its result would be silently discarded, which is wrong - the original
 ///   backing array may or may not have been reused). It must become the
 ///   assignment `names = append(names, x)`. This is handled in `gen_stmt` for
 ///   `StmtKind::ExprStmt`, matching on the `.push` call shape before falling back
-///   to generic expression codegen — genuinely structurally different from
+///   to generic expression codegen - genuinely structurally different from
 ///   both the Python (`.append` method call) and JS (`.push` method call)
 ///   mappings, and worth calling out as a real cross-language asymmetry: the
 ///   *same* CuNi statement is an expression-statement in two targets and an
@@ -81,14 +81,14 @@ use std::collections::HashMap;
 ///   `def area(c: Circle) -> float`) implements the interface's `area` as a
 ///   free function taking the receiver explicitly, not as a Go method on
 ///   `Circle`. That means the emitted `Circle` does **not** actually satisfy
-///   the emitted `Shape` interface in Go's own type system — the same spec gap
+///   the emitted `Shape` interface in Go's own type system - the same spec gap
 ///   codegen_py.rs discloses for Python's ABC mechanism, but sharper here,
 ///   because Go would *refuse to compile* any code that tried to actually use
 ///   a `Circle` where a `Shape` interface value is required (Python's ABC
-///   check is comparatively toothless — it doesn't require inheriting concrete
+///   check is comparatively toothless - it doesn't require inheriting concrete
 ///   methods to be an instance of the class already, whereas Go's structural
 ///   check is unforgiving). This backend does not attempt to reconcile the
-///   mismatch (e.g. by synthesizing a method wrapper) — it just emits the
+///   mismatch (e.g. by synthesizing a method wrapper) - it just emits the
 ///   struct and the interface as declared and leaves `is` conformance
 ///   unenforced and unasserted, since nothing in the spec ties the two
 ///   together yet. A comment is emitted next to any `typ ... is ...` noting
@@ -96,7 +96,7 @@ use std::collections::HashMap;
 /// - `enum` (payload-free) -> `type Name int` + `const (Variant Name = iota;
 ///   ...)`, the idiomatic Go pattern. The one real wrinkle: Go constants
 ///   declared this way are *package-level*, not namespaced under `Name` the
-///   way Python's `Enum` class or JS's frozen object are — so `Color.Red` in
+///   way Python's `Enum` class or JS's frozen object are - so `Color.Red` in
 ///   CuNi source must emit as the bare identifier `Red` (see `Field` codegen
 ///   below), and two different CuNi enums sharing a variant name (e.g. two
 ///   `Red`s) would collide as a genuine Go compile error, unlike Python/JS
@@ -105,7 +105,7 @@ use std::collections::HashMap;
 ///   need to rename around (e.g. `ColorRed`) or refuse to allow.
 /// - `typ` -> Go `struct`. Field names are kept exactly as written (lowercase,
 ///   matching CuNi source) rather than Go-conventionally capitalized/exported
-///   — everything lives in one `package main` file here, so export visibility
+///   - everything lives in one `package main` file here, so export visibility
 ///   is moot, and keeping names literal keeps the source-to-output mapping
 ///   easy to eyeball.
 /// - Top-level statements: CuNi allows a top-level `ret` (e.g. inside a `??`
@@ -117,7 +117,7 @@ use std::collections::HashMap;
 ///   top-level `ret <value>` (like `ret -1` in full.cuni) has no return slot
 ///   to put the value in. This backend evaluates the expression for its side
 ///   effects (`_ = expr`) and then emits a bare `return`, discarding the
-///   value — which matches Python's behavior too, since nothing there ever
+///   value - which matches Python's behavior too, since nothing there ever
 ///   inspects `main()`'s return value either. Still an open spec question,
 ///   just a *slightly* different flavor of it in Go (a value with nowhere to
 ///   go, rather than a keyword with nothing to enforce it).
@@ -126,7 +126,7 @@ use std::collections::HashMap;
 ///   (`func find[T comparable](...)`), unlike Python, where generics could
 ///   only ever be a `# generic over T` comment (Python has no compile-time
 ///   generic parameter binding to target). This is a case where Go is *more*
-///   expressive than Python for a CuNi construct, not less — but that
+///   expressive than Python for a CuNi construct, not less - but that
 ///   expressiveness demands a constraint CuNi's own grammar doesn't have a
 ///   syntax for. `comparable` is used as the default (rather than the weaker
 ///   `any`) specifically because the spec's own example generic, `find<T>`,
@@ -138,21 +138,21 @@ use std::collections::HashMap;
 ///   *immutable* local binding (`const` only accepts compile-time constant
 ///   expressions, and `let`-bound values here are frequently function calls).
 ///   So both `let` and `mut` compile to a plain `:=`. CuNi's mutability
-///   contract for `let` is unenforced Go-side — the same gap codegen_py.rs
+///   contract for `let` is unenforced Go-side - the same gap codegen_py.rs
 ///   already discloses for Python (plain `=` there too), just reconfirmed here
 ///   since Go could in principle have done better and doesn't.
 /// - `ext` target lines are raw, un-lexed Go source text, exactly as
 ///   Python/JS treat their own target lines. This backend does not add
 ///   `import`s or stub out helper functions/packages referenced inside an
 ///   `ext` block (e.g. `go: httpGet(url)` assumes `httpGet` already exists
-///   somewhere in the target build) — the same limitation Python's backend has
+///   somewhere in the target build) - the same limitation Python's backend has
 ///   for e.g. `py: requests.get(url).text` never importing `requests`. `ext`
 ///   is documented in the spec as an explicit escape hatch to target-native
 ///   code; wiring up that code's own dependencies is the CuNi author's
 ///   problem, not this toy backend's.
 pub fn generate(program: &Program) -> Result<String, String> {
     // int64 seat: refuse dec literals whose scaled value doesn't fit
-    // (docs/DECIMAL.md §7) — before emitting anything.
+    // (docs/DECIMAL.md §7) - before emitting anything.
     check_dec_literals_in_range(program, i64::MAX as i128, "go")?;
     let mut cg = Codegen::new(program);
     cg.gen_program(program);
@@ -163,9 +163,9 @@ pub fn generate(program: &Program) -> Result<String, String> {
 enum VarKind {
     List,
     Map,
-    /// A `dec` value (`cuniDec`) — see docs/DECIMAL.md.
+    /// A `dec` value (`cuniDec`) - see docs/DECIMAL.md.
     Dec,
-    /// A `time` value (`cuniTime`) — see docs/TIME.md.
+    /// A `time` value (`cuniTime`) - see docs/TIME.md.
     Time,
     Other,
 }
@@ -176,7 +176,7 @@ struct FnInfo {
 
 /// Tracks the enclosing Go function's declared return type/fallibility so
 /// `ret` and stub (`...`) bodies can be emitted correctly. `None` means we are
-/// generating top-level CuNi statements, which live inside `func main()` — a
+/// generating top-level CuNi statements, which live inside `func main()` - a
 /// real Go function, but one with no return type at all.
 struct CurFn {
     ret_type: Type,
@@ -186,7 +186,7 @@ struct CurFn {
 struct Codegen {
     fn_info: HashMap<String, FnInfo>,
     /// Names of CuNi `enum` types, so `Field` codegen can tell an enum-variant
-    /// access (`Color.Red`) from an ordinary field/method access — Go's `iota`
+    /// access (`Color.Red`) from an ordinary field/method access - Go's `iota`
     /// constants aren't namespaced under their type the way Python's `Enum`
     /// class or JS's frozen object are, so `Color.Red` must emit as bare `Red`.
     enum_names: std::collections::HashSet<String>,
@@ -202,7 +202,7 @@ struct Codegen {
     tmp_counter: usize,
     has_link: bool,
     has_link_int_param: bool,
-    /// Wave-1 stdlib usage (docs/STDLIB.md) — drives conditional imports.
+    /// Wave-1 stdlib usage (docs/STDLIB.md) - drives conditional imports.
     stdlib: StdlibUse,
     out: String,
 }
@@ -235,7 +235,7 @@ impl Codegen {
                         has_link = true;
                         // The remote client stub is always fallible (a
                         // network call can always fail even if the local
-                        // body can't) — registering it here lets the
+                        // body can't) - registering it here lets the
                         // existing `??`/Unwrap codegen path handle it for
                         // free, exactly like any other fallible function.
                         fn_info.insert(format!("{}_remote", f.name), FnInfo { fallible: true });
@@ -351,14 +351,14 @@ impl Codegen {
         );
         self.line(2, "return");
         self.line(1, "}");
-        // A `dec` is a scaled int64 (docs/DECIMAL.md) — it must render
+        // A `dec` is a scaled int64 (docs/DECIMAL.md) - it must render
         // canonically, not as its raw scaled integer. No other CuNi value
         // has the cuniDec type, so this changes nothing else.
         self.line(1, "if d, ok := x.(cuniDec); ok {");
         self.line(2, "fmt.Println(cuniDecStr(d))");
         self.line(2, "return");
         self.line(1, "}");
-        // A `time` is an epoch int64 (docs/TIME.md) — it must render as
+        // A `time` is an epoch int64 (docs/TIME.md) - it must render as
         // ISO-8601, not as its raw epoch integer. No other CuNi value has
         // the cuniTime type, so this changes nothing else.
         self.line(1, "if t, ok := x.(cuniTime); ok {");
@@ -371,7 +371,7 @@ impl Codegen {
         // ---- CuNi `dec`: fixed-point decimal, scale 10^4, exact ----
         // int64 seat (docs/DECIMAL.md §7): the distinct cuniDec type keeps
         // dec/int separate at compile time (a dec/int mix won't compile);
-        // every op that would overflow int64 panics — a loud refusal, never
+        // every op that would overflow int64 panics - a loud refusal, never
         // a wrap. Literals out of range are refused at emit (see generate()).
         self.line(0, "type cuniDec int64");
         self.out.push('\n');
@@ -508,7 +508,7 @@ impl Codegen {
         // ---- CuNi `time`: unix epoch seconds, UTC, exact (docs/TIME.md) ----
         // int64 seat: the distinct cuniTime type keeps time/int separate at
         // compile time (a time/int mix won't compile); every op that would
-        // overflow int64 panics — a loud refusal, never a wrap.
+        // overflow int64 panics - a loud refusal, never a wrap.
         self.line(0, "type cuniTime int64");
         self.out.push('\n');
         self.line(
@@ -688,7 +688,7 @@ impl Codegen {
         self.line(1, "case []int:");
         self.line(2, "return len(v)");
         // Wave-1: `.split` returns []string, and string-list literals emit
-        // as []string — both need a real length (was: fell to `default` → 0).
+        // as []string - both need a real length (was: fell to `default` -> 0).
         self.line(1, "case []string:");
         self.line(2, "return len(v)");
         self.line(1, "default:");
@@ -719,7 +719,7 @@ impl Codegen {
 
         // Top-level `ret` (e.g. inside a `??` handler on a top-level `let`) has
         // no enclosing function in CuNi's source. Go, unlike Python, actually
-        // *requires* a func main() for any executable — so this wrapping is
+        // *requires* a func main() for any executable - so this wrapping is
         // Go's natural shape, not a workaround. See module docs for the one
         // wrinkle: main() can't return a value, so a top-level `ret <expr>`
         // discards the value (evaluated for side effects only).
@@ -770,7 +770,7 @@ impl Codegen {
             self.line(1, "if digits == \"\" { return 0 }");
             self.line(
                 1,
-                "if len(digits) > 16 { panic(\"json.parse: number is not an integer in ±(2^53−1)\") }",
+                "if len(digits) > 16 { panic(\"json.parse: number is not an integer in +/-(2^53-1)\") }",
             );
             self.line(1, "d, _ := strconv.Atoi(digits)");
             self.line(1, "for d%10 == 0 && d != 0 { d /= 10; f-- }");
@@ -778,26 +778,26 @@ impl Codegen {
             self.line(1, "v := d");
             self.line(1, "if k <= 0 {");
             self.line(2, "for i := 0; i < -k; i++ {");
-            self.line(3, "if v > 9007199254740991/10 || v < -9007199254740991/10 { panic(\"json.parse: number is not an integer in ±(2^53−1)\") }");
+            self.line(3, "if v > 9007199254740991/10 || v < -9007199254740991/10 { panic(\"json.parse: number is not an integer in +/-(2^53-1)\") }");
             self.line(3, "v *= 10");
             self.line(2, "}");
             self.line(1, "} else {");
             self.line(
                 2,
-                "if k > 16 { panic(\"json.parse: number is not an integer in ±(2^53−1)\") }",
+                "if k > 16 { panic(\"json.parse: number is not an integer in +/-(2^53-1)\") }",
             );
             self.line(2, "p10 := 1");
             self.line(2, "for i := 0; i < k; i++ { p10 *= 10 }");
             self.line(
                 2,
-                "if d%p10 != 0 { panic(\"json.parse: number is not an integer in ±(2^53−1)\") }",
+                "if d%p10 != 0 { panic(\"json.parse: number is not an integer in +/-(2^53-1)\") }",
             );
             self.line(2, "v = d / p10");
             self.line(1, "}");
             self.line(1, "if neg { v = -v }");
             self.line(
                 1,
-                "if v > 9007199254740991 || v < -9007199254740991 { panic(\"json.parse: number is not an integer in ±(2^53−1)\") }",
+                "if v > 9007199254740991 || v < -9007199254740991 { panic(\"json.parse: number is not an integer in +/-(2^53-1)\") }",
             );
             self.line(1, "return v");
             self.line(0, "}");
@@ -1081,7 +1081,7 @@ impl Codegen {
                 self.line(
                     0,
                     &format!(
-                        "// use {} — portable CuNi module, not resolved by this toy backend",
+                        "// use {} - portable CuNi module, not resolved by this toy backend",
                         u.name
                     ),
                 );
@@ -1117,7 +1117,7 @@ impl Codegen {
                     self.line(
                         0,
                         &format!(
-                            "// note: `{} is {}` is not enforced above — Go interfaces are structural, and {}'s method(s)",
+                            "// note: `{} is {}` is not enforced above - Go interfaces are structural, and {}'s method(s)",
                             t.name, base, base
                         ),
                     );
@@ -1148,7 +1148,7 @@ impl Codegen {
                 if !e.variants.is_empty() {
                     self.line(
                         0,
-                        "// note: variants are bare, package-level constants — a second enum sharing a variant name would collide, see codegen_go.rs docs",
+                        "// note: variants are bare, package-level constants - a second enum sharing a variant name would collide, see codegen_go.rs docs",
                     );
                     self.line(0, "const (");
                     for (i, v) in e.variants.iter().enumerate() {
@@ -1267,7 +1267,7 @@ impl Codegen {
                     }
                     _ => {
                         // `fail` outside a fallible function has no Go return
-                        // channel to use — a real type checker would reject
+                        // channel to use - a real type checker would reject
                         // this at compile time (see SPEC.md open items); this
                         // toy backend has none, so it panics instead.
                         self.line(indent, &format!("panic(fmt.Sprintf(\"%v\", {})) // `fail` used outside a fallible function", text));
@@ -1311,7 +1311,7 @@ impl Codegen {
                 // matches CuNi's intended single-binding-over-a-map meaning.
                 // Deciding list-vs-map here uses the same lightweight
                 // scope-tracked guess codegen_py.rs discloses for its own
-                // map-vs-list loop handling — not real type inference.
+                // map-vs-list loop handling - not real type inference.
                 let header = match b {
                     Some(b) => format!(
                         "for {}, {} := range {} {{",
@@ -1369,7 +1369,7 @@ impl Codegen {
                     self.line(
                         indent,
                         &format!(
-                            "return {}, fmt.Errorf(\"...\") // CuNi stub body (`...`) — not yet written",
+                            "return {}, fmt.Errorf(\"...\") // CuNi stub body (`...`) - not yet written",
                             zero
                         ),
                     );
@@ -1377,7 +1377,7 @@ impl Codegen {
                 _ => {
                     self.line(
                         indent,
-                        "panic(\"...\") // CuNi stub body (`...`) — not yet written",
+                        "panic(\"...\") // CuNi stub body (`...`) - not yet written",
                     );
                 }
             },
@@ -1392,13 +1392,13 @@ impl Codegen {
 
     /// `link Name(...) -> T [?] do ... end` (SPEC.md §19) additionally emits
     /// a `NameRequest`/`NameResponse` JSON wire pair and a handler function
-    /// — mount it yourself, per the ratified "codegen-only, no bundled
+    /// - mount it yourself, per the ratified "codegen-only, no bundled
     /// runtime" decision (INTEROP_PROPOSAL.md item 6). Handler/remote
     /// function names are deliberately kept exactly as CuNi source would
     /// call them (`Name_handler`/`Name_remote`, not Go-capitalized), so a
     /// CuNi program can call `Name_remote(...)` identically regardless of
     /// target. Struct *field* names are the one place this backend is
-    /// forced to capitalize despite that stylistic preference — unlike
+    /// forced to capitalize despite that stylistic preference - unlike
     /// `typ`'s struct codegen (which keeps CuNi's own lowercase field names,
     /// since export visibility is otherwise moot in a single `package main`
     /// file, see that `Item::Typ` arm's docs), `encoding/json` cannot see an
@@ -1515,7 +1515,7 @@ impl Codegen {
     }
 
     /// The client side of the same `link`: always `(T, error)` regardless of
-    /// whether the local function is fallible — a network call can fail even
+    /// whether the local function is fallible - a network call can fail even
     /// when the local logic can't, so the remote stub doesn't get to opt out
     /// of Go's error-return convention the way a non-fallible local `def`
     /// would.
@@ -1652,9 +1652,9 @@ impl Codegen {
                 // keep the emitted Go valid.
                 let zero = zero_value(&ret_type);
                 if fallible {
-                    self.line(indent, &format!("return {}, nil // bare `ret` in a value-returning fn — zero value filled in, see codegen_go.rs docs", zero));
+                    self.line(indent, &format!("return {}, nil // bare `ret` in a value-returning fn - zero value filled in, see codegen_go.rs docs", zero));
                 } else {
-                    self.line(indent, &format!("return {} // bare `ret` in a value-returning fn — zero value filled in, see codegen_go.rs docs", zero));
+                    self.line(indent, &format!("return {} // bare `ret` in a value-returning fn - zero value filled in, see codegen_go.rs docs", zero));
                 }
             }
         }
@@ -1883,7 +1883,7 @@ impl Codegen {
                         // the original binding, which an expression position
                         // can't do). This marker will typically fail to
                         // compile in Go rather than silently misbehave.
-                        return "nil /* UNSUPPORTED: .push used as an expression, not a statement — see codegen_go.rs docs */".to_string();
+                        return "nil /* UNSUPPORTED: .push used as an expression, not a statement - see codegen_go.rs docs */".to_string();
                     }
                 }
                 // Typ constructor: positional or named -> `Point{x: 1, y: 2}`
@@ -1959,7 +1959,7 @@ impl Codegen {
                 // `time` arithmetic goes through the checked helpers
                 // (docs/TIME.md §7); comparisons are natively exact on
                 // cuniTime. The typeck proved the valid shapes
-                // (time±int, time−time, time comparisons); the int
+                // (time+/-int, time-time, time comparisons); the int
                 // (duration) side is lifted with cuniTime().
                 if is_time_expr(lhs, scope, &self.fn_time_rets)
                     || is_time_expr(rhs, scope, &self.fn_time_rets)
@@ -2139,7 +2139,7 @@ fn is_dec_expr(
 
 /// Best-effort `time` tracking: `cuniTime` arithmetic must go through the
 /// checked helpers (`cuniTimeAdd`/...), the int side must be lifted with
-/// `cuniTime()`, and `time − time` must be wrapped back to `int`. The
+/// `cuniTime()`, and `time - time` must be wrapped back to `int`. The
 /// typeck already proved time-ness; this just re-derives it from literals,
 /// annotations, the `time` builtins, `-> time` returns, and time binops.
 /// Comparisons need no routing (Go's `<`/`==` are exact on cuniTime).
@@ -2176,7 +2176,7 @@ fn is_time_expr(
 }
 
 /// Best-effort element-type guess for an untyped list literal, from its first
-/// element. A lightweight heuristic, not real type inference — good enough
+/// element. A lightweight heuristic, not real type inference - good enough
 /// for the current examples, in the same spirit as codegen_py.rs's disclosed
 /// map-vs-list loop guessing.
 fn infer_list_elem_type(items: &[Expr]) -> Option<String> {
@@ -2194,7 +2194,7 @@ fn infer_list_elem_type(items: &[Expr]) -> Option<String> {
 
 fn infer_map_kv_type(pairs: &[(Expr, Expr)]) -> Option<(String, String)> {
     // Infer from ALL pairs: if value (or key) shapes differ, there is no
-    // single Go map type — return None so the caller falls back to
+    // single Go map type - return None so the caller falls back to
     // map[any]any (heterogeneous maps are exactly what json.emit needs).
     fn simple(kind: &ExprKind) -> &'static str {
         match kind {
@@ -2227,7 +2227,7 @@ fn infer_map_kv_type(pairs: &[(Expr, Expr)]) -> Option<(String, String)> {
     ))
 }
 
-/// Capitalizes the first character — Go's `encoding/json` only sees exported
+/// Capitalizes the first character - Go's `encoding/json` only sees exported
 /// (capitalized) struct fields via reflection, so `link`'s wire structs need
 /// this regardless of CuNi's own identifier casing (see
 /// `gen_link_types_and_handler`'s docs).
@@ -2243,7 +2243,7 @@ fn go_capitalize(s: &str) -> String {
 /// `string` on the wire (see `codegen_py.rs`'s `py_wire_encode` docs for why:
 /// JSON has no arbitrary-precision integer type and JS's `Number` loses
 /// precision above 2^53, so a decimal string is the one lossless
-/// representation all three v1 targets share) — `strconv` converts it back
+/// representation all three v1 targets share) - `strconv` converts it back
 /// to a real `int` after decode (see `gen_link_types_and_handler`).
 /// float64/string/bool pass through as their native Go/JSON type.
 fn go_wire_field_type(ty: &Type) -> String {
@@ -2264,7 +2264,7 @@ fn go_wire_encode(expr: &str, ty: &Type) -> String {
 
 /// The inverse of `go_wire_encode`, used when decoding a `Response.Result`
 /// field back into a real CuNi-typed Go value. Ignores the (already-checked
-/// elsewhere, see `gen_link_types_and_handler`) parse error for `int` — this
+/// elsewhere, see `gen_link_types_and_handler`) parse error for `int` - this
 /// call site is decoding a value *this same codebase* encoded moments
 /// earlier over the wire, so a parse failure here would mean the two sides
 /// of the same `link` disagree on its own wire format, not a real user input

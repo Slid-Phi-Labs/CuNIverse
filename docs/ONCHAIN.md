@@ -1,9 +1,9 @@
-# CuNi Onchain Division — Trust Provable, in all things
+# CuNi Onchain Division - Trust Provable, in all things
 
 The Onchain Division takes CuNi's exactness guarantee to the chains. The
 problem it solves: a financial law is proven exact off-chain (Code Division
 built the machine, Financial Division sold the proof to money), and then it
-has to *live* on-chain — re-implemented per chain, per VM, per numeric
+has to *live* on-chain - re-implemented per chain, per VM, per numeric
 model, with every port a new chance to drift. CuNi emits the law for each
 chain from the same source, and proves the emitted logic byte-identical to
 CuNi gold, or refuses.
@@ -13,9 +13,9 @@ CuNi gold, or refuses.
 Every `--emit-X` artifact has the same shape, inherited from the 0.5.0
 Solana profile:
 
-- **Logic core** (`CUNI-LOGIC-CORE-START/END`) — the pure functions, the
+- **Logic core** (`CUNI-LOGIC-CORE-START/END`) - the pure functions, the
   part CuNi proves. No chain imports, no stdout in the contract form.
-- **Chain shell** (`CUNI-<CHAIN>-SHELL-START/END`) — entry points, storage,
+- **Chain shell** (`CUNI-<CHAIN>-SHELL-START/END`) - entry points, storage,
   ABI wiring in the chain's idiom. Clearly delimited, never confused with
   the proven core.
 
@@ -37,12 +37,12 @@ contract embeds.
 | 6 | Cadence (Flow) | `--emit-cadence` | `access(all) contract`, public fns, private helpers | Int256 | Int256 scaled (NOT native Fix64) |
 
 Deliberate non-uses of native decimal types (Vyper `decimal` at 10¹⁰,
-Cadence `Fix64` at 10⁸): CuNi proves the semantics it was given — scale
+Cadence `Fix64` at 10⁸): CuNi proves the semantics it was given - scale
 10⁴, truncation toward zero, canonical rendering per `docs/DECIMAL.md`
 section 6. A different fixed-point scale would be a different proof.
 
 Move, Cairo: no signed integers on these VMs, so negative `int`/`dec`
-literals refuse at emit and runtime underflow aborts loudly — never silent.
+literals refuse at emit and runtime underflow aborts loudly - never silent.
 
 ## Verification matrix (0.8.0, this machine)
 
@@ -52,13 +52,13 @@ emitter output asserted on contract markers + full golden snapshot.
 
 | Target | Logic core proven | How | Contract shell | Money bridge (`fee_schedule`) |
 |--------|------------------|-----|----------------|-------------------------------|
-| ink! | ✅ | plain `rustc`, run, byte-identical (demo 15 lines + fee law 6 lines) | shape + snapshot — **not compiled: no `cargo-contract`** | ✅ byte-identical |
-| Move | ✅ | `python3`, byte-identical (demo + fee law) | shape + snapshot — **not compiled: no `aptos`/`sui` CLI** | ✅ byte-identical |
-| Vyper | ✅ | `python3`, byte-identical (demo + fee law + negative-dec edges) | shape + snapshot — **not compiled: no `vyper`** | ✅ byte-identical |
-| Cairo | ✅ | `python3`, byte-identical (demo + fee law) | shape + snapshot — **not compiled: no `scarb`/`starkli`** | ✅ byte-identical |
-| Clarity | ✅ | `python3`, byte-identical (demo 11 lines + fee law + stress fixture) | shape + snapshot — **not compiled: no `clarity-cli`** | ✅ byte-identical |
-| Cadence | ✅ | `python3`, byte-identical (demo 11 lines + fee law) | shape + snapshot — **not compiled: no `flow` CLI** | ✅ byte-identical |
-| Solana (0.5.0) | ✅ | plain `rustc`, byte-identical | shape + snapshot — **not compiled: no Solana toolchain** | n/a (predates the law) |
+| ink! |  | plain `rustc`, run, byte-identical (demo 15 lines + fee law 6 lines) | shape + snapshot - **not compiled: no `cargo-contract`** |  byte-identical |
+| Move |  | `python3`, byte-identical (demo + fee law) | shape + snapshot - **not compiled: no `aptos`/`sui` CLI** |  byte-identical |
+| Vyper |  | `python3`, byte-identical (demo + fee law + negative-dec edges) | shape + snapshot - **not compiled: no `vyper`** |  byte-identical |
+| Cairo |  | `python3`, byte-identical (demo + fee law) | shape + snapshot - **not compiled: no `scarb`/`starkli`** |  byte-identical |
+| Clarity |  | `python3`, byte-identical (demo 11 lines + fee law + stress fixture) | shape + snapshot - **not compiled: no `clarity-cli`** |  byte-identical |
+| Cadence |  | `python3`, byte-identical (demo 11 lines + fee law) | shape + snapshot - **not compiled: no `flow` CLI** |  byte-identical |
+| Solana (0.5.0) |  | plain `rustc`, byte-identical | shape + snapshot - **not compiled: no Solana toolchain** | n/a (predates the law) |
 
 No chain toolchain was installed for this release. No mocked toolchains,
 no skipped asserts: where the toolchain is absent, the tests assert the
@@ -66,8 +66,8 @@ absence (`which` probe) and the docs say so here.
 
 ## The money bridge
 
-`examples/finance/fee_schedule.cuni` — the Financial Division's tiered-fee
-law — compiles through all six emitters, and every reference prints the
+`examples/finance/fee_schedule.cuni` - the Financial Division's tiered-fee
+law - compiles through all six emitters, and every reference prints the
 same six driver lines, byte-identical:
 
 ```
@@ -88,7 +88,7 @@ machine, the Financial Division's law, the Onchain Division's reach.
   compilation (and any deployment) is future work, on machines with the
   toolchains, under Corey's explicit go-ahead per deployment.
 - **Unsigned VMs stay unsigned.** Where a VM has no signed integers
-  (Move, Cairo), negativity refuses loudly — at emit for literals, by
+  (Move, Cairo), negativity refuses loudly - at emit for literals, by
   abort at runtime. A port that silently wrapped would be a different,
   unproven semantics.
 - **The audit proves behavior on the driver inputs**, exactly as in the

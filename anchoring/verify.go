@@ -28,7 +28,7 @@ type VerifyResult struct {
 //     calldata carries this batch's key and the same root.
 //  5. Read the anchor block's timestamp from the chain.
 //
-// It talks to a public chain RPC only — never to a Slid Phi Labs server.
+// It talks to a public chain RPC only - never to a Slid Phi Labs server.
 // A nil error means every check passed; the error names the failing check.
 func VerifyReceipt(client *RPCClient, receiptJSON []byte, proof *Proof) (*VerifyResult, error) {
 	// 1. Receipt digest, recomputed from the receipt itself.
@@ -38,7 +38,7 @@ func VerifyReceipt(client *RPCClient, receiptJSON []byte, proof *Proof) (*Verify
 	}
 	digestHex := HexEncode(digest)
 	if digestHex != proof.ReceiptDigest {
-		return nil, fmt.Errorf("receipt digest mismatch: receipt hashes to %s, proof claims %s — the receipt was altered or the proof belongs to another receipt", digestHex, proof.ReceiptDigest)
+		return nil, fmt.Errorf("receipt digest mismatch: receipt hashes to %s, proof claims %s - the receipt was altered or the proof belongs to another receipt", digestHex, proof.ReceiptDigest)
 	}
 
 	// 2. source_hash cross-check (CuNi receipts carry one).
@@ -62,12 +62,12 @@ func VerifyReceipt(client *RPCClient, receiptJSON []byte, proof *Proof) (*Verify
 		return nil, fmt.Errorf("merkle path: %w", err)
 	}
 	if !ok {
-		return nil, fmt.Errorf("merkle path does not lead to the batch root — proof is wrong or for another batch")
+		return nil, fmt.Errorf("merkle path does not lead to the batch root - proof is wrong or for another batch")
 	}
 
 	// 4. On-chain anchor.
 	if proof.Anchor == nil || proof.Anchor.TxHash == "" {
-		return nil, fmt.Errorf("proof carries no anchor — batch not yet anchored")
+		return nil, fmt.Errorf("proof carries no anchor - batch not yet anchored")
 	}
 	tx, err := client.GetTransaction(proof.Anchor.TxHash)
 	if err != nil {

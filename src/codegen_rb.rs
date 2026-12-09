@@ -20,7 +20,7 @@ enum VarKind {
     List,
     Map,
     /// CuNi `time` (docs/TIME.md): needed so `int + time` emits with the
-    /// time on the left — `Integer#+` cannot dispatch to `CuniTime`
+    /// time on the left - `Integer#+` cannot dispatch to `CuniTime`
     /// (its `coerce` re-enters `CuniTime#+` and hits the time+time refusal).
     Time,
     Other,
@@ -176,13 +176,13 @@ impl Codegen {
         );
         self.line(
             0,
-            "# inference. Mixing with plain Integer is refused (TypeError) — the",
+            "# inference. Mixing with plain Integer is refused (TypeError) - the",
         );
         self.line(0, "# typeck already rejected it; this is defense in depth.");
         self.line(0, "def _cuni_tdiv(a, b)");
         self.line(
             1,
-            "# Truncation toward zero (docs/DECIMAL.md §3) — Integer#div floors.",
+            "# Truncation toward zero (docs/DECIMAL.md §3) - Integer#div floors.",
         );
         self.line(1, "q = a.div(b)");
         self.line(1, "r = a - q * b");
@@ -201,10 +201,10 @@ impl Codegen {
         self.line(1, "include Comparable");
         self.line(1, "SCALE = 10000");
         self.line(1, "def self.check!(o)");
-        self.line(2, "raise TypeError, \"cuni: cannot mix dec and non-dec — convert explicitly\" unless o.is_a?(CuniDec)");
+        self.line(2, "raise TypeError, \"cuni: cannot mix dec and non-dec - convert explicitly\" unless o.is_a?(CuniDec)");
         self.line(2, "o");
         self.line(1, "end");
-        // Truncation toward zero (docs/DECIMAL.md §3) — Integer#div floors.
+        // Truncation toward zero (docs/DECIMAL.md §3) - Integer#div floors.
         // A class method because Delegator < BasicObject: top-level Object
         // helpers are invisible inside this class.
         self.line(1, "def self.tdiv(a, b)");
@@ -273,15 +273,15 @@ impl Codegen {
         );
         self.line(
             0,
-            "# (TypeError) — the typeck already rejected it; this is defense in depth.",
+            "# (TypeError) - the typeck already rejected it; this is defense in depth.",
         );
         self.line(0, "def _cuni_parse_time(s)");
         self.line(
             1,
             "# Strict ISO-8601 UTC -> CuniTime (docs/TIME.md §2, §5). Bad input",
         );
-        self.line(1, "# raises loudly — never a silent value.");
-        self.line(1, "bad = -> { raise ArgumentError, \"cuni: parse_time: bad ISO-8601 UTC timestamp — refused\" }");
+        self.line(1, "# raises loudly - never a silent value.");
+        self.line(1, "bad = -> { raise ArgumentError, \"cuni: parse_time: bad ISO-8601 UTC timestamp - refused\" }");
         self.line(1, "bad.call unless s.is_a?(String) && s.length == 20");
         self.line(1, "bad.call unless s[4] == \"-\" && s[7] == \"-\" && s[10] == \"T\" && s[13] == \":\" && s[16] == \":\" && s[19] == \"Z\"");
         self.line(
@@ -334,10 +334,10 @@ impl Codegen {
         self.line(0, "class CuniTime < SimpleDelegator");
         self.line(1, "include Comparable");
         self.line(1, "def self.check_int!(o)");
-        self.line(2, "raise TypeError, \"cuni: cannot mix time and non-int — convert explicitly\" unless o.is_a?(Integer)");
+        self.line(2, "raise TypeError, \"cuni: cannot mix time and non-int - convert explicitly\" unless o.is_a?(Integer)");
         self.line(2, "o");
         self.line(1, "end");
-        // Truncation toward zero — Integer#div floors. A class method
+        // Truncation toward zero - Integer#div floors. A class method
         // because Delegator < BasicObject (same reason as CuniDec.tdiv).
         self.line(1, "def self.tdiv(a, b)");
         self.line(2, "q = a.div(b)");
@@ -378,14 +378,14 @@ impl Codegen {
         self.line(1, "def +(o)");
         self.line(
             2,
-            "raise TypeError, \"cuni: cannot add time + time — refusing\" if o.is_a?(CuniTime)",
+            "raise TypeError, \"cuni: cannot add time + time - refusing\" if o.is_a?(CuniTime)",
         );
         self.line(2, "CuniTime.new(__getobj__ + CuniTime.check_int!(o))");
         self.line(1, "end");
-        // `int + time`: Integer#+ calls coerce since CuniTime is not Numeric —
+        // `int + time`: Integer#+ calls coerce since CuniTime is not Numeric -
         // without this, the tag would be lost and `say` would print the raw epoch.
         self.line(1, "def coerce(o)");
-        self.line(2, "raise TypeError, \"cuni: cannot mix time and non-int — refusing\" unless o.is_a?(Integer)");
+        self.line(2, "raise TypeError, \"cuni: cannot mix time and non-int - refusing\" unless o.is_a?(Integer)");
         self.line(2, "[CuniTime.new(o), self]");
         self.line(1, "end");
         self.line(1, "def -(o)");
@@ -427,10 +427,10 @@ impl Codegen {
             "# (docs/STDLIB.md §1.1). Ruby Integers are exact (bignum).",
         );
         self.line(1, "if n.is_a?(Integer)");
-        self.line(2, "raise CuNiError, \"json.parse: number is not an integer in ±(2^53−1)\" if n.abs > CUNI_JSON_INT_MAX");
+        self.line(2, "raise CuNiError, \"json.parse: number is not an integer in +/-(2^53-1)\" if n.abs > CUNI_JSON_INT_MAX");
         self.line(2, "return n");
         self.line(1, "elsif n.is_a?(Float)");
-        self.line(2, "raise CuNiError, \"json.parse: number is not an integer in ±(2^53−1)\" unless n == n.to_i && n.abs <= CUNI_JSON_INT_MAX");
+        self.line(2, "raise CuNiError, \"json.parse: number is not an integer in +/-(2^53-1)\" unless n == n.to_i && n.abs <= CUNI_JSON_INT_MAX");
         self.line(2, "return n.to_i");
         self.line(1, "else");
         self.line(2, "raise CuNiError, \"json.parse: unexpected value\"");
@@ -627,7 +627,7 @@ impl Codegen {
         );
         self.line(
             1,
-            "# ASCII whitespace only (docs/STDLIB.md §3.3) — not String#strip's set.",
+            "# ASCII whitespace only (docs/STDLIB.md §3.3) - not String#strip's set.",
         );
         self.line(
             1,
@@ -682,7 +682,7 @@ impl Codegen {
                 self.line(
                     0,
                     &format!(
-                        "# use {} — portable CuNi module, not resolved by this backend",
+                        "# use {} - portable CuNi module, not resolved by this backend",
                         u.name
                     ),
                 );
@@ -860,7 +860,7 @@ impl Codegen {
             StmtKind::Todo => {
                 self.line(
                     indent,
-                    "raise NotImplementedError  # CuNi stub body (`...`) — not yet written",
+                    "raise NotImplementedError  # CuNi stub body (`...`) - not yet written",
                 );
             }
         }
@@ -1153,7 +1153,7 @@ impl Codegen {
                         | BinOp::Le
                         | BinOp::Ge => return format!("({} {} {})", l, rb_binop(*op), r),
                         _ => {
-                            return "raise \"cuni: this operator is not defined on `time` — refusing\""
+                            return "raise \"cuni: this operator is not defined on `time` - refusing\""
                                 .to_string()
                         }
                     }

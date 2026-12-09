@@ -26,11 +26,11 @@ workflow name: cuni-growth-pipeline
 args: { "date": "YYYY-MM-DD" }
 ```
 
-Or from chat: “Run cuni-growth-pipeline with today’s date.”
+Or from chat: "Run cuni-growth-pipeline with today's date."
 
 Phases:
-1. **Scout** → `docs/growth/conversation-opportunities-<date>.md`
-2. **Growth** → `docs/growth/action-queue-<date>.md` + `posts-ready-<date>.md` + OUTREACH log
+1. **Scout** -> `docs/growth/conversation-opportunities-<date>.md`
+2. **Growth** -> `docs/growth/action-queue-<date>.md` + `posts-ready-<date>.md` + OUTREACH log
 3. **Human** submits HN/Reddit/comments (agents draft only by default)
 
 ## Manual spawn
@@ -51,7 +51,7 @@ Order: **scout first**, then growth (or use the workflow).
 
 ## Rules
 
-- Scout drafts by default; **posts when user says “post publicly” / “go live”**.
-- Growth **executes public posts** on available channels (GitHub Discussions/Issues/PRs, email tip lines). HN/Reddit/X organic require account session — complete automated channels first, then give one-click human paste for the rest.
+- Scout drafts by default; **posts when user says "post publicly" / "go live"**.
+- Growth **executes public posts** on available channels (GitHub Discussions/Issues/PRs, email tip lines). HN/Reddit/X organic require account session - complete automated channels first, then give one-click human paste for the rest.
 - Never spam; tip lines + warm contacts only for cold email.
 - Always update `docs/OUTREACH.md` with live URLs.

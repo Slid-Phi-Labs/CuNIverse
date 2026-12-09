@@ -3,25 +3,25 @@
 //! `examples/onchain/cadence/demo.cuni` states a small int/dec/str/bool law
 //! once; this suite gates it the way the profile promises:
 //!
-//! 1. **Pinned verdicts** — `cuni run` prints the driver outputs, asserted
+//! 1. **Pinned verdicts** - `cuni run` prints the driver outputs, asserted
 //!    byte-for-byte (the law itself must not silently change).
-//! 2. **Contract shape** — `cuni compile --emit-cadence` emits a genuine
+//! 2. **Contract shape** - `cuni compile --emit-cadence` emits a genuine
 //!    Cadence contract: `access(all) contract`, `access(self)` logic
 //!    helpers, `access(all)` public functions delegating to them, and the
 //!    two delimited regions (the logic region nests inside the shell
-//!    region — the contract opens, the helpers are delimited, then the
+//!    region - the contract opens, the helpers are delimited, then the
 //!    public surface follows).
-//! 3. **Golden snapshot** — the full emitted program is byte-identical to
+//! 3. **Golden snapshot** - the full emitted program is byte-identical to
 //!    `tests/snapshots/cadence_demo.cdc.snap`; drift fails loudly.
-//! 4. **Logic-core gate** — `--emit-cadence-ref` emits the standalone Python
+//! 4. **Logic-core gate** - `--emit-cadence-ref` emits the standalone Python
 //!    reference; `python3` runs it and stdout must be byte-identical to the
 //!    CuNi gold (`cuni run` on the same fixture).
-//! 5. **Money bridge** — `examples/finance/fee_schedule.cuni` (tiered fees
+//! 5. **Money bridge** - `examples/finance/fee_schedule.cuni` (tiered fees
 //!    on `dec`, six driver lines) goes through emit + reference; the
 //!    reference stdout is byte-identical to the CuNi gold, pinned.
-//! 6. **Refusals** — float, list, `??`, `mut`, `while`, `dec %`, and unknown
+//! 6. **Refusals** - float, list, `??`, `mut`, `while`, `dec %`, and unknown
 //!    calls refuse with clear messages.
-//! 7. **Toolchain honesty** — `python3` is verified present before the gate
+//! 7. **Toolchain honesty** - `python3` is verified present before the gate
 //!    is claimed; the `flow` CLI is checked and expected absent (no
 //!    Flow/Cadence toolchain on the check machine), in which case the suite
 //!    asserts shape + snapshot + reference only.
@@ -106,7 +106,7 @@ fn demo_verdicts_are_pinned() {
     let gold = cuni_gold(FIXTURE);
     assert_eq!(
         gold, EXPECTED,
-        "demo driver outputs drifted — the law changed without the gate catching it"
+        "demo driver outputs drifted - the law changed without the gate catching it"
     );
 }
 
@@ -172,7 +172,7 @@ fn golden_snapshot_matches() {
     let snap = std::fs::read_to_string(&snap_path).expect("failed to read golden snapshot");
     assert_eq!(
         emitted, snap,
-        "emitted Cadence program drifted from the golden snapshot {SNAPSHOT} — \
+        "emitted Cadence program drifted from the golden snapshot {SNAPSHOT} - \
          re-verify the diff by hand and update the snapshot only if the change is intended"
     );
     std::fs::remove_dir_all(&dir).ok();
@@ -252,14 +252,14 @@ fn money_bridge_fee_schedule() {
     );
     assert_eq!(
         stdout, FEE_EXPECTED,
-        "fee driver outputs drifted — the money law changed"
+        "fee driver outputs drifted - the money law changed"
     );
     std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
 fn refusals_are_honest() {
-    // Everything outside the v1 subset refuses with a clear message —
+    // Everything outside the v1 subset refuses with a clear message -
     // through the real CLI, not a unit-test shortcut.
     let dir = workdir("refusals");
     let cases: &[(&str, &str)] = &[
@@ -315,7 +315,7 @@ fn refusals_are_honest() {
 #[test]
 fn toolchain_honesty() {
     let path = toolchain_path();
-    // python3 must exist — the reference gate depends on it.
+    // python3 must exist - the reference gate depends on it.
     let py = Command::new("python3")
         .arg("--version")
         .env("PATH", &path)
@@ -336,13 +336,13 @@ fn toolchain_honesty() {
         .expect("failed to spawn sh");
     if which.status.success() {
         eprintln!(
-            "note: `flow` CLI present on this machine — contract shell still not \
+            "note: `flow` CLI present on this machine - contract shell still not \
              compiled here (no bare-file check without project config); shape + \
              snapshot + reference gate only; nothing has executed on-chain"
         );
     } else {
         eprintln!(
-            "note: no `flow` CLI on this machine — contract shell not compiled here \
+            "note: no `flow` CLI on this machine - contract shell not compiled here \
              (shape + snapshot + reference gate only); nothing has executed on-chain"
         );
     }

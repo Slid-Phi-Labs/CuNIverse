@@ -9,7 +9,7 @@ import (
 )
 
 // secp256k1 curve arithmetic on math/big (affine coordinates). This is a
-// low-throughput anchoring tool — a handful of signatures per batch — so
+// low-throughput anchoring tool - a handful of signatures per batch - so
 // clarity beats speed. Signing is RFC 6979 deterministic (HMAC-SHA256),
 // with low-s normalization (EIP-2) and a recovery id, as Ethereum expects.
 

@@ -1,6 +1,6 @@
 # Release Signing Plan (cosign / Sigstore)
 
-> **HONEST HEADER: Planned for the next CuNi release — not yet
+> **HONEST HEADER: Planned for the next CuNi release - not yet
 > applied.** The workflow template below is ready to install in
 > `ceedot-rock/cuni` (see
 > [.github/workflows/cosign-template.yml](../.github/workflows/cosign-template.yml)
@@ -12,7 +12,7 @@
 Every CuNi release artifact ships with a Sigstore-signed attestation
 so a user can verify: *this tarball was built by the cuni repo's
 release workflow, not repackaged by a stranger.* Keyless signing via
-GitHub OIDC means there is no long-lived private key to steal — the
+GitHub OIDC means there is no long-lived private key to steal - the
 workflow mints a short-lived signing certificate bound to the repo
 identity at release time.
 
@@ -26,7 +26,7 @@ On every GitHub release publish in `ceedot-rock/cuni`:
 
 The signed artifacts are:
 
-- `<artifact>.sig` — the cosign signature (bundle format)
+- `<artifact>.sig` - the cosign signature (bundle format)
 - `<artifact>.pem` / certificate chain embedded in the bundle
 
 All of these are uploaded as release assets alongside the artifacts
@@ -48,7 +48,7 @@ cosign sign-blob \
 `--yes` is safe here because OIDC keyless flow needs no key password;
 it just suppresses the interactive confirmation. The bundle
 (`.sigstore.json`) contains the signature, the short-lived
-certificate, and the Rekor transparency entry — everything a verifier
+certificate, and the Rekor transparency entry - everything a verifier
 needs, no separate `.pem` juggling.
 
 ## Verification commands (run by the user)
@@ -86,9 +86,9 @@ sha256sum -c CHECKSUMS.txt
 
 ## Relationship to this repo
 
-The transparency log (`cuni-transparency`) records *receipts* —
+The transparency log (`cuni-transparency`) records *receipts* -
 statements about CuNi runs. Cosign release signing records
-*provenance* — statements about CuNi builds. They are complementary:
+*provenance* - statements about CuNi builds. They are complementary:
 
 - A logged receipt says "this exact output came from this exact input."
 - A cosign bundle says "this release artifact came from this repo's

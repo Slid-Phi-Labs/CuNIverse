@@ -3,15 +3,15 @@
 //! `examples/proof-crosschain/escrow.cuni` states an escrow transfer-validation
 //! law once; this suite gates it the way the profile promises:
 //!
-//! 1. **Behavioral exactness** — `cuni check --only rs,go,py` emits the
+//! 1. **Behavioral exactness** - `cuni check --only rs,go,py` emits the
 //!    fixture and runs each artifact with that target's OWN toolchain
 //!    (`rustc`, `go run`, `python3`), requiring byte-identical stdout and
 //!    `exactness: PASS` on exit 0.
-//! 2. **Deployability** — `cuni check --only sol` emits a real Solidity
+//! 2. **Deployability** - `cuni check --only sol` emits a real Solidity
 //!    contract and compiles it with the real `solc` 0.8.28 (a contract has
 //!    no stdout, so successful compilation to bytecode IS the sol
 //!    verification). The emitted `.sol` artifact is also asserted to exist.
-//! 3. **Pinned verdicts** — the six driver outputs are asserted exactly, so
+//! 3. **Pinned verdicts** - the six driver outputs are asserted exactly, so
 //!    the validation law can't silently change under the gate.
 //!
 //! No mocked toolchains, no skipped asserts. On-chain execution is out of
@@ -87,7 +87,7 @@ fn escrow_verdicts_are_pinned() {
     assert!(ok, "cuni run failed\nstdout:\n{stdout}\nstderr:\n{stderr}");
     assert_eq!(
         stdout, EXPECTED_VERDICTS,
-        "validation verdicts drifted — the law changed without the gate catching it"
+        "validation verdicts drifted - the law changed without the gate catching it"
     );
 }
 
@@ -101,7 +101,7 @@ fn escrow_sol_compiles_to_deployable_bytecode() {
     let (ok, stdout, stderr) = run_cuni(&["check", FIXTURE, "--only", "sol", "--timeout", "180"]);
     assert!(
         ok,
-        "sol seat failed — the contract did not compile under real solc\nstdout:\n{stdout}\nstderr:\n{stderr}"
+        "sol seat failed - the contract did not compile under real solc\nstdout:\n{stdout}\nstderr:\n{stderr}"
     );
 
     // 2. The emitted .sol artifact really exists and is a real contract.

@@ -1,11 +1,11 @@
-# Universal AST v0 (Track B — CuNi)
+# Universal AST v0 (Track B - CuNi)
 
 **Status:** Design proposal. IR is **not** done.  
 **Owner:** CuNi (Track B)  
-**Spine:** Translate (CuNi) → Fund (Rider / XPay, **not** PCC) → Execute (Rider)  
-**PCC:** lossless compressor product only — out of scope here.
+**Spine:** Translate (CuNi) -> Fund (Rider / XPay, **not** PCC) -> Execute (Rider)  
+**PCC:** lossless compressor product only - out of scope here.
 
-Exactness is sacred. There is **no approximate mode**. Prefer hard-fail over “almost.”
+Exactness is sacred. There is **no approximate mode**. Prefer hard-fail over "almost."
 
 Canonical law: [`PROTOCOL.md`](../PROTOCOL.md), [`docs/SEATS.md`](SEATS.md), [`docs/EXACTNESS_REFUSAL_EXAMPLES.md`](EXACTNESS_REFUSAL_EXAMPLES.md).
 
@@ -15,14 +15,14 @@ Canonical law: [`PROTOCOL.md`](../PROTOCOL.md), [`docs/SEATS.md`](SEATS.md), [`d
 
 ### Goals (v0)
 
-1. **Portable CuNi core → multi-seat emit with exactness.** One program, one gold stdout across seats under `cuni check`, or refuse.
-2. **1-for-1 constraints, not “compile somehow.”** The Universal AST names what the portable core may express so emit stays faithful seat-to-seat.
+1. **Portable CuNi core -> multi-seat emit with exactness.** One program, one gold stdout across seats under `cuni check`, or refuse.
+2. **1-for-1 constraints, not "compile somehow."** The Universal AST names what the portable core may express so emit stays faithful seat-to-seat.
 3. **Stable ledger artifacts.** AST / check output feeds citizen receipts (`source_hash`, `exactness.passed`, per-seat `native` vs `lowering`) that Rider can gate.
-4. **Incremental path.** Grow from today’s front-end AST (`src/ast.rs`) and emitters (`src/emit.rs`) toward an explicit IR — do not pretend a finished IR exists.
+4. **Incremental path.** Grow from today's front-end AST (`src/ast.rs`) and emitters (`src/emit.rs`) toward an explicit IR - do not pretend a finished IR exists.
 
 ### Non-goals (v0)
 
-- Approximate / “close enough” emit when seats diverge.
+- Approximate / "close enough" emit when seats diverge.
 - Claiming 53 catalog entries as first-class 1-for-1 native seats.
 - Replacing PCC or folding Fund into a compressor product.
 - Full language interop for every catalog oddity (pointers, macros, etc.) via silent rewriting.
@@ -30,24 +30,24 @@ Canonical law: [`PROTOCOL.md`](../PROTOCOL.md), [`docs/SEATS.md`](SEATS.md), [`d
 
 ---
 
-## 2. Honesty tiers (measure, don’t soft-claim)
+## 2. Honesty tiers (measure, don't soft-claim)
 
 Live Studio health and catalog law (2026-09), aligned with `PROTOCOL.md` / `docs/SEATS.md`:
 
 | Tier | What it means | Count / ids |
 |------|----------------|-------------|
-| **Catalog seats** | Language ids in `src/langs.rs` — emit+run under `cuni check`, or refuse | **53** |
+| **Catalog seats** | Language ids in `src/langs.rs` - emit+run under `cuni check`, or refuse | **53** |
 | **Native seats** | Real emitter with that language's own toolchain (see `seat_kind` in `src/emit.rs`) | **45** |
-| **Studio / Publish gate** | Fly image limitation — hosted exactness / publish | **`py`, `go`, `js` only** |
-| **Rest of catalog** | Python **lowering** until native — still emit+run; receipt marks `native` vs `lowering` | 8 lowerings |
+| **Studio / Publish gate** | Fly image limitation - hosted exactness / publish | **`py`, `go`, `js` only** |
+| **Rest of catalog** | Python **lowering** until native - still emit+run; receipt marks `native` vs `lowering` | 8 lowerings |
 
 **Say this out loud:**
 
 > **53 catalog entries; 45 native; 8 lowerings.**
 
-Do **not** claim soft “120 languages” 1-for-1.
+Do **not** claim soft "120 languages" 1-for-1.
 
-**Lowering ≠ skip**, but **lowering ≠ first-class 1-for-1 native.** Receipt honesty is the bridge until more seats graduate under the same exactness law.
+**Lowering != skip**, but **lowering != first-class 1-for-1 native.** Receipt honesty is the bridge until more seats graduate under the same exactness law.
 
 ---
 
@@ -57,38 +57,38 @@ Columns are IR / emit policy for the **portable CuNi core** (no `ext`). Prefer *
 
 | Oddity | **map** (exact, portable) | **approximate-forbid** (refuse soft rewrite) | **hard-fail** (refuse) |
 |--------|---------------------------|-----------------------------------------------|-------------------------|
-| **Pointers** | Opaque refs / indices only if every seat has identical observable behavior | “Map `*T` to GC ref and hope” | Raw address arithmetic, pointer provenance, `unsafe` aliasing across seats |
+| **Pointers** | Opaque refs / indices only if every seat has identical observable behavior | "Map `*T` to GC ref and hope" | Raw address arithmetic, pointer provenance, `unsafe` aliasing across seats |
 | **Prototypes / OO** | Closed `typ` / `iface` already in CuNi (`src/ast.rs`) with structural field/method semantics that emit identically | Silent prototype-chain / monkey-patch semantics from JS into static seats | Open prototype mutation, dynamic `this` binding games, class inheritance that changes dispatch per seat |
-| **Ownership** | Value / shared runtime `Val` model (today’s C/Rust tagged runtime) with identical stdout | “Borrow-check-ish” comments with no enforcement | Seat-specific move/drop/lifetime that changes observable results or silently leaks differently |
-| **Async** | Sync portable core only in v0; `link` remains process boundary | Auto-`async`/`await` rewrite that “usually” matches | Promises / goroutines / threads in portable core without a proven identical gold |
+| **Ownership** | Value / shared runtime `Val` model (today's C/Rust tagged runtime) with identical stdout | "Borrow-check-ish" comments with no enforcement | Seat-specific move/drop/lifetime that changes observable results or silently leaks differently |
+| **Async** | Sync portable core only in v0; `link` remains process boundary | Auto-`async`/`await` rewrite that "usually" matches | Promises / goroutines / threads in portable core without a proven identical gold |
 | **Macros / metaprogramming** | None in portable core | Hygiene-approximating macro expand that differs by seat | C preprocessor, Rust macros, template metaprogramming in portable AST |
-| **Floats / formatting** | Prefer integers; portable `say` paths only when proven identical | Soften float print to “close” strings | Non-portable float formatting that diverges stdout (see exactness refusal examples) |
-| **`ext` blocks** | Allowed as **explicit** leave-portable-core — not Universal AST 1-for-1 | Treating `ext` as if it still passed full-catalog exactness | Registering `ext`-divergent programs as citizens without PASS |
+| **Floats / formatting** | Prefer integers; portable `say` paths only when proven identical | Soften float print to "close" strings | Non-portable float formatting that diverges stdout (see exactness refusal examples) |
+| **`ext` blocks** | Allowed as **explicit** leave-portable-core - not Universal AST 1-for-1 | Treating `ext` as if it still passed full-catalog exactness | Registering `ext`-divergent programs as citizens without PASS |
 
-**Rule of thumb:** if the oddity cannot be given a single gold observation on native seats, it is **hard-fail** for the portable core — not a best-effort emit.
+**Rule of thumb:** if the oddity cannot be given a single gold observation on native seats, it is **hard-fail** for the portable core - not a best-effort emit.
 
 ---
 
-## 4. How the AST ledger feeds Translate → Fund → Execute
+## 4. How the AST ledger feeds Translate -> Fund -> Execute
 
 ```
 Translate (CuNi)          Fund (Rider / XPay)         Execute (Rider)
-─────────────────         ───────────────────         ────────────────
+                  
 .cuni source
-  → parse / typeck
-  → emit per seat
-  → cuni check
-  → citizen receipt
-        │
-        ├─ source_hash     (SHA-256 of .cuni bytes)
-        ├─ exactness.passed
-        └─ per-seat native | lowering
-        │
-        └──────────────►  gate: refuse register unless PASS
+  -> parse / typeck
+  -> emit per seat
+  -> cuni check
+  -> citizen receipt
+        
+         source_hash     (SHA-256 of .cuni bytes)
+         exactness.passed
+         per-seat native | lowering
+        
+          gate: refuse register unless PASS
                           POST /api/v0/contracts
                           (Studio stub: POST /api/rider/register)
                           SettleHop later (Rider)
-                                              └─► run only funded
+                                               run only funded
                                                    citizens
 ```
 
@@ -96,11 +96,11 @@ Translate (CuNi)          Fund (Rider / XPay)         Execute (Rider)
 
 | Field | Role |
 |-------|------|
-| `source_hash` | Program identity — the hash, not the path. Mismatch → refuse. |
+| `source_hash` | Program identity - the hash, not the path. Mismatch -> refuse. |
 | `exactness.passed` | Citizenship. Must be `true` or Rider refuses contract register. |
 | Seat marks (`native` / `lowering`) | Honesty in the receipt; not a license to approximate. |
 
-**Law:** CuNi output that Rider refuses without PASS is not a citizen. Speech is not law — models may talk; they may not ship. See `PROTOCOL.md` §2 and `docs/RIDER_REGISTRATION_API.md`.
+**Law:** CuNi output that Rider refuses without PASS is not a citizen. Speech is not law - models may talk; they may not ship. See `PROTOCOL.md` §2 and `docs/RIDER_REGISTRATION_API.md`.
 
 Studio / Publish today gates `py,go,js` (Fly image). Full catalog exactness remains the CLI / CI law. That split is **gate alignment**, not approximate mode.
 
@@ -112,14 +112,14 @@ Point at existing code; grow incrementally:
 
 | Milestone | Intent | Touches |
 |-----------|--------|---------|
-| **M0 — Document** | This file: goals, honesty, oddity matrix, Rider feed | `docs/UNIVERSAL_AST_V0.md` |
-| **M1 — Parser fidelity** | Keep front-end AST honest; spans / diagnostics for refuse | `src/ast.rs`, parser |
-| **M2 — Explicit IR sketch** | Separate portable IR from seat-specific emit decisions | new IR module (TBD), fed from `src/ast.rs` |
-| **M3 — Emit from IR** | Incremental: one seat family at a time; gold unchanged | `src/emit.rs`, `src/langs.rs` |
-| **M4 — Receipt schema freeze** | Stable `source_hash` + `exactness.passed` + seat marks for Rider | check / receipt path; Rider `POST /api/v0/contracts` |
-| **M5 — Native graduation** | Grow natives under the same law (`sh`, `pl`, `awk`, `sql`, `wat` called out in SEATS) | `src/langs.rs`, emitters |
+| **M0 - Document** | This file: goals, honesty, oddity matrix, Rider feed | `docs/UNIVERSAL_AST_V0.md` |
+| **M1 - Parser fidelity** | Keep front-end AST honest; spans / diagnostics for refuse | `src/ast.rs`, parser |
+| **M2 - Explicit IR sketch** | Separate portable IR from seat-specific emit decisions | new IR module (TBD), fed from `src/ast.rs` |
+| **M3 - Emit from IR** | Incremental: one seat family at a time; gold unchanged | `src/emit.rs`, `src/langs.rs` |
+| **M4 - Receipt schema freeze** | Stable `source_hash` + `exactness.passed` + seat marks for Rider | check / receipt path; Rider `POST /api/v0/contracts` |
+| **M5 - Native graduation** | Grow natives under the same law (`sh`, `pl`, `awk`, `sql`, `wat` called out in SEATS) | `src/langs.rs`, emitters |
 
-**Explicit:** Universal AST v0 is a **constraint design + roadmap**, not a claim that IR is finished. Today’s pipeline still centers on `src/ast.rs` → `src/emit.rs` with catalog ids in `src/langs.rs`.
+**Explicit:** Universal AST v0 is a **constraint design + roadmap**, not a claim that IR is finished. Today's pipeline still centers on `src/ast.rs` -> `src/emit.rs` with catalog ids in `src/langs.rs`.
 
 ---
 
@@ -139,7 +139,7 @@ Point at existing code; grow incrementally:
 
 ## Summary for CoS
 
-- Track B design doc only — **no merge assumed** until GREEN.
+- Track B design doc only - **no merge assumed** until GREEN.
 - Honesty: **53 catalog; 45 native; Studio gate py/go/js; 8 lowerings.**
 - Oddity matrix prefers **hard-fail**.
 - Rider funds/executes only PASS citizens (`source_hash` + `exactness.passed`).

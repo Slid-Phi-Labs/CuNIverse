@@ -64,7 +64,7 @@ body {
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
 
-/* ── ticker ─────────────────────────────────────────────── */
+/*  ticker  */
 .spl-ticker {
   background: var(--navy);
   color: #d5dbe3;
@@ -119,7 +119,7 @@ body {
   vertical-align: middle;
 }
 
-/* ── header ─────────────────────────────────────────────── */
+/*  header  */
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -169,7 +169,7 @@ h1 {
   align-items: center;
 }
 
-/* ── contract rail ──────────────────────────────────────── */
+/*  contract rail  */
 .contract-rail {
   display: flex;
   flex-wrap: wrap;
@@ -191,7 +191,7 @@ h1 {
   font-size: 10px;
 }
 
-/* ── controls ───────────────────────────────────────────── */
+/*  controls  */
 .example-label {
   display: flex;
   flex-direction: column;
@@ -349,7 +349,7 @@ button.tab.active { color: var(--text); border-bottom-color: var(--gold-line); }
   max-width: 100%;
 }
 
-/* ── stamp / badge ──────────────────────────────────────── */
+/*  stamp / badge  */
 .badge {
   font-family: var(--mono);
   font-size: 10px;
@@ -420,7 +420,7 @@ button.tab.active { color: var(--text); border-bottom-color: var(--gold-line); }
   to { transform: scale(1) rotate(-1.4deg); opacity: 1; }
 }
 
-/* ── layout ─────────────────────────────────────────────── */
+/*  layout  */
 .layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -542,7 +542,7 @@ button.tab.active { color: var(--text); border-bottom-color: var(--gold-line); }
 .summary.fail { color: var(--bad); }
 .summary.run { color: var(--warn); }
 
-/* ── hash + seats ───────────────────────────────────────── */
+/*  hash + seats  */
 .hash-row {
   display: flex;
   flex-wrap: wrap;
@@ -648,7 +648,7 @@ button.tab.active { color: var(--text); border-bottom-color: var(--gold-line); }
 }
 .seat-interp .seat-body { max-height: 96px; }
 
-/* ── footer / books / contracts ─────────────────────────── */
+/*  footer / books / contracts  */
 .foot {
   display: flex;
   justify-content: space-between;
@@ -821,7 +821,7 @@ button.ghost {
 .contract-row .when { color: var(--muted); }
 .contract-row .st { color: var(--good); text-transform: lowercase; }
 
-/* ── breakpoints ────────────────────────────────────────── */
+/*  breakpoints  */
 @media (max-width: 1200px) {
   .layout.studio { grid-template-columns: 1fr 1fr; }
   .books-pane { grid-column: 1 / -1; min-height: 360px; }

@@ -1,9 +1,9 @@
-//! SQL backend — lowers pure CuNi computation into SQL expressions.
+//! SQL backend - lowers pure CuNi computation into SQL expressions.
 //!
 //! SQLite has no stored procedures, so there is no "obvious" place for
 //! statements to live. This backend compiles the program to a *sequence of
-//! `SELECT` statements*, one per `say`, in program order; everything else —
-//! bindings, calls, branches, loops — is compiled away before a single row
+//! `SELECT` statements*, one per `say`, in program order; everything else -
+//! bindings, calls, branches, loops - is compiled away before a single row
 //! is produced:
 //!
 //! - **Values are compile-time.** Every CuNi value is a SQL scalar
@@ -12,7 +12,7 @@
 //!   `'{"x":3,"y":4}'`), so they stay first-class scalars and every
 //!   statement remains a flat `SELECT`.
 //! - **`def` is inlined.** Calls substitute argument values for parameters
-//!   and splice the body inline (generics monomorphize for free — types are
+//!   and splice the body inline (generics monomorphize for free - types are
 //!   erased at inline time). Recursive functions are refused: SQL has no
 //!   honest recursion for this shape.
 //! - **`for` over a list is unrolled.** Lists are compile-time-known, so
@@ -28,11 +28,11 @@
 //! - **`opt<T>` and fallible (`?`) results are SQL `NULL`.** `fail` and
 //!   `none` both produce `NULL`; `??` in a `let`/`mut` binding becomes an
 //!   `IS NULL` check whose handler runs under `alive AND (v IS NULL)` and
-//!   must diverge (`ret`/`fail`) — anything else is refused.
+//!   must diverge (`ret`/`fail`) - anything else is refused.
 //! - **Integers are i64** (SQLite's integer type, matching CuNi). `+`, `-`,
 //!   `*` on integers are exact inside i64 range (documented limit: SQLite
 //!   silently widens overflowing integer arithmetic to REAL, so programs
-//!   near i64 limits are outside this seat's verified domain — the py and
+//!   near i64 limits are outside this seat's verified domain - the py and
 //!   java seats already disagree with each other there too). Integer `/`
 //!   (truncated) and `%` (Python-floored, matching the py seat) go through
 //!   `CAST(a / b AS INTEGER)`, which is *provably* exact for |a|,|b| < 2^53
@@ -40,18 +40,18 @@
 //!   zero divisor or a literal operand outside that domain is refused at
 //!   emit time. Float `/` and `%` are supported (`%` mirrors CPython's
 //!   `float_rem`); a literal zero divisor is refused at emit, while a
-//!   *dynamic* zero divisor yields SQLite's `NULL` (documented gap — the py
+//!   *dynamic* zero divisor yields SQLite's `NULL` (documented gap - the py
 //!   seat crashes instead, so the gate still FAILs on divergence).
 //! - **`say` prints** ints/floats/strings/bools (`True`/`False`, CuNi's
 //!   canonical spelling) and `none` as `None` (matching the py seat).
-//!   Printing a composite (list/struct/map) is refused — rendering
+//!   Printing a composite (list/struct/map) is refused - rendering
 //!   Python-format nested values in SQL is a divergence farm; print the
 //!   fields instead.
 //!
 //! Dialects: the `sql` seat runs **SQLite** (verified by the gate).
 //! `generate_dialect` additionally emits PostgreSQL and MySQL variants for
 //! docs/examples through the same centralized JSON/concat helpers. Those
-//! variants are *not* executed by any seat — only SQLite is gate-verified —
+//! variants are *not* executed by any seat - only SQLite is gate-verified -
 //! and the header says so.
 //!
 //! Honest refusals (Err, never wrong SQL): `while`, recursion, maps, enums,
@@ -87,16 +87,16 @@ pub fn generate_dialect(program: &Program, dialect: Dialect) -> Result<String, S
 /// Statically tracked kind of a SQL value. Lists/structs are JSON text at
 /// runtime; the kind vector records element/field kinds so `say` (bool
 /// spelling), indexing, and unrolling stay exact. `Any` is the merge of two
-/// disagreeing branch values — operations that need a static kind refuse on
+/// disagreeing branch values - operations that need a static kind refuse on
 /// it rather than guess.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum VKind {
     Int,
     /// CuNi `dec`: scaled INTEGER, scale 10⁴ (docs/DECIMAL.md). Narrow
-    /// seat: |scaled| ≤ i64::MAX; literals are range-checked at emit.
+    /// seat: |scaled| <= i64::MAX; literals are range-checked at emit.
     Dec,
     /// CuNi `time`: INTEGER unix epoch seconds, UTC (docs/TIME.md).
-    /// Narrow seat: |epoch| ≤ i64::MAX (always, by construction);
+    /// Narrow seat: |epoch| <= i64::MAX (always, by construction);
     /// arithmetic overflow refuses on the folded (literal) path; dynamic
     /// SQL expressions follow the seat's existing int posture.
     Time,
@@ -285,7 +285,7 @@ impl<'a> Codegen<'a> {
     }
 
     /// Try to constant-fold a binary op on two literal operands. Only safe,
-    /// total cases — `/` and `%` are deliberately *not* folded (they carry
+    /// total cases - `/` and `%` are deliberately *not* folded (they carry
     /// zero-divisor guards that must stay dynamic).
     fn fold(op: BinOp, l: &str, r: &str) -> Option<String> {
         match op {
@@ -327,7 +327,7 @@ impl<'a> Codegen<'a> {
                         BinOp::Ge => return Some(if a >= b { "1".into() } else { "0".into() }),
                         _ => return None,
                     };
-                    // NaN results (0.0/0.0 can't happen — Div isn't folded;
+                    // NaN results (0.0/0.0 can't happen - Div isn't folded;
                     // but 1e308*10 = inf) still round-trip as literals.
                     return v.map(|x| format!("{x}"));
                 }
@@ -352,7 +352,7 @@ impl<'a> Codegen<'a> {
     /// literal operand outside the provably-exact |v| < 2^53 domain, is
     /// refused rather than compiled. (Dynamic values outside the domain can
     /// only arise from literals the guard already rejects or from i64
-    /// `*`/`+`/`-` overflow — which is outside the exactness domain anyway,
+    /// `*`/`+`/`-` overflow - which is outside the exactness domain anyway,
     /// since the py and java seats already disagree with each other there.)
     fn check_int_div_operands(l: &str, r: &str) -> Result<(), String> {
         const LIM: i64 = 9007199254740992; // 2^53
@@ -376,7 +376,7 @@ impl<'a> Codegen<'a> {
     }
 
     /// The SQL seat is a narrow (int64) seat (docs/DECIMAL.md §7): a dec
-    /// literal whose scaled value falls outside |v| ≤ i64::MAX is refused
+    /// literal whose scaled value falls outside |v| <= i64::MAX is refused
     /// at emit, never silently wrapped. `v` is the parser-validated
     /// scaled i128.
     fn check_dec_literal(v: i128) -> Result<(), String> {
@@ -389,10 +389,10 @@ impl<'a> Codegen<'a> {
     }
 
     /// Canonical dec rendering as a SQL text expression (docs/DECIMAL.md
-    /// §6), via pure string ops — exact for every int64, no REAL division.
+    /// §6), via pure string ops - exact for every int64, no REAL division.
     /// `vsql` is a SQL expression evaluating to the scaled INTEGER.
     fn dec_to_text_sql(vsql: &str) -> String {
-        // digits = magnitude's decimal digits (no sign, no leading zeros —
+        // digits = magnitude's decimal digits (no sign, no leading zeros -
         // CAST(int AS TEXT) never emits them).
         let digits = format!(
             "(CASE WHEN ({v}) < 0 THEN substr(CAST(({v}) AS TEXT), 2) ELSE CAST(({v}) AS TEXT) END)",
@@ -420,8 +420,8 @@ impl<'a> Codegen<'a> {
         )
     }
 
-    /// `dec` binary ops: a closed world (docs/DECIMAL.md §3–5). Literal
-    /// operands are folded in Rust with checked arithmetic — exact, and a
+    /// `dec` binary ops: a closed world (docs/DECIMAL.md §3-5). Literal
+    /// operands are folded in Rust with checked arithmetic - exact, and a
     /// loud refusal on overflow or division by zero. Dynamic operands use
     /// the CAST(x/y AS INTEGER) truncation trick, provably exact inside
     /// the documented 2^53 domain (same posture as integer `/` above);
@@ -430,7 +430,7 @@ impl<'a> Codegen<'a> {
         // The typeck proved both sides dec; this is defense in depth.
         if l.kind != VKind::Dec || r.kind != VKind::Dec {
             return Err(
-                "cannot mix dec and non-dec — convert explicitly (`dec_of_int` / `int_of_dec`)"
+                "cannot mix dec and non-dec - convert explicitly (`dec_of_int` / `int_of_dec`)"
                     .into(),
             );
         }
@@ -570,7 +570,7 @@ impl<'a> Codegen<'a> {
     /// If `sql` is a single-quoted string literal with no escaped quotes and
     /// no embedded SQL (e.g. a `'a' || 'b'` concatenation), return its exact
     /// text (so `parse_time` can fold it at emit). Anything else is not a
-    /// plain literal — a misidentified literal would be a silent
+    /// plain literal - a misidentified literal would be a silent
     /// wrong-epoch, so this check is deliberately strict.
     fn str_literal_text(sql: &str) -> Option<String> {
         let t = sql.trim();
@@ -585,10 +585,10 @@ impl<'a> Codegen<'a> {
         }
     }
 
-    /// `time` binary ops (docs/TIME.md §3): a closed world — the typeck
-    /// proved the valid shapes (`time ± int`, `time − time`, `time`
+    /// `time` binary ops (docs/TIME.md §3): a closed world - the typeck
+    /// proved the valid shapes (`time +/- int`, `time - time`, `time`
     /// comparisons). Literal operands are folded in Rust with checked
-    /// arithmetic — exact, and a loud refusal on overflow. Dynamic operands
+    /// arithmetic - exact, and a loud refusal on overflow. Dynamic operands
     /// emit plain SQL `+`/`-` (the seat's existing int posture: exact inside
     /// the int64 envelope); values outside it are caught by the cross-seat
     /// gate.
@@ -729,7 +729,7 @@ impl<'a> Codegen<'a> {
                 Item::Def(f) => {
                     if f.is_link {
                         return Err(format!(
-                            "`link {}` is a network binding; the SQL seat has no HTTP runtime — refusing",
+                            "`link {}` is a network binding; the SQL seat has no HTTP runtime - refusing",
                             f.name
                         ));
                     }
@@ -774,7 +774,7 @@ impl<'a> Codegen<'a> {
                 }
                 Item::Ext(e) => {
                     return Err(format!(
-                        "`ext {}` is a per-target native binding; the SQL seat has no `sql:` runtime to call into — refusing",
+                        "`ext {}` is a per-target native binding; the SQL seat has no `sql:` runtime to call into - refusing",
                         e.name
                     ));
                 }
@@ -1007,7 +1007,7 @@ impl<'a> Codegen<'a> {
                 Ok(())
             }
             StmtKind::Todo => Err(
-                "stub (`...`) bodies have no SQL mapping — refusing (write the body or drop the def)"
+                "stub (`...`) bodies have no SQL mapping - refusing (write the body or drop the def)"
                     .into(),
             ),
         }
@@ -1054,7 +1054,7 @@ impl<'a> Codegen<'a> {
             return Err("`if` condition must be a bool; refusing".into());
         }
         // Peepholes: a statically-known condition executes only the live
-        // branch — no CASE, no phi-merge, and (importantly) no evaluation of
+        // branch - no CASE, no phi-merge, and (importantly) no evaluation of
         // the dead branch, so dead code can never trip a refusal.
         if c.sql == "1" {
             return self.exec_block(then_body);
@@ -1065,7 +1065,7 @@ impl<'a> Codegen<'a> {
         let outer_alive = self.alive.clone();
         let outer_dead = self.dead;
         let outer_env = self.env.clone();
-        // NOTE: ret_val/returned intentionally NOT saved — returns inside
+        // NOTE: ret_val/returned intentionally NOT saved - returns inside
         // branches are real and already condition-tagged by do_return.
 
         self.alive = Self::and_sql(&outer_alive, &c.sql);
@@ -1094,7 +1094,7 @@ impl<'a> Codegen<'a> {
                         let in_outer = ov.is_some();
                         if !in_outer {
                             return Err(format!(
-                                "variable `{k}` is bound in only one branch of `if`; the SQL seat needs definite assignment — bind it in both branches or before the `if` (refusing)"
+                                "variable `{k}` is bound in only one branch of `if`; the SQL seat needs definite assignment - bind it in both branches or before the `if` (refusing)"
                             ));
                         }
                         let kind = merge_kind(&t.kind, &e.kind);
@@ -1109,11 +1109,11 @@ impl<'a> Codegen<'a> {
                 }
                 _ => {
                     // Present in exactly one branch and not in outer, or
-                    // missing somewhere unexpected — definite-assignment
+                    // missing somewhere unexpected - definite-assignment
                     // violation on this seat.
                     if ov.is_none() {
                         return Err(format!(
-                            "variable `{k}` is bound in only one branch of `if`; the SQL seat needs definite assignment — bind it in both branches or before the `if` (refusing)"
+                            "variable `{k}` is bound in only one branch of `if`; the SQL seat needs definite assignment - bind it in both branches or before the `if` (refusing)"
                         ));
                     }
                 }
@@ -1189,7 +1189,7 @@ impl<'a> Codegen<'a> {
         let outer_alive = self.alive.clone();
         let outer_dead = self.dead;
         let outer_env = self.env.clone();
-        // NOTE: ret_val/returned intentionally NOT restored — a `ret` in
+        // NOTE: ret_val/returned intentionally NOT restored - a `ret` in
         // the handler is a real, condition-tagged return.
 
         let h_alive = Self::and_sql(&outer_alive, &format!("({} IS NULL)", e.sql));
@@ -1237,13 +1237,13 @@ impl<'a> Codegen<'a> {
                 Err(_) => Self::time_to_text_sql(&v.sql),
             },
             // Peephole: a statically-known bool prints its spelling
-            // directly — no CASE.
+            // directly - no CASE.
             VKind::Bool if v.sql.trim() == "1" => "'True'".into(),
             VKind::Bool if v.sql.trim() == "0" => "'False'".into(),
             VKind::Bool => format!("CASE WHEN ({}) THEN 'True' ELSE 'False' END", v.sql),
             VKind::Null => "'None'".into(),
             VKind::List(_) | VKind::Struct(_) => {
-                return Err("the SQL seat cannot print composite values (list/struct); print their fields instead — refusing".into())
+                return Err("the SQL seat cannot print composite values (list/struct); print their fields instead - refusing".into())
             }
         };
         // `WHERE <alive>` suppresses rows on unreachable paths; when
@@ -1298,7 +1298,7 @@ fn kind_of_type(ty: &Type) -> Result<VKind, String> {
         Type::Named(n) => match n.as_str() {
             "int" => Ok(VKind::Int),
             // The SQL seat stores dec as a scaled INTEGER (docs/DECIMAL.md
-            // §7) — a narrow (int64) seat.
+            // §7) - a narrow (int64) seat.
             "dec" => Ok(VKind::Dec),
             "time" => Ok(VKind::Time),
             "float" => Ok(VKind::Float),
@@ -1475,7 +1475,7 @@ impl<'a> Codegen<'a> {
     fn eval_binary(&mut self, op: BinOp, lhs: &Expr, rhs: &Expr) -> Result<Val, String> {
         let l = self.eval(lhs)?;
         let r = self.eval(rhs)?;
-        // `dec` is a closed world (docs/DECIMAL.md §3–5): both operands dec,
+        // `dec` is a closed world (docs/DECIMAL.md §3-5): both operands dec,
         // or a loud refusal. Routed before the int/float/str logic below.
         if matches!(l.kind, VKind::Dec) || matches!(r.kind, VKind::Dec) {
             return self.eval_dec_binary(op, l, r);
@@ -1533,7 +1533,7 @@ impl<'a> Codegen<'a> {
                     // there (|a - N*b| >= 1 forces distance >= 1/|b| from any
                     // integer). Operands outside that domain, and a literal
                     // zero divisor, are refused at emit time; a *dynamic*
-                    // zero divisor yields SQLite's NULL (documented gap —
+                    // zero divisor yields SQLite's NULL (documented gap -
                     // the py seat crashes instead, so the gate still FAILs
                     // on divergence, just not via a crash).
                     Self::check_int_div_operands(&l.sql, &r.sql)?;
@@ -1651,11 +1651,11 @@ impl<'a> Codegen<'a> {
 
     /// Wave-1 `time.epoch` (docs/STDLIB.md §2) as pure integer SQL.
     /// Howard Hinnant's days_from_civil; every division is on non-negative
-    /// operands (valid dates only — the CASE guards the rest), where
+    /// operands (valid dates only - the CASE guards the rest), where
     /// SQLite's truncating `/` equals floor division. Invalid dates take the
     /// ELSE branch, which calls json() on a non-JSON string: sqlite3
     /// validates function *names* at prepare time (so a bogus name would
-    /// break even valid dates), but json() only fails when *evaluated* —
+    /// break even valid dates), but json() only fails when *evaluated* -
     /// giving a genuine runtime refusal with a nonzero exit. The engine's
     /// message ("malformed JSON") is generic; the refusal intent is
     /// documented in the argument. Only the SQLite dialect is lowered.
@@ -1794,7 +1794,7 @@ impl<'a> Codegen<'a> {
                         }
                         return Ok(Val::scalar(t.to_string(), VKind::Int));
                     }
-                    // Dynamic: trunc(d/10000) via the CAST trick — exact
+                    // Dynamic: trunc(d/10000) via the CAST trick - exact
                     // inside the documented 2^53 domain (same posture as
                     // integer `/`).
                     return Ok(Val::scalar(
@@ -1816,7 +1816,7 @@ impl<'a> Codegen<'a> {
                     }
                     let v = self.eval(args[0].expr())?;
                     // The SQL seat folds string literals at emit with the
-                    // strict Rust parser — exact, loud refusal on bad input.
+                    // strict Rust parser - exact, loud refusal on bad input.
                     // A non-literal string has no loud-refusal SQL form
                     // (SQLite resolves names at prepare time and never
                     // errors on bad values at runtime), so the seat refuses
@@ -1828,7 +1828,7 @@ impl<'a> Codegen<'a> {
                             return Ok(Val::scalar(e.to_string(), VKind::Time));
                         }
                         None => {
-                            return Err("`parse_time` on the SQL seat needs a string literal (folded at emit); a dynamic string has no loud-refusal SQL form — refusing".into())
+                            return Err("`parse_time` on the SQL seat needs a string literal (folded at emit); a dynamic string has no loud-refusal SQL form - refusing".into())
                         }
                     }
                 }
@@ -2029,7 +2029,7 @@ impl<'a> Codegen<'a> {
                 }
                 "push" => {
                     return Err(
-                        "`.push` used as an expression has no honest SQL value; refusing — use it as a statement"
+                        "`.push` used as an expression has no honest SQL value; refusing - use it as a statement"
                             .into(),
                     )
                 }
@@ -2056,7 +2056,7 @@ impl<'a> Codegen<'a> {
                         return Err("`.trim` needs a string target; refusing".into());
                     }
                     // ASCII whitespace only (docs/STDLIB.md §3.3): space,
-                    // tab, LF, VT, FF, CR — not trim(x)'s space-only default.
+                    // tab, LF, VT, FF, CR - not trim(x)'s space-only default.
                     return Ok(Val::scalar(
                         format!(
                             "trim(({b}), ' ' || char(9, 10, 11, 12, 13))",
@@ -2134,7 +2134,7 @@ impl<'a> Codegen<'a> {
         r?;
         // A body whose every live return path was `fail` (or bare `ret`)
         // leaves a NULL with kind Null; the declared return type is the
-        // honest kind for it — the typechecker proved every `ret` value
+        // honest kind for it - the typechecker proved every `ret` value
         // conforms, and the `??` NULL-guard suppresses rows on the failure
         // path, so no row ever observes the NULL as a T. Without this, a
         // second call site of the same function would see kind Null and

@@ -1,4 +1,4 @@
-//! Vyper contract backend — EVM Vyper writer.
+//! Vyper contract backend - EVM Vyper writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -7,22 +7,22 @@
 //! that wraps it. The EVM-family sibling of the existing Solidity seat.
 //!
 //! Two artifacts, one law:
-//! - `logic_core` — the pure logic in Vyper: `@internal @pure` functions
+//! - `logic_core` - the pure logic in Vyper: `@internal @pure` functions
 //!   (one per CuNi `def`, underscore-prefixed per the Vyper docs' own
 //!   internal/external pattern). There is deliberately NO driver here: a
 //!   pure contract has no stdout, so the CuNi driver (`say` lines) runs only
 //!   in the Python reference.
-//! - `generate_program` — the full contract: the logic core embedded
+//! - `generate_program` - the full contract: the logic core embedded
 //!   verbatim (clearly delimited), plus the contract shell (also clearly
-//!   delimited) — one `@external @pure` wrapper per CuNi `def` that returns
+//!   delimited) - one `@external @pure` wrapper per CuNi `def` that returns
 //!   the computed value.
-//! - `generate_reference` — the standalone runnable Python reference of the
+//! - `generate_reference` - the standalone runnable Python reference of the
 //!   pure logic core with a `main` driver printing the `say` outputs. This
 //!   is what the gate proves byte-identical to CuNi gold.
 //!
 //! Exactness notes:
 //! - CuNi `int` is int256 (Vyper has int256 natively). `/` is EVM SDIV
-//!   (truncation toward zero) and `%` is SSMOD (sign of the dividend) —
+//!   (truncation toward zero) and `%` is SSMOD (sign of the dividend) -
 //!   exactly CuNi's `int` semantics, no helpers needed.
 //! - CuNi `dec` is a scaled int256 (scale 10^4), truncated toward zero,
 //!   canonical rendering per docs/DECIMAL.md section 6. This is deliberately
@@ -34,7 +34,7 @@
 //!   wrappers return scaled int256); human rendering happens in the Python
 //!   reference via the canonical `_cuni_dec_str`.
 //! - `bool` is native; `str` is `String[256]`. String `+` (concat) is
-//!   refused in v1 — Vyper's `concat` returns a wider `String` than the
+//!   refused in v1 - Vyper's `concat` returns a wider `String` than the
 //!   operands, and the backend will not guess at the sizing plumbing.
 //!   Interpolated (backtick) strings are driver-side and refused in the
 //!   contract for the same reason.
@@ -47,7 +47,7 @@
 //!   mappings it cannot prove.
 //!
 //! Honest boundaries: the logic core is gate-proven via `generate_reference`
-//! (a Python rendering run with `python3` — no Vyper toolchain on the check
+//! (a Python rendering run with `python3` - no Vyper toolchain on the check
 //! machine); the contract shell is NOT compiled here and nothing has
 //! executed on-chain. See `docs/ONCHAIN.md` for the full verification matrix.
 
@@ -173,7 +173,7 @@ impl Codegen {
 /// Map a CuNi type to its Vyper type.
 ///
 /// `dec` is deliberately the scaled int256, NOT Vyper's native `decimal`
-/// (scale 10^10) — CuNi proves the semantics it was given (docs/DECIMAL.md).
+/// (scale 10^10) - CuNi proves the semantics it was given (docs/DECIMAL.md).
 fn vyper_type(ty: &Type) -> Result<String, String> {
     match ty {
         Type::Named(n) => match n.as_str() {
@@ -208,7 +208,7 @@ fn kind_of_type(ty: &Type) -> VKind {
 /// The pure logic core in Vyper: `@internal @pure` functions, no driver.
 ///
 /// A pure contract has no stdout, so the CuNi driver (`say` lines) is not
-/// part of this artifact — it runs only in the Python reference.
+/// part of this artifact - it runs only in the Python reference.
 /// `generate_program` embeds this output verbatim.
 ///
 /// Lockstep: the reference is generated first and discarded. The contract
@@ -228,7 +228,7 @@ pub fn logic_core(program: &Program) -> Result<String, String> {
 /// proves byte-identical to CuNi gold.
 ///
 /// `dec` is replicated as scaled Python ints; truncation-toward-zero
-/// division is implemented manually (`_cuni_tdiv`) — Python's `//` floors
+/// division is implemented manually (`_cuni_tdiv`) - Python's `//` floors
 /// and is never used on a possibly-negative dividend. Canonical dec
 /// rendering (`_cuni_dec_str`) follows docs/DECIMAL.md section 6 and is
 /// identical to the Cairo emitter's reference.
@@ -318,7 +318,7 @@ impl Codegen {
         self.comment(0, "");
         self.comment(
             0,
-            "STRUCTURE — two delimited regions, one law (same logic or refuse):",
+            "STRUCTURE - two delimited regions, one law (same logic or refuse):",
         );
         self.comment(
             0,
@@ -334,7 +334,7 @@ impl Codegen {
         );
         self.comment(
             0,
-            "  (docs/DECIMAL.md) — deliberately NOT Vyper's native `decimal`",
+            "  (docs/DECIMAL.md) - deliberately NOT Vyper's native `decimal`",
         );
         self.comment(
             0,
@@ -381,7 +381,7 @@ impl Codegen {
         self.line(0, SHELL_START);
         self.comment(
             0,
-            "Requires: Vyper >= 0.4.0. This shell is NOT compiled by `cuni check` —",
+            "Requires: Vyper >= 0.4.0. This shell is NOT compiled by `cuni check` -",
         );
         self.comment(0, "no Vyper toolchain on the check machine.");
         self.out.push('\n');
@@ -412,7 +412,7 @@ impl Codegen {
 
     /// One `@external @pure` wrapper per CuNi function: call the internal
     /// logic and return the computed value. Uniform by design: the shell
-    /// does not guess which functions are "validators" — it computes and
+    /// does not guess which functions are "validators" - it computes and
     /// returns. Internal/external share the name modulo the underscore
     /// prefix (the Vyper docs' own pattern).
     fn gen_wrapper(&mut self, f: &FnDecl) -> Result<(), String> {
@@ -620,7 +620,7 @@ impl Codegen {
 
     /// Expression statements. In the contract, `say` is refused everywhere:
     /// a `@pure` function cannot print, and the top-level driver is not part
-    /// of the contract artifact — `say` runs only in the Python reference.
+    /// of the contract artifact - `say` runs only in the Python reference.
     fn gen_expr_stmt(
         &mut self,
         indent: usize,
@@ -636,7 +636,7 @@ impl Codegen {
                 return Err(
                     "say has no on-chain Vyper form: a `@pure` function cannot print; \
                      the CuNi driver (`say` lines) runs only in the Python reference \
-                     (`--emit-vyper-ref`) — refusing"
+                     (`--emit-vyper-ref`) - refusing"
                         .into(),
                 );
             }
@@ -704,7 +704,7 @@ impl Codegen {
         // Mixed dec/int is a typeck error with a fix-it; the emitter refuses
         // too, in case it is ever driven without the checker.
         if (lk == VKind::Dec) != (rk == VKind::Dec) {
-            return Err("cannot mix `dec` and `int` — convert explicitly: \
+            return Err("cannot mix `dec` and `int` - convert explicitly: \
                         `dec_of_int(n)` or `int_of_dec(d)`; refusing"
                 .into());
         }
@@ -731,7 +731,7 @@ impl Codegen {
         }
         if lk == VKind::Str && matches!(op, BinOp::Add) {
             return Err(
-                "string `+` (concat) has no v1 Vyper-logic form — `concat` widens \
+                "string `+` (concat) has no v1 Vyper-logic form - `concat` widens \
                  `String[256]` beyond its bound and the backend will not guess at the \
                  sizing plumbing; refusing"
                     .into(),
@@ -892,7 +892,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "Python int (scale 10^4, docs/DECIMAL.md) — truncation toward zero",
+            "Python int (scale 10^4, docs/DECIMAL.md) - truncation toward zero",
         );
         self.line(
             0,
@@ -910,7 +910,7 @@ impl Codegen {
         );
         self.line(
             1,
-            "core of `dec` `*` and `/`). Python's `//` floors — it is never",
+            "core of `dec` `*` and `/`). Python's `//` floors - it is never",
         );
         self.line(1, "used here on a possibly-negative dividend.");
         self.line(1, "\"\"\"");
@@ -1142,7 +1142,7 @@ impl Codegen {
 
     /// `say(x)` in the reference driver: print the canonical rendering.
     /// (The contract path calls this only with `in_reference = true` for
-    /// top-level statements — but the contract emits no driver, so this is
+    /// top-level statements - but the contract emits no driver, so this is
     /// reference-only in practice.)
     fn gen_say_ref(
         &mut self,
@@ -1279,7 +1279,7 @@ impl Codegen {
         let lk = self.expr_kind(lhs, scope);
         let rk = self.expr_kind(rhs, scope);
         if (lk == VKind::Dec) != (rk == VKind::Dec) {
-            return Err("cannot mix `dec` and `int` — convert explicitly: \
+            return Err("cannot mix `dec` and `int` - convert explicitly: \
                         `dec_of_int(n)` or `int_of_dec(d)`; refusing"
                 .into());
         }

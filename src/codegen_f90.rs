@@ -1,4 +1,4 @@
-//! Fortran backend — custom core-subset native seat (seat id `f90`).
+//! Fortran backend - custom core-subset native seat (seat id `f90`).
 //!
 //! Fortran is statically typed with mandatory declarations, so this seat is a
 //! custom emitter rather than a [`crate::codegen_core`] spec: it tracks every
@@ -29,7 +29,7 @@
 //!
 //! Semantics notes:
 //! - Integer `/` is native Fortran integer division, which truncates toward
-//!   zero — CuNi semantics, no helper needed. `%` goes through
+//!   zero - CuNi semantics, no helper needed. `%` goes through
 //!   `cuni_mod(a, b) = mod(mod(a, b) + b, b)`: Fortran's `mod` truncates like
 //!   C, and applying it twice yields Python-floor semantics (verified by hand
 //!   for all sign combinations).
@@ -42,16 +42,16 @@
 //!   Plain `print *` would prepend a spurious blank to every value, so it is
 //!   deliberately avoided. Booleans print `True`/`False`.
 //! - Function parameters: `integer(kind=8), value :: a` / `logical, value :: b`
-//!   (true copy semantics — rebinding a param never touches the caller) and
+//!   (true copy semantics - rebinding a param never touches the caller) and
 //!   `character(len=*), intent(in) :: s` for strings. Assigning to a *string*
 //!   parameter is refused at emit time: Fortran has no value-copy for
 //!   assumed-length character dummies, and pass-by-reference would leak the
 //!   write to the caller.
 //! - `ret e` becomes `r = e` followed by `return`. A top-level `ret` or a bare
-//!   `ret` is refused — a Fortran `program` has no return slot, and an
+//!   `ret` is refused - a Fortran `program` has no return slot, and an
 //!   uninitialized `r` would be a silent wrong value.
 //! - Block-scoped rebinding (`let` of an already-visible name) is renamed
-//!   (`x__1`, …) so shadowing cannot collide in Fortran's flat scoping units.
+//!   (`x__1`, ...) so shadowing cannot collide in Fortran's flat scoping units.
 //! - `def main` is refused (case-insensitive clash with `program main`), as is
 //!   any `def` starting with `cuni_` (helper collision).
 //!
@@ -60,7 +60,7 @@
 //! Internal procedures in one `contains` section are mutually visible, so
 //! forward references and mutual recursion need no forward declarations.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;
@@ -244,7 +244,7 @@ impl Emitter {
     /// Bind `name` to a fresh local. If the name is already visible *or* was
     /// ever declared in this unit (declarations hoist to the specification
     /// part, so a later same-name binding would collide), the emitted name
-    /// is renamed (`x__1`). A binding that collides only by case is refused —
+    /// is renamed (`x__1`). A binding that collides only by case is refused -
     /// Fortran would silently alias it.
     fn bind(&mut self, name: &str, ty: Ty) -> Result<String, String> {
         let reuse = self.lookup(name).is_some() || self.unit.declared.contains(name);
@@ -275,7 +275,7 @@ impl Emitter {
     }
 
     /// Bind a parameter: enters the scope (with rename on collision, e.g.
-    /// against the result variable `r`) but adds no local declaration — the
+    /// against the result variable `r`) but adds no local declaration - the
     /// dummy is declared in the function signature.
     fn bind_param(&mut self, name: &str, ty: Ty) -> Result<String, String> {
         let emitted = match self.lookup(name) {
@@ -380,7 +380,7 @@ impl Emitter {
                 Item::Ext(_) => return Err("ext: beyond core subset; refusing".into()),
             }
         }
-        // Second pass: function bodies (any order — signatures are complete).
+        // Second pass: function bodies (any order - signatures are complete).
         let mut fns = String::new();
         for item in &program.items {
             if let Item::Def(f) = item {

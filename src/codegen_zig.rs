@@ -1,4 +1,4 @@
-//! Zig backend — custom core-subset native seat (seat id `zig`).
+//! Zig backend - custom core-subset native seat (seat id `zig`).
 //!
 //! Zig is statically typed with mandatory declarations, so this seat is a
 //! custom emitter rather than a [`crate::codegen_core`] spec (same precedent
@@ -14,8 +14,8 @@
 //!   `std.io.getStdOut().writer()` API); booleans print as `True`/`False`.
 //! - string concat uses a 1 MiB bump buffer (`cuni_cat`); string `<`/`==`
 //!   route through `std.mem.order`/`std.mem.eql` helpers.
-//! - CuNi `let` → `const`, `mut` → `var` (Zig rejects reassignment of
-//!   `const`, and errors on unused `const` locals — an honest compile
+//! - CuNi `let` -> `const`, `mut` -> `var` (Zig rejects reassignment of
+//!   `const`, and errors on unused `const` locals - an honest compile
 //!   failure, never a silent wrong answer).
 
 use crate::ast::*;

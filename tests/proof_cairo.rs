@@ -3,26 +3,26 @@
 //! `examples/onchain/cairo/demo.cuni` states a small int/dec/bool/str law
 //! once; this suite gates it the way the profile promises:
 //!
-//! 1. **Contract shape** — `cuni compile --emit-cairo` emits a genuine
+//! 1. **Contract shape** - `cuni compile --emit-cairo` emits a genuine
 //!    Starknet contract artifact: pure Cairo `fn` logic (underscore-prefixed),
 //!    a `#[starknet::interface]` trait, and the `#[starknet::contract]`
 //!    module with `#[storage]` plus one `#[abi(embed_v0)]` method per CuNi
-//!    `def` — the two regions delimited (`CUNI-LOGIC-CORE-*` /
+//!    `def` - the two regions delimited (`CUNI-LOGIC-CORE-*` /
 //!    `CUNI-CAIRO-SHELL-*`).
-//! 2. **Golden snapshot** — the FULL emitted artifact is pinned in
+//! 2. **Golden snapshot** - the FULL emitted artifact is pinned in
 //!    `tests/snapshots/cairo_demo.cairo`; any unexpected change fails loudly.
-//! 3. **Logic-core gate** — `--emit-cairo-ref` emits a standalone Python
+//! 3. **Logic-core gate** - `--emit-cairo-ref` emits a standalone Python
 //!    reference of the pure logic core plus the `say` driver; it is run with
 //!    the machine's OWN `python3` and its stdout is asserted byte-identical
 //!    to `cuni run` on the same fixture. The driver verdicts are pinned.
-//! 4. **Money bridge** — `examples/finance/fee_schedule.cuni` (the tiered
+//! 4. **Money bridge** - `examples/finance/fee_schedule.cuni` (the tiered
 //!    fee law on `dec`, six driver lines) goes through the same gate: the
 //!    same financial law, proven exact, on Starknet. Expected outputs pinned.
-//! 5. **Honest refusals** — float programs refuse; NEGATIVE INT/DEC LITERALS
+//! 5. **Honest refusals** - float programs refuse; NEGATIVE INT/DEC LITERALS
 //!    refuse at emit (the u256 seat cannot state them); `fail`, lists,
 //!    `??`, structs, `time`, string concat, and `say` inside functions
 //!    refuse with clear messages.
-//! 6. **Toolchain check** — `python3` is verified present before the gate is
+//! 6. **Toolchain check** - `python3` is verified present before the gate is
 //!    claimed; the Cairo toolchains are probed (`which scarb`, `which
 //!    starkli`) and, absent as expected, the suite asserts shape + snapshot
 //!    only.
@@ -192,7 +192,7 @@ fn cairo_golden_snapshot() {
     assert_eq!(
         src, GOLDEN_PROGRAM,
         "emitted Cairo artifact drifted from the golden snapshot \
-         (tests/snapshots/cairo_demo.cairo) — inspect the diff; if the change is \
+         (tests/snapshots/cairo_demo.cairo) - inspect the diff; if the change is \
          intended, re-pin the snapshot deliberately"
     );
     std::fs::remove_dir_all(&dir).expect("failed to clean up temp work dir");
@@ -206,7 +206,7 @@ fn cairo_logic_core_gate() {
     assert!(ok, "cuni run failed\nstdout:\n{gold}\nstderr:\n{stderr}");
     assert_eq!(
         gold, EXPECTED_DEMO,
-        "demo verdicts drifted — the law changed without the gate catching it"
+        "demo verdicts drifted - the law changed without the gate catching it"
     );
 
     // The Python reference of the pure logic core must print byte-identical
@@ -227,7 +227,7 @@ fn cairo_logic_core_gate() {
     );
     assert_eq!(
         stdout, gold,
-        "Cairo reference stdout diverged from CuNi gold — the gate refuses"
+        "Cairo reference stdout diverged from CuNi gold - the gate refuses"
     );
     std::fs::remove_dir_all(&dir).expect("failed to clean up temp work dir");
 }
@@ -241,7 +241,7 @@ fn cairo_money_bridge_fee_schedule() {
     assert!(ok, "cuni run failed\nstdout:\n{gold}\nstderr:\n{stderr}");
     assert_eq!(
         gold, EXPECTED_FEES,
-        "fee verdicts drifted — the money law changed without the gate catching it"
+        "fee verdicts drifted - the money law changed without the gate catching it"
     );
 
     let dir = workdir();
@@ -278,7 +278,7 @@ fn cairo_money_bridge_fee_schedule() {
     );
     assert_eq!(
         stdout, gold,
-        "Cairo fee reference stdout diverged from CuNi gold — the money bridge refuses"
+        "Cairo fee reference stdout diverged from CuNi gold - the money bridge refuses"
     );
     std::fs::remove_dir_all(&dir).expect("failed to clean up temp work dir");
 }
@@ -347,7 +347,7 @@ fn cairo_refusals_are_honest() {
             "{tag}: refusal must say so clearly\nstderr:\n{stderr}"
         );
         // The reference must refuse the same program (lockstep: the gate
-        // must never prove what the contract cannot state) — except the two
+        // must never prove what the contract cannot state) - except the two
         // cases where the reference is honestly MORE permissive than the
         // contract: `say` inside a function body and string `+` both have a
         // faithful Python rendering (print / concat) but no `@pure`/u256
@@ -377,7 +377,7 @@ fn cairo_refusals_are_honest() {
 
 #[test]
 fn cairo_toolchain_check() {
-    // Gate precondition: the machine's OWN python3 must exist and run —
+    // Gate precondition: the machine's OWN python3 must exist and run -
     // without it no stdout comparison can be claimed.
     let output = Command::new("python3")
         .arg("--version")
@@ -386,7 +386,7 @@ fn cairo_toolchain_check() {
         .expect("failed to probe python3");
     assert!(
         output.status.success(),
-        "python3 is not runnable — the logic-core gate cannot be claimed on this machine"
+        "python3 is not runnable - the logic-core gate cannot be claimed on this machine"
     );
     eprintln!(
         "python3: {}",
@@ -394,8 +394,8 @@ fn cairo_toolchain_check() {
     );
 
     // The Cairo toolchains are probed, never installed. Absent (the expected
-    // case), the suite asserts shape + snapshot only — the report states
-    // "contract shell not compiled here — no toolchain".
+    // case), the suite asserts shape + snapshot only - the report states
+    // "contract shell not compiled here - no toolchain".
     for tool in ["scarb", "starkli"] {
         let probe = Command::new("which")
             .arg(tool)
@@ -404,12 +404,12 @@ fn cairo_toolchain_check() {
             .expect("failed to probe for toolchain");
         if probe.status.success() {
             eprintln!(
-                "{tool} PRESENT at {} — shape + snapshot still asserted; \
+                "{tool} PRESENT at {} - shape + snapshot still asserted; \
                  compilation left to a machine with the toolchain",
                 String::from_utf8_lossy(&probe.stdout).trim()
             );
         } else {
-            eprintln!("{tool} absent — contract shell not compiled here, as documented");
+            eprintln!("{tool} absent - contract shell not compiled here, as documented");
         }
     }
 }

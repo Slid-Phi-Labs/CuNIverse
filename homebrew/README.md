@@ -2,7 +2,7 @@
 
 [![audited checks](https://github.com/ceedot-rock/homebrew-cuni/actions/workflows/audited-checks.yml/badge.svg)](https://github.com/ceedot-rock/homebrew-cuni/actions/workflows/audited-checks.yml)
 
-A Homebrew tap for **CuNi** — write once, print many languages.
+A Homebrew tap for **CuNi** - write once, print many languages.
 
 ```sh
 brew tap ceedot-rock/cuni

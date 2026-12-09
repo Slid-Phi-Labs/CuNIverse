@@ -1,13 +1,13 @@
 # fixtures/
 
-## sample-receipt.json — provenance (honest)
+## sample-receipt.json - provenance (honest)
 
 This is a **real** CuNi v0.10.0 signed receipt, not hand-crafted.
 
 - Produced 2026-10-09 with the repo's own compiler:
   `cuni-repo/target/debug/cuni check --only py --json --sign <keyfile> /tmp/fixture.cuni`
-  (the release binary in `target/release/` was stale — built 2026-10-05,
-  predating the `--json` flag — so the freshly built debug binary was used;
+  (the release binary in `target/release/` was stale - built 2026-10-05,
+  predating the `--json` flag - so the freshly built debug binary was used;
   both are built from the same v0.10.0 source).
 - The `.cuni` source is the trivial two-liner in `/tmp/fixture.cuni`
   (`def add(a,b)... say(add(2,40))`); the gate ran the single `py` seat:
@@ -21,7 +21,7 @@ This is a **real** CuNi v0.10.0 signed receipt, not hand-crafted.
   proving the reconstruction equals what `cuni` actually signed.
 
 Use it as the happy-path input for `verify.sh` and the publisher tests.
-Do not treat it as endorsed by any authority — per the log's trust
+Do not treat it as endorsed by any authority - per the log's trust
 model it proves only existence and self-consistency.
 
 ## sample-receipt-2.json / sample-receipt-3.json

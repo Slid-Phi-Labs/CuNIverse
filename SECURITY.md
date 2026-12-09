@@ -20,5 +20,5 @@ Do **not** open a public issue for active exploits.
 ## Scope notes
 
 - CuNi is a **source-to-source compiler**. Generated code inherits the security of the target language and host.
-- `ext` blocks embed **untrusted target-language snippets** by design — treat them like any foreign code review.
-- The local playground runs user code via `python3` / `go` / `node` on the host — **do not expose it to the public internet** without a sandbox.
+- `ext` blocks embed **untrusted target-language snippets** by design - treat them like any foreign code review.
+- The local playground runs user code via `python3` / `go` / `node` on the host - **do not expose it to the public internet** without a sandbox.

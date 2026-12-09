@@ -1,10 +1,10 @@
 //! Exactness check: emit every catalog language, run each, require identical
-//! stdout. SPEC.md §2 — compile-or-refuse.
+//! stdout. SPEC.md §2 - compile-or-refuse.
 //!
 //! Exit-code contract (enforced by the CLI in main.rs, not here):
 //! 0 = PASS, 1 = FAIL (refusal or divergence), 2 = usage error or missing
 //! toolchain. A missing seat binary is reported via
-//! [`CheckReport::toolchain_missing`] so the caller can return 2 — a
+//! [`CheckReport::toolchain_missing`] so the caller can return 2 - a
 //! divergence must never share an exit code with "you forgot a file".
 
 use crate::ast::{Item, Program};
@@ -129,7 +129,7 @@ pub fn load_program(path: &Path) -> Result<Program, String> {
 
     if let Some((name, reason)) = checks::find_bad_link_type(&program) {
         return Err(format!(
-            "refusing to compile: `link {}` has a non-scalar {} — link v1 only supports int/float/str/bool",
+            "refusing to compile: `link {}` has a non-scalar {} - link v1 only supports int/float/str/bool",
             name, reason
         ));
     }
@@ -158,7 +158,7 @@ fn emit_for(program: &Program, lang: &Lang, out: &Path) -> Result<(), String> {
 }
 
 /// A failed seat run. `toolchain_missing` is true when the seat's binary
-/// could not be spawned at all (ErrorKind::NotFound) — the CLI maps that
+/// could not be spawned at all (ErrorKind::NotFound) - the CLI maps that
 /// to exit 2, distinct from a genuine run failure / divergence (exit 1).
 #[derive(Debug, Clone)]
 pub struct RunFail {
@@ -251,7 +251,7 @@ fn exactness_verdict(targets: &[TargetResult], program: &Program) -> (bool, Stri
     if native.is_empty() {
         return (
             false,
-            "exactness: FAIL — no native seats ran; the gate counts native seats only (lowering seats m, vb, swift, hack, st are informational)\nfix-it: run without --only, or pick native seat ids".into(),
+            "exactness: FAIL - no native seats ran; the gate counts native seats only (lowering seats m, vb, swift, hack, st are informational)\nfix-it: run without --only, or pick native seat ids".into(),
         );
     }
     let n = native.len();
@@ -272,7 +272,7 @@ fn exactness_verdict(targets: &[TargetResult], program: &Program) -> (bool, Stri
         return (
             false,
             format!(
-                "exactness: FAIL — {}\nfix-it: every native seat must emit+run; fix the first failing target, then re-run `cuni check` (no approximate mode)",
+                "exactness: FAIL - {}\nfix-it: every native seat must emit+run; fix the first failing target, then re-run `cuni check` (no approximate mode)",
                 parts.join("; ")
             ),
         );
@@ -304,7 +304,7 @@ fn exactness_verdict(targets: &[TargetResult], program: &Program) -> (bool, Stri
         return (
             false,
             format!(
-                "exactness: FAIL — stdout diverged vs {} for: {}{}\nfix-it: remove `ext` host differences, avoid non-portable float printing, keep integer/`say` paths identical — CuNi has no approximate mode",
+                "exactness: FAIL - stdout diverged vs {} for: {}{}\nfix-it: remove `ext` host differences, avoid non-portable float printing, keep integer/`say` paths identical - CuNi has no approximate mode",
                 native[0].target,
                 show.join(", "),
                 if diverged.len() > 8 {
@@ -325,7 +325,7 @@ fn exactness_verdict(targets: &[TargetResult], program: &Program) -> (bool, Stri
                 return (
                     false,
                     format!(
-                        "exactness: FAIL — interp stdout diverged vs {}\nfix-it: the in-process runner is a seat; it must print the same as py/go/js (no approximate mode)",
+                        "exactness: FAIL - interp stdout diverged vs {}\nfix-it: the in-process runner is a seat; it must print the same as py/go/js (no approximate mode)",
                         native[0].target
                     ),
                 );
@@ -334,7 +334,7 @@ fn exactness_verdict(targets: &[TargetResult], program: &Program) -> (bool, Stri
                 return (
                     false,
                     format!(
-                        "exactness: FAIL — interp: {}\nfix-it: portable programs must run in-process; `ext` is the only skip",
+                        "exactness: FAIL - interp: {}\nfix-it: portable programs must run in-process; `ext` is the only skip",
                         e.lines().next().unwrap_or("run failed")
                     ),
                 );
@@ -380,7 +380,7 @@ pub fn check_file_only(
         Err(e) => {
             report.front_err = Some(e.clone());
             report.summary = format!(
-                "exactness: FAIL — front-end: {}\nfix-it: resolve the type/parse error above; exactness never runs on a refused program (no approximate mode)",
+                "exactness: FAIL - front-end: {}\nfix-it: resolve the type/parse error above; exactness never runs on a refused program (no approximate mode)",
                 e
             );
             return report;
@@ -397,7 +397,7 @@ pub fn check_file_only(
         })
         .collect();
     if langs.is_empty() {
-        report.summary = "exactness: FAIL — --only matched no catalog languages".into();
+        report.summary = "exactness: FAIL - --only matched no catalog languages".into();
         return report;
     }
 
@@ -560,14 +560,14 @@ pub fn print_report(report: &CheckReport, verbose: bool) {
 
 /// Machine-readable exactness receipt. This is the contract the future
 /// `POST /v1/check` returns: it runs `cuni check --json` and hands back
-/// this object. Fields are additive-only — never rename or remove one.
-///   path, source_hash, exact, summary, langs — stable since 0.9.0
-///   seats — per-seat {id, seat (native|lowering), emit, run}
-///   seats_ran — seat ids whose run step actually executed
-///   stdout_hash — sha256 hex of the gold stdout ("" when there is no gold)
-///   cuni_version — pinned compiler version; a pass from one version is
+/// this object. Fields are additive-only - never rename or remove one.
+///   path, source_hash, exact, summary, langs - stable since 0.9.0
+///   seats - per-seat {id, seat (native|lowering), emit, run}
+///   seats_ran - seat ids whose run step actually executed
+///   stdout_hash - sha256 hex of the gold stdout ("" when there is no gold)
+///   cuni_version - pinned compiler version; a pass from one version is
 ///     never read as a pass from another
-///   signature / signer_pubkey — present only when the receipt was made
+///   signature / signer_pubkey - present only when the receipt was made
 ///     with `cuni check --sign <keyfile>`. Scheme: signature =
 ///     hex(Ed25519_sign(secret_key, unsigned_bytes)) where unsigned_bytes
 ///     is the exact UTF-8 of `receipt_json()` (no signature fields).
@@ -872,7 +872,7 @@ pub fn run_one(
         .ok_or_else(|| format!("unknown language `{lang_id}`"))?;
     if !RUN_SEATS.contains(&lang.id) {
         return Err(format!(
-            "`{lang_id}` is not a native seat — use py,go,js,ts,c,cpp,rs (`cuni run` is one seat; `cuni check` is the proof)"
+            "`{lang_id}` is not a native seat - use py,go,js,ts,c,cpp,rs (`cuni run` is one seat; `cuni check` is the proof)"
         ));
     }
     let program = load_program(path)?;

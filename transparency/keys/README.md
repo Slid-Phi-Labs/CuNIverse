@@ -1,6 +1,6 @@
 # keys/
 
-- `bootstrap-pubkey.hex` — Ed25519 public key (hex, 32 bytes) of the
+- `bootstrap-pubkey.hex` - Ed25519 public key (hex, 32 bytes) of the
   **BOOTSTRAP / TEST** log key. Generated 2026-10-09 on a lab VM with
   Python `cryptography`; it has no ceremony behind it and must never be
   treated as a production root of trust.

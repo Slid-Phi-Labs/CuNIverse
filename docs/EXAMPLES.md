@@ -6,10 +6,10 @@ Quick index of the runnable examples. All live under [`examples/`](../examples/)
 
 | File | What it shows |
 |------|----------------|
-| [`spend-control.cuni`](../examples/spend-control.cuni) | Default Studio example. Exact spend-limit policy. Publish → Rider stub. |
-| [`link.cuni`](../examples/link.cuni) + [`link/demo.sh`](../examples/link/demo.sh) | One `link` contract → Go server + Python / JS / Go clients. |
+| [`spend-control.cuni`](../examples/spend-control.cuni) | Default Studio example. Exact spend-limit policy. Publish -> Rider stub. |
+| [`link.cuni`](../examples/link.cuni) + [`link/demo.sh`](../examples/link/demo.sh) | One `link` contract -> Go server + Python / JS / Go clients. |
 | [`full.cuni`](../examples/full.cuni) | Broader language surface for exactness checks. |
-| [`compute/`](../examples/compute/) | Algorithms: `cuni run examples/compute/fib.cuni` → `55`. |
+| [`compute/`](../examples/compute/) | Algorithms: `cuni run examples/compute/fib.cuni` -> `55`. |
 
 ## Language surface
 
@@ -26,7 +26,7 @@ Quick index of the runnable examples. All live under [`examples/`](../examples/)
 
 | Path | Focus |
 |------|--------|
-| [`examples/agent/`](../examples/agent/) | Host that routes speech → CuNi law → multi-runtime (`--check-all`, `--repl`, etc.) |
+| [`examples/agent/`](../examples/agent/) | Host that routes speech -> CuNi law -> multi-runtime (`--check-all`, `--repl`, etc.) |
 
 ## How to run
 
@@ -45,4 +45,4 @@ python3 examples/agent/host/run_agent.py --check-all
 
 Studio loads `spend-control.cuni` by default: https://spl-cuni-studio.fly.dev/
 
-See also: [`LINK_TUTORIAL.md`](LINK_TUTORIAL.md) · [`EXACTNESS_REFUSAL_EXAMPLES.md`](EXACTNESS_REFUSAL_EXAMPLES.md)
+See also: [`LINK_TUTORIAL.md`](LINK_TUTORIAL.md) | [`EXACTNESS_REFUSAL_EXAMPLES.md`](EXACTNESS_REFUSAL_EXAMPLES.md)

@@ -12,8 +12,8 @@ Studio (no install): https://spl-cuni-studio.fly.dev/
 
 ## What this release does
 
-- `cuni --list-langs` — catalog of coding languages
-- `cuni <file.cuni> --emit-all DIR` — write one file per language
+- `cuni --list-langs` - catalog of coding languages
+- `cuni <file.cuni> --emit-all DIR` - write one file per language
 - Studio language picker and `GET /api/langs`
 - Exactness is unchanged: `cuni check` still runs Python, Go, and JavaScript and requires identical stdout
 

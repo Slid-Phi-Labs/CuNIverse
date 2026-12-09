@@ -1,4 +1,4 @@
-//! ink! contract backend — Polkadot/Substrate ink! writer.
+//! ink! contract backend - Polkadot/Substrate ink! writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -8,20 +8,20 @@
 //! the Solana profile.
 //!
 //! Two artifacts, one law:
-//! - `logic_core` — the standalone logic core: `pub fn` definitions plus a
+//! - `logic_core` - the standalone logic core: `pub fn` definitions plus a
 //!   `fn main` driver. It compiles with plain `rustc` (no dependencies) and
 //!   its stdout is what the CuNi gate proves byte-identical across seats.
-//! - `generate_program` — the full ink! contract: the logic core embedded
+//! - `generate_program` - the full ink! contract: the logic core embedded
 //!   verbatim inside `mod logic` (clearly delimited), plus the contract
 //!   shell (also clearly delimited) that requires the ink! toolchain.
 //!
 //! Exactness notes (dictated by the 0.8.0 Onchain Division spec):
-//! - CuNi `int` is i64 (truncated `/` and `%`, Rust semantics) — the logic
+//! - CuNi `int` is i64 (truncated `/` and `%`, Rust semantics) - the logic
 //!   core uses i64, matching the Solana profile exactly.
 //! - CuNi `dec` is a scaled i128 (scale 10^4). `+`/`-` use checked integer
 //!   ops; `*` is `trunc(a*b/10000)` and `/` is `trunc(a*10000/b)`, both
 //!   truncation toward zero (i128 `/` already truncates); every true
-//!   overflow and every division by zero is a loud panic — the same loud
+//!   overflow and every division by zero is a loud panic - the same loud
 //!   refusal the interpreter performs, never a silent wrap.
 //! - Canonical `dec` rendering for `say` follows docs/DECIMAL.md §6
 //!   (implemented once as `cuni_dec_str`, shared by reference and shell).
@@ -235,7 +235,7 @@ impl Codegen {
     }
 
     /// The `dec` runtime: scaled-i128 arithmetic with CuNi's exact rules
-    /// (docs/DECIMAL.md §3 — truncation toward zero, loud refusal on true
+    /// (docs/DECIMAL.md §3 - truncation toward zero, loud refusal on true
     /// overflow and division by zero) plus the canonical renderer (§6).
     /// Emitted once at the top of the logic core so both the standalone
     /// reference and the embedded `mod logic` share one implementation.
@@ -336,7 +336,7 @@ impl Codegen {
             0,
             "/// digits, \".\", fractional digits with trailing zeros stripped",
         );
-        self.line(0, "/// (never empty — `1.0000` prints as `1.0`).");
+        self.line(0, "/// (never empty - `1.0000` prints as `1.0`).");
         self.line(0, "fn cuni_dec_str(v: i128) -> String {");
         self.line(1, "let neg = v < 0;");
         self.line(1, "let mag = v.unsigned_abs();");
@@ -365,7 +365,7 @@ impl Codegen {
         self.line(0, "//!");
         self.line(
             0,
-            "//! STRUCTURE — two delimited regions, one law (same logic or refuse):",
+            "//! STRUCTURE - two delimited regions, one law (same logic or refuse):",
         );
         self.line(
             0,
@@ -386,7 +386,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "//!   wrapper — storage struct, constructor, one message per CuNi",
+            "//!   wrapper - storage struct, constructor, one message per CuNi",
         );
         self.line(
             0,
@@ -413,7 +413,7 @@ impl Codegen {
         // One shell-owned adaptation line: ink! contracts build as no_std,
         // where `String` is not in the prelude, so `mod logic` imports it
         // from `ink::prelude`. The standalone reference compiles the same
-        // core against std and never sees this line — the gate's extractor
+        // core against std and never sees this line - the gate's extractor
         // strips exactly it before compiling.
         self.line(0, LOGIC_START);
         let core = logic_core(program)?;
@@ -438,7 +438,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "// This shell is NOT compiled by `cuni check` — see docs/ONCHAIN.md.",
+            "// This shell is NOT compiled by `cuni check` - see docs/ONCHAIN.md.",
         );
         self.line(
             0,
@@ -498,7 +498,7 @@ impl Codegen {
 
     /// One ink! message per CuNi function: call the logic core and return
     /// the result. Uniform by design: the shell does not guess which
-    /// functions are "validators" — it computes and returns. Mapping
+    /// functions are "validators" - it computes and returns. Mapping
     /// results to contract error types is a deployment-time decision
     /// (see docs/ONCHAIN.md).
     fn gen_message(&mut self, f: &FnDecl) -> Result<(), String> {
@@ -791,7 +791,7 @@ impl Codegen {
             // `dec` literals (docs/DECIMAL.md): already scaled i128 in the AST.
             ExprKind::Dec(s) => Ok(format!("{}i128", s)),
             // `time` literals (docs/TIME.md): v1 has no time form in the
-            // logic core — refuse rather than fake exactness.
+            // logic core - refuse rather than fake exactness.
             ExprKind::Time(_) => Err("time literals have no ink!-logic form (v1); refusing".into()),
             ExprKind::Bool(b) => Ok(b.to_string()),
             ExprKind::Str(s) => Ok(format!("\"{}\"", Self::esc(s))),
@@ -860,7 +860,7 @@ impl Codegen {
                         BinOp::Sub => "cuni_dec_sub",
                         BinOp::Mul => "cuni_dec_mul",
                         BinOp::Div => "cuni_dec_div",
-                        BinOp::Mod => return Err("`%` is not defined on `dec` — refusing".into()),
+                        BinOp::Mod => return Err("`%` is not defined on `dec` - refusing".into()),
                         BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Gt | BinOp::Le | BinOp::Ge => {
                             let o = match op {
                                 BinOp::Eq => "==",
@@ -880,7 +880,7 @@ impl Codegen {
                 }
                 if lk != rk {
                     return Err(format!(
-                        "cannot mix `{}` and `{}` with `{}` — convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`",
+                        "cannot mix `{}` and `{}` with `{}` - convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`",
                         kind_name(lk),
                         kind_name(rk),
                         op_name(op),

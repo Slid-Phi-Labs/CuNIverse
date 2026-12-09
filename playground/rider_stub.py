@@ -37,7 +37,7 @@ def handle_register(
     if not exact.get("passed"):
         return 400, {
             "ok": False,
-            "error": "exactness.passed must be true — refuse register",
+            "error": "exactness.passed must be true - refuse register",
         }
 
     source_hash = meta.get("sourceHash") or "unknown"
@@ -71,7 +71,7 @@ def handle_register(
 
     if append_note:
         append_note(
-            f"[rider/register] stub accepted id={rid} hash={source_hash[:12]}…",
+            f"[rider/register] stub accepted id={rid} hash={source_hash[:12]}...",
             kind="system",
             meta={"id": rid, "sourceHash": source_hash},
         )

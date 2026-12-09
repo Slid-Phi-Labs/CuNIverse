@@ -1,4 +1,4 @@
-# 10 Steps to Success — CuNi + Agent-Rider
+# 10 Steps to Success - CuNi + Agent-Rider
 
 **Rule:** Always keep **exactly 10 open** steps. When **6 are completed**, generate the next 6.  
 **Updated:** 2026-08-04 (CuNi S2S packaging + gallery + STATUS batch)
@@ -13,7 +13,7 @@
 | 4 | **Examples gallery discoverability** | advanced | `docs/EXAMPLES.md` index added |
 | 5 | **CLI / Studio error polish** (concrete fix-its) | open | |
 | 6 | **CI matrix / release binary assets** | open | Needed for packaging close |
-| 7 | **spend-control E2E → real CheckSpend** | open | Beyond stub |
+| 7 | **spend-control E2E -> real CheckSpend** | open | Beyond stub |
 | 8 | **Quota / free-to-try clarity on Fly** | open | |
 | 9 | **Organic distribution** | open | Human only |
 | 10 | **Studio demo GIF / short video** | open | README + outreach |
@@ -24,5 +24,5 @@
 - EXAMPLES.md gallery index created  
 
 ## Notes
-- Live: Studio publish → Rider stub, exactness CI, spend-control default, link demo.  
+- Live: Studio publish -> Rider stub, exactness CI, spend-control default, link demo.  
 - Hard remaining: real Rider, release binaries, packaging close.

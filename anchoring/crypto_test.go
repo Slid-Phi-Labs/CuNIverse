@@ -29,7 +29,7 @@ func TestAddressVectors(t *testing.T) {
 	if got := k1.Address(); got != "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf" {
 		t.Errorf("address(privkey 1) = %s", got)
 	}
-	// Well-known development key (Hardhat account #0) — test vector only.
+	// Well-known development key (Hardhat account #0) - test vector only.
 	raw, err := HexDecode("ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
 	if err != nil {
 		t.Fatal(err)

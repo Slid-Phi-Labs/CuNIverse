@@ -3,7 +3,7 @@
 //! Emits idiomatic Lua that runs under `lua5.4` with no dependencies.
 //! Stdout must be byte-identical to the Python backend: `say` prints via
 //! `_cuni_repr` (Python-repr-like), integer division truncates toward zero,
-//! and `fail`/`??` reuse one error channel. Note Lua is 1-indexed — the
+//! and `fail`/`??` reuse one error channel. Note Lua is 1-indexed - the
 //! `for i, x in xs` loop synthesizes a 0-based `i` to match.
 
 use crate::ast::*;
@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 
 pub fn generate(program: &Program) -> Result<String, String> {
     // int64 seat: refuse dec literals whose scaled value doesn't fit
-    // (docs/DECIMAL.md §7) — before emitting anything.
+    // (docs/DECIMAL.md §7) - before emitting anything.
     check_dec_literals_in_range(program, i64::MAX as i128, "lua")?;
     let mut cg = Codegen::new(program);
     cg.gen_program(program);
@@ -220,7 +220,7 @@ impl Codegen {
         self.line(0, "CuniDec.SCALE = 10000");
         self.line(0, "local DEC_MAXI = math.maxinteger");
         self.line(0, "local DEC_MINI = math.mininteger");
-        self.line(0, "local function _cuni_dec_refuse(msg) error(\"cuni: \" .. msg .. \" — refused\", 0) end");
+        self.line(0, "local function _cuni_dec_refuse(msg) error(\"cuni: \" .. msg .. \" - refused\", 0) end");
         self.line(0, "local function _cuni_dec_tdiv(a, b)");
         self.line(
             1,
@@ -382,7 +382,7 @@ impl Codegen {
         self.line(0, "CuniTime.__index = CuniTime");
         self.line(0, "local TIME_MAXI = math.maxinteger");
         self.line(0, "local TIME_MINI = math.mininteger");
-        self.line(0, "local function _cuni_time_refuse(msg) error(\"cuni: \" .. msg .. \" — refused\", 0) end");
+        self.line(0, "local function _cuni_time_refuse(msg) error(\"cuni: \" .. msg .. \" - refused\", 0) end");
         self.line(0, "local function _cuni_time_add(a, b)");
         self.line(
             1,
@@ -536,7 +536,7 @@ impl Codegen {
         self.line(1, "return _cuni_time_tdiv(_cuni_time_diff(av, bv), 86400)");
         self.line(0, "end");
         // Metamethods are one-liners (the `CuniDec` pattern): the ingester
-        // skips top-level `CuniTime…` lines singly, so multi-line bodies
+        // skips top-level `CuniTime...` lines singly, so multi-line bodies
         // would leak into the user-code parse.
         self.line(0, "CuniTime.__add = function(a, b) local av, a_is = _cuni_time_unbox(a); local bv, b_is = _cuni_time_unbox(b); if a_is and b_is then _cuni_time_refuse(\"cannot add time + time\") end; if not a_is and not b_is then _cuni_time_refuse(\"time addition needs a time operand\") end; return CuniTime.new(_cuni_time_add(av, bv)) end");
         self.line(0, "CuniTime.__sub = function(a, b) local av, a_is = _cuni_time_unbox(a); local bv, b_is = _cuni_time_unbox(b); if a_is and b_is then return _cuni_time_diff(av, bv) end; if a_is and not b_is then return CuniTime.new(_cuni_time_sub(av, bv)) end; _cuni_time_refuse(\"cannot subtract this from/to a time\") end");
@@ -628,7 +628,7 @@ impl Codegen {
         );
         self.line(
             2,
-            "if #es > 19 then _cuni_panic(\"json.parse: number is not an integer in ±(2^53−1)\") end",
+            "if #es > 19 then _cuni_panic(\"json.parse: number is not an integer in +/-(2^53-1)\") end",
         );
         self.line(2, "e = tonumber(es)");
         self.line(2, "rest = \"\"");
@@ -642,7 +642,7 @@ impl Codegen {
         self.line(1, "if nz == \"\" then return 0 end");
         self.line(
             1,
-            "if #nz > 16 then _cuni_panic(\"json.parse: number is not an integer in ±(2^53−1)\") end",
+            "if #nz > 16 then _cuni_panic(\"json.parse: number is not an integer in +/-(2^53-1)\") end",
         );
         self.line(1, "local d = tonumber(nz)");
         self.line(1, "local f = #frac");
@@ -654,24 +654,24 @@ impl Codegen {
         self.line(2, "for _ = 1, -k do");
         self.line(
             3,
-            "if v > CUNI_INT_MAX // 10 then _cuni_panic(\"json.parse: number is not an integer in ±(2^53−1)\") end",
+            "if v > CUNI_INT_MAX // 10 then _cuni_panic(\"json.parse: number is not an integer in +/-(2^53-1)\") end",
         );
         self.line(3, "v = v * 10");
         self.line(2, "end");
         self.line(1, "else");
         self.line(
             2,
-            "if k > 16 then _cuni_panic(\"json.parse: number is not an integer in ±(2^53−1)\") end",
+            "if k > 16 then _cuni_panic(\"json.parse: number is not an integer in +/-(2^53-1)\") end",
         );
         self.line(2, "local p10 = 1");
         self.line(2, "for _ = 1, k do p10 = p10 * 10 end");
-        self.line(2, "if d % p10 ~= 0 then _cuni_panic(\"json.parse: number is not an integer in ±(2^53−1)\") end");
+        self.line(2, "if d % p10 ~= 0 then _cuni_panic(\"json.parse: number is not an integer in +/-(2^53-1)\") end");
         self.line(2, "v = d // p10");
         self.line(1, "end");
         self.line(1, "if neg then v = -v end");
         self.line(
             1,
-            "if v < -CUNI_INT_MAX or v > CUNI_INT_MAX then _cuni_panic(\"json.parse: number is not an integer in ±(2^53−1)\") end",
+            "if v < -CUNI_INT_MAX or v > CUNI_INT_MAX then _cuni_panic(\"json.parse: number is not an integer in +/-(2^53-1)\") end",
         );
         self.line(1, "return v");
         self.line(0, "end");
@@ -1252,7 +1252,7 @@ impl Codegen {
                 self.line(
                     indent,
                     &format!(
-                        "-- use {} — portable CuNi module, not resolved by this backend",
+                        "-- use {} - portable CuNi module, not resolved by this backend",
                         u.name
                     ),
                 );
@@ -1316,7 +1316,7 @@ impl Codegen {
                 self.line(
                     indent,
                     &format!(
-                        "-- iface {} — checked by CuNi typeck, documentary here",
+                        "-- iface {} - checked by CuNi typeck, documentary here",
                         i.name
                     ),
                 );
@@ -1341,7 +1341,7 @@ impl Codegen {
                 if f.body.is_empty() {
                     self.line(
                         indent + 1,
-                        "error(\"CuNi stub body (`...`) — not yet written\")",
+                        "error(\"CuNi stub body (`...`) - not yet written\")",
                     );
                 } else {
                     for s in &f.body {
@@ -1458,7 +1458,7 @@ impl Codegen {
             StmtKind::Todo => {
                 self.line(
                     indent,
-                    "error(\"CuNi stub body (`...`) — not yet written\")",
+                    "error(\"CuNi stub body (`...`) - not yet written\")",
                 );
             }
         }

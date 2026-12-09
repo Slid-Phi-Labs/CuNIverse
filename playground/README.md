@@ -1,16 +1,16 @@
 # CuNi Studio (hosted playground)
 
-**Focus freeze:** this is the only product surface we’re building right now.
+**Focus freeze:** this is the only product surface we're building right now.
 
 **Live:** https://spl-cuni-studio.fly.dev/
 
 Hosted Studio:
 
-1. **Emit** — `cuni <file> --emit-py/--emit-go/--emit-js`
-2. **Check / Run** — `cuni check --only py,go,js` exactness (+ optional per-target stdout). Hosted gate matches the product promise; missing c/cpp/rs on the Fly image must not false-FAIL Publish.
-3. **Notelog** — chronological lab notes (auto on every run + manual)
-4. **Critic Book** — structured critiques (auto from typeck/exactness + manual)
-5. **Agent mode** — speech → CuNi skill (exactness gate) → py/go/js; propose/adopt law
+1. **Emit** - `cuni <file> --emit-py/--emit-go/--emit-js`
+2. **Check / Run** - `cuni check --only py,go,js` exactness (+ optional per-target stdout). Hosted gate matches the product promise; missing c/cpp/rs on the Fly image must not false-FAIL Publish.
+3. **Notelog** - chronological lab notes (auto on every run + manual)
+4. **Critic Book** - structured critiques (auto from typeck/exactness + manual)
+5. **Agent mode** - speech -> CuNi skill (exactness gate) -> py/go/js; propose/adopt law
 
 ## Local
 
@@ -18,7 +18,7 @@ Hosted Studio:
 # from repo root
 cargo build --release
 python3 playground/server.py
-# → http://127.0.0.1:8787/  (default bind 0.0.0.0:8787)
+# -> http://127.0.0.1:8787/  (default bind 0.0.0.0:8787)
 ```
 
 Local-only bind:
@@ -38,19 +38,19 @@ CUNI_PLAYGROUND_HOST=127.0.0.1 python3 playground/server.py
 | `CUNI_PLAYGROUND_MAX_SOURCE` | `200000` | max source bytes |
 | `CUNI_PLAYGROUND_MAX_CONCURRENT` | `2` | parallel /api/run\|emit\|check |
 | `CUNI_PLAYGROUND_DATA` | `playground/data` | Notelog + Critic Book JSON |
-| `CUNI_PLAYGROUND_CHECK_ONLY` | `py,go,js` | Studio exactness seats (`cuni check --only …`). Flagship hosted gate; full 53-entry catalog stays CLI/CI. |
+| `CUNI_PLAYGROUND_CHECK_ONLY` | `py,go,js` | Studio exactness seats (`cuni check --only ...`). Flagship hosted gate; full 53-entry catalog stays CLI/CI. |
 | `CUNI_PLAYGROUND_FREE_DAILY` | `40` | Free-tier play runs per IP per UTC day (run/check/emit) |
 | `CUNI_PLAYGROUND_AGENT_DAILY` | `20` | Free-tier agent runs per IP per UTC day |
 | `CUNI_PLAYGROUND_QUOTA` | `1` | Set `0` to disable hosted quotas (local dev) |
 
-**Free tier (copy):** hosted Studio is free to try — **40 play / 20 agent per IP per day**. Local CLI is unlimited. Details: `docs/STUDIO_COST.md`, `docs/PAID_TIER.md`.
+**Free tier (copy):** hosted Studio is free to try - **40 play / 20 agent per IP per day**. Local CLI is unlimited. Details: `docs/STUDIO_COST.md`, `docs/PAID_TIER.md`.
 
 ## API
 
 | Method | Path | Body | Role |
 |--------|------|------|------|
-| GET | `/api/health` | — | toolchain + book counts |
-| GET | `/api/examples` | — | `examples/*.cuni` |
+| GET | `/api/health` | - | toolchain + book counts |
+| GET | `/api/examples` | - | `examples/*.cuni` |
 | POST | `/api/emit` | `{source}` | emit only |
 | POST | `/api/check` | `{source}` | emit + `cuni check` |
 | POST | `/api/run` | `{source}` | emit + check + stdout |
@@ -82,7 +82,7 @@ Do **not** mount secrets into the container.
 
 | Book | Purpose |
 |------|---------|
-| **Notelog** | Lab journal: “what I tried”, auto “run PASS/FAIL” lines |
+| **Notelog** | Lab journal: "what I tried", auto "run PASS/FAIL" lines |
 | **Critic Book** | Structured issues: typeck line:col, exactness divergence, design notes |
 
 Both persist under `CUNI_PLAYGROUND_DATA` (JSON). Clear with `POST /api/notelog/clear` or `/api/criticbook/clear` if needed.

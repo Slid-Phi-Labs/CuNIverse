@@ -2,7 +2,7 @@
 //! multi-implementation cryptography.
 //!
 //! Runs `cuni check` over `examples/proof-crypto/digest.cuni` on the three
-//! real native seats (rs, go, py) and asserts the gate passes — i.e. three
+//! real native seats (rs, go, py) and asserts the gate passes - i.e. three
 //! independently generated implementations of the FNV-1a reference digest
 //! (plus the toy RSA verify) produce byte-identical stdout. A second step
 //! runs the emitted Python seat directly and asserts the exact gold digest

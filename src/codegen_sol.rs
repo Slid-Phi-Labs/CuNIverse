@@ -1,4 +1,4 @@
-//! Solidity backend — the blockchain contract writer.
+//! Solidity backend - the blockchain contract writer.
 //!
 //! Emits a real, deployable Solidity smart contract (pragma ^0.8.0) from CuNi
 //! source. This is genuine Solidity, not a Python lowering: `def` becomes a
@@ -26,7 +26,7 @@ enum SolKind {
     /// CuNi `dec`: scaled int256 (docs/DECIMAL.md).
     Dec,
     /// CuNi `time`: uint256 unix epoch seconds, UTC (docs/TIME.md).
-    /// Non-negative only — negative times refuse at emit (docs/TIME.md §7).
+    /// Non-negative only - negative times refuse at emit (docs/TIME.md §7).
     Time,
     Str,
     Bool,
@@ -112,9 +112,9 @@ fn sol_type(ty: &Type) -> Result<String, String> {
     match ty {
         Type::Named(n) => match n.as_str() {
             "int" => Ok("int256".into()),
-            // `dec` is a scaled int256 — the natural fit (docs/DECIMAL.md §7).
+            // `dec` is a scaled int256 - the natural fit (docs/DECIMAL.md §7).
             "dec" => Ok("int256".into()),
-            // `time` is a uint256 epoch — non-negative only (docs/TIME.md §7).
+            // `time` is a uint256 epoch - non-negative only (docs/TIME.md §7).
             "time" => Ok("uint256".into()),
             "str" => Ok("string".into()),
             "bool" => Ok("bool".into()),
@@ -162,7 +162,7 @@ pub fn generate(program: &Program) -> Result<String, String> {
 
 pub fn generate_named(program: &Program, contract: &str) -> Result<String, String> {
     // The sol seat is uint256: negative time literals refuse at emit
-    // (docs/TIME.md §7) — before emitting anything.
+    // (docs/TIME.md §7) - before emitting anything.
     crate::ast::check_time_literals_in_range(program, "sol")?;
     let mut g = Codegen::new(program);
     g.gen_program(program, contract)?;
@@ -181,7 +181,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "/// behavior on every CuNi seat — or CuNi refuses to emit it.",
+            "/// behavior on every CuNi seat - or CuNi refuses to emit it.",
         );
         // Structs first (types used by functions).
         for item in &program.items {
@@ -400,7 +400,7 @@ impl Codegen {
             self.out.push('\n');
         }
         // Time arithmetic/parse helpers (docs/TIME.md §3, §5). Solidity
-        // 0.8 checked arithmetic REVERTS on overflow — the loud refusal.
+        // 0.8 checked arithmetic REVERTS on overflow - the loud refusal.
         if self.needs_time_helpers {
             self.line(
                     1,
@@ -772,7 +772,7 @@ impl Codegen {
             ExprKind::Time(e) => {
                 if *e < 0 {
                     return Err(format!(
-                        "sol seat: negative time epoch {e} cannot be a uint256 — refusing (docs/TIME.md §7)"
+                        "sol seat: negative time epoch {e} cannot be a uint256 - refusing (docs/TIME.md §7)"
                     ));
                 }
                 Ok(format!("uint256({e})"))
@@ -864,9 +864,9 @@ impl Codegen {
                 if matches!(*op, BinOp::Ge) && lk == SolKind::Str {
                     return Ok(format!("!cuniStrLt({}, {})", l, r));
                 }
-                // `time` is a closed world (docs/TIME.md §3–5): the typeck
+                // `time` is a closed world (docs/TIME.md §3-5): the typeck
                 // proved the valid shapes. Solidity 0.8 checked arithmetic
-                // REVERTS on overflow — the loud refusal. `time` is uint256,
+                // REVERTS on overflow - the loud refusal. `time` is uint256,
                 // CuNi `int` is int256, so the int side is converted
                 // explicitly via the checked helpers.
                 if lk == SolKind::Time || rk == SolKind::Time {
@@ -897,11 +897,11 @@ impl Codegen {
                     };
                     return Ok(code);
                 }
-                // `dec` is a closed world (docs/DECIMAL.md §3–5): both
+                // `dec` is a closed world (docs/DECIMAL.md §3-5): both
                 // operands dec, or a loud refusal. The typeck already
                 // rejected mixes; this is defense in depth. Solidity 0.8
                 // checked arithmetic REVERTS on overflow, and `/` truncates
-                // toward zero natively — both are the honest refusals.
+                // toward zero natively - both are the honest refusals.
                 if lk == SolKind::Dec {
                     let code = match op {
                         BinOp::Add => format!("({l} + {r})"),
@@ -964,7 +964,7 @@ impl Codegen {
     ) -> Result<String, String> {
         // Wave-1 stdlib (docs/STDLIB.md §5): the sol seat refuses every
         // wave-1 function. Namespaced calls are refused here with the
-        // documented reason; method calls (`.split`, `.trim`, …) fall
+        // documented reason; method calls (`.split`, `.trim`, ...) fall
         // through to the direct-call refusal below.
         if let ExprKind::Field { base, name } = &callee.kind {
             if let ExprKind::Ident(ns) = &base.kind {
@@ -994,7 +994,7 @@ impl Codegen {
             "say" => return Err("say is a statement, not an expression; refusing".into()),
             "range" => return Err("range() outside for has no Solidity form; refusing".into()),
             // `dec` explicit conversions (docs/DECIMAL.md §5). Solidity 0.8
-            // checked arithmetic reverts on overflow — the loud refusal.
+            // checked arithmetic reverts on overflow - the loud refusal.
             "dec_of_int" => {
                 let vals: Vec<String> = args
                     .iter()
@@ -1017,7 +1017,7 @@ impl Codegen {
                 return Ok(format!("(({} / 10000))", vals[0]));
             }
             // `time` builtins (docs/TIME.md §5). Checked arithmetic reverts
-            // on overflow — the loud refusal.
+            // on overflow - the loud refusal.
             "parse_time" => {
                 let vals: Vec<String> = args
                     .iter()
@@ -1073,11 +1073,11 @@ impl Codegen {
             }
             // Wave-1 stdlib (docs/STDLIB.md §5).
             "sha256" => {
-                return Err("`sha256` has no Solidity form (keccak256 ≠ SHA-256; the SHA-256 precompile is unobservable in the compile-only seat); refusing".into())
+                return Err("`sha256` has no Solidity form (keccak256 != SHA-256; the SHA-256 precompile is unobservable in the compile-only seat); refusing".into())
             }
             _ => {}
         }
-        // Struct construction: Circle(2) or Circle(r=2) — positional only here.
+        // Struct construction: Circle(2) or Circle(r=2) - positional only here.
         if self.typ_names.contains(&name) {
             let vals: Vec<String> = args
                 .iter()

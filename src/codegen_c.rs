@@ -53,7 +53,7 @@ pub fn generate(program: &Program) -> String {
             Item::Def(f) => g.func(f),
             Item::Ext(e) => {
                 g.out.push_str(&format!(
-                    "/* ext {} — no c: body; returns none */\n",
+                    "/* ext {} - no c: body; returns none */\n",
                     e.name
                 ));
                 let ps = (0..e.params.len())
@@ -281,7 +281,7 @@ impl Gen {
             ExprKind::Int(n) => format!("V_int({n}LL)"),
             ExprKind::Dec(s) => {
                 // Small scaled values fit a C constant; huge ones (up to
-                // i128) go through the decimal-string parser — a 39-digit C
+                // i128) go through the decimal-string parser - a 39-digit C
                 // integer constant is not reliably accepted.
                 if *s <= i64::MAX as i128 && *s >= i64::MIN as i128 {
                     format!("V_dec({s}LL)")
@@ -533,7 +533,7 @@ static const unsigned __int128 CUNI_U128_MAX = (unsigned __int128)-1;
 #define CUNI_I128_MIN (-CUNI_I128_MAX - 1)
 static Val V_dec(__int128 x) { Val v = V_none(); v.k = K_DEC; v.d = x; return v; }
 static void cuni_dec_refuse(const char *msg) {
-    fprintf(stderr, "cuni: %s — refused\n", msg);
+    fprintf(stderr, "cuni: %s - refused\n", msg);
     exit(1);
 }
 static unsigned __int128 cuni_uabs128(__int128 x) {
@@ -594,7 +594,7 @@ static Val cuni_dec_neg(Val a) {
 #define CUNI_I64_MIN (-CUNI_I64_MAX - 1)
 static Val V_time(long long x) { Val v = V_none(); v.k = K_TIME; v.t = x; return v; }
 static void cuni_time_refuse(const char *msg) {
-    fprintf(stderr, "cuni: %s — refused\n", msg);
+    fprintf(stderr, "cuni: %s - refused\n", msg);
     exit(1);
 }
 /* a is K_TIME, b is K_INT (the caller checked the shape). */
@@ -859,14 +859,14 @@ static int cuni_truthy(Val a) {
     }
 }
 static int cuni_cmp(Val a, Val b) {
-    /* `dec` compares scaled integers directly — never via double. */
+    /* `dec` compares scaled integers directly - never via double. */
     if (a.k == K_DEC && b.k == K_DEC) {
         if (a.d < b.d) return -1;
         if (a.d > b.d) return 1;
         return 0;
     }
     if (a.k == K_DEC || b.k == K_DEC)
-        cuni_dec_refuse("cannot mix dec and non-dec — convert explicitly");
+        cuni_dec_refuse("cannot mix dec and non-dec - convert explicitly");
     /* `time` compares epoch integers directly (docs/TIME.md §3). */
     if (a.k == K_TIME && b.k == K_TIME) {
         if (a.t < b.t) return -1;
@@ -874,7 +874,7 @@ static int cuni_cmp(Val a, Val b) {
         return 0;
     }
     if (a.k == K_TIME || b.k == K_TIME)
-        cuni_time_refuse("cannot mix time and non-time — durations are plain int seconds (docs/TIME.md §3)");
+        cuni_time_refuse("cannot mix time and non-time - durations are plain int seconds (docs/TIME.md §3)");
     /* strings compare by code point (strcmp on UTF-8 bytes). */
     if (a.k == K_STR && b.k == K_STR) {
         int c = strcmp(a.s ? a.s : "", b.s ? b.s : "");
@@ -889,11 +889,11 @@ static int cuni_cmp(Val a, Val b) {
     return 0;
 }
 static double as_f(Val a) { return a.k == K_FLOAT ? a.f : (double)a.i; }
-/* `dec` is a closed world (docs/DECIMAL.md §3–5): both operands dec, or a
+/* `dec` is a closed world (docs/DECIMAL.md §3-5): both operands dec, or a
    loud refusal. The typeck already rejected mixes; this is defense in depth. */
 static void cuni_dec_check_pair(Val a, Val b) {
     if (a.k != K_DEC || b.k != K_DEC)
-        cuni_dec_refuse("cannot mix dec and non-dec — convert explicitly (`dec_of_int` / `int_of_dec`)");
+        cuni_dec_refuse("cannot mix dec and non-dec - convert explicitly (`dec_of_int` / `int_of_dec`)");
 }
 static Val cuni_concat(Val a, Val b);
 static Val cuni_add(Val a, Val b) {
@@ -903,7 +903,7 @@ static Val cuni_add(Val a, Val b) {
     if (a.k == K_TIME || b.k == K_TIME) {
         if (a.k == K_TIME && b.k == K_INT) return cuni_time_add(a, b);
         if (a.k == K_INT && b.k == K_TIME) return cuni_time_add(b, a);
-        cuni_time_refuse("cannot add time to this operand — durations are plain int seconds (docs/TIME.md §3)");
+        cuni_time_refuse("cannot add time to this operand - durations are plain int seconds (docs/TIME.md §3)");
     }
     if (a.k == K_STR || b.k == K_STR) {
         return cuni_concat(a, b);
@@ -917,7 +917,7 @@ static Val cuni_sub(Val a, Val b) {
     if (a.k == K_TIME || b.k == K_TIME) {
         if (a.k == K_TIME && b.k == K_INT) return cuni_time_sub(a, b);
         if (a.k == K_TIME && b.k == K_TIME) return cuni_time_diff(a, b);
-        cuni_time_refuse("cannot subtract this from/to a time — `time - int -> time`, `time - time -> int` (docs/TIME.md §3)");
+        cuni_time_refuse("cannot subtract this from/to a time - `time - int -> time`, `time - time -> int` (docs/TIME.md §3)");
     }
     if (a.k == K_FLOAT || b.k == K_FLOAT) return V_float(as_f(a) - as_f(b));
     return V_int(a.i - b.i);
@@ -1134,7 +1134,7 @@ static long long cuni_j_number(CuniJPar *p) {
         size_t es = i;
         while (s[i] >= '0' && s[i] <= '9') i++;
         if (i == es) cuni_panic("json.parse: bad number");
-        if (i - es > 18) cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+        if (i - es > 18) cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
         char ebuf[20];
         memcpy(ebuf, s + es, i - es);
         ebuf[i - es] = 0;
@@ -1144,7 +1144,7 @@ static long long cuni_j_number(CuniJPar *p) {
     p->pos = i;
     /* significant digits: int part + frac part, leading zeros stripped */
     size_t nd = (int_e - int_s) + (frac_e - frac_s);
-    if (nd > 32) cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+    if (nd > 32) cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
     char dig[33];
     size_t w = 0;
     for (size_t j = int_s; j < int_e; j++) dig[w++] = s[j];
@@ -1152,7 +1152,7 @@ static long long cuni_j_number(CuniJPar *p) {
     size_t nz = 0;
     while (nz < w && dig[nz] == '0') nz++;
     if (nz == w) return 0;
-    if (w - nz > 16) cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+    if (w - nz > 16) cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
     long long d = 0;
     for (size_t j = nz; j < w; j++) d = d * 10 + (dig[j] - '0');
     long long f = (long long)(frac_e - frac_s);
@@ -1163,19 +1163,19 @@ static long long cuni_j_number(CuniJPar *p) {
         v = d;
         for (long long q = 0; q < -k; q++) {
             if (v > 9007199254740991LL/10 || v < -9007199254740991LL/10)
-                cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+                cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
             v *= 10;
         }
     } else {
-        if (k > 16) cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+        if (k > 16) cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
         long long p10 = 1;
         for (long long q = 0; q < k; q++) p10 *= 10;
-        if (d % p10 != 0) cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+        if (d % p10 != 0) cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
         v = d / p10;
     }
     if (neg) v = -v;
     if (v < -9007199254740991LL || v > 9007199254740991LL)
-        cuni_panic("json.parse: number is not an integer in ±(2^53−1)");
+        cuni_panic("json.parse: number is not an integer in +/-(2^53-1)");
     return v;
 }
 static Val cuni_j_object(CuniJPar *p) {

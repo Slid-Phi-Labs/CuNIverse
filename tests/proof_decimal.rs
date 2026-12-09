@@ -1,24 +1,24 @@
 //! Decimal exactness proof profile ("Trust Provable, in all things").
 //!
-//! `examples/proof-decimal/money.cuni` states one money law once — fees,
+//! `examples/proof-decimal/money.cuni` states one money law once - fees,
 //! splits, truncated division, comparisons, explicit conversions, canonical
-//! printing — and this suite gates it the way the profile promises:
+//! printing - and this suite gates it the way the profile promises:
 //!
-//! 1. **Behavioral exactness** — `cuni check --only py,go,js,ts,c,cpp,rs,rb,
+//! 1. **Behavioral exactness** - `cuni check --only py,go,js,ts,c,cpp,rs,rb,
 //!    lua,java,sql` emits the fixture and runs each artifact with that
 //!    target's OWN toolchain, requiring byte-identical stdout and
 //!    `exactness: PASS` on exit 0. Inexact seats don't get to silently
 //!    round: they refuse, and refusals are tested below.
-//! 2. **Pinned verdicts** — the 23 driver outputs are asserted exactly, so
+//! 2. **Pinned verdicts** - the 23 driver outputs are asserted exactly, so
 //!    the money law can't silently change under the gate.
-//! 3. **Deployability** — `cuni check --only sol` emits a real Solidity
+//! 3. **Deployability** - `cuni check --only sol` emits a real Solidity
 //!    contract and compiles it with the real `solc` (a contract has no
 //!    stdout, so successful compilation to bytecode IS the sol
 //!    verification).
-//! 4. **Refusals** — out-of-range dec literals fail loudly on the narrow
+//! 4. **Refusals** - out-of-range dec literals fail loudly on the narrow
 //!    (int64) seats go/lua/sql; mixed dec/int arithmetic, `%` on dec,
 //!    division by zero, and >4 fractional digits are refused at the
-//!    front-end or at run time — never silently computed.
+//!    front-end or at run time - never silently computed.
 //!
 //! No mocked toolchains, no skipped asserts. Everything asserted here
 //! really runs.
@@ -129,7 +129,7 @@ fn money_verdicts_are_pinned() {
     assert!(ok, "cuni run failed\nstdout:\n{stdout}\nstderr:\n{stderr}");
     assert_eq!(
         stdout, EXPECTED_VERDICTS,
-        "money verdicts drifted — the law changed without the gate catching it"
+        "money verdicts drifted - the law changed without the gate catching it"
     );
 }
 
@@ -140,7 +140,7 @@ fn money_sol_compiles_to_deployable_bytecode() {
     let (ok, stdout, stderr) = run_cuni(&["check", FIXTURE, "--only", "sol", "--timeout", "180"]);
     assert!(
         ok,
-        "sol seat failed — the contract did not compile under real solc\nstdout:\n{stdout}\nstderr:\n{stderr}"
+        "sol seat failed - the contract did not compile under real solc\nstdout:\n{stdout}\nstderr:\n{stderr}"
     );
     assert!(
         stdout.contains("exactness: PASS"),
@@ -151,7 +151,7 @@ fn money_sol_compiles_to_deployable_bytecode() {
 #[test]
 fn decimal_narrow_seats_refuse_out_of_range_literal() {
     // 9223372036854775808.0dec scales to 92233720368547758080000, past
-    // i64::MAX: the narrow seats (go, lua, sql) must refuse at emit — never
+    // i64::MAX: the narrow seats (go, lua, sql) must refuse at emit - never
     // wrap. Each seat is checked independently.
     let src = "say(9223372036854775808.0dec)\n";
     for seat in ["go", "lua", "sql"] {
@@ -159,7 +159,7 @@ fn decimal_narrow_seats_refuse_out_of_range_literal() {
         let both = format!("{stdout}\n{stderr}");
         assert!(
             !ok,
-            "seat {seat} ACCEPTED an out-of-range dec literal — it must refuse\n{both}"
+            "seat {seat} ACCEPTED an out-of-range dec literal - it must refuse\n{both}"
         );
         assert!(
             both.contains("refus"),
@@ -184,7 +184,7 @@ fn decimal_mixed_arithmetic_is_a_type_error() {
     let both = format!("{stdout}\n{stderr}");
     assert!(
         !ok,
-        "mixed dec/int arithmetic was accepted — it must be refused"
+        "mixed dec/int arithmetic was accepted - it must be refused"
     );
     assert!(
         both.contains("dec_of_int") || both.contains("cannot mix"),
@@ -200,7 +200,7 @@ fn decimal_percent_is_refused() {
         &["--only", "py", "--timeout", "60"],
     );
     let both = format!("{stdout}\n{stderr}");
-    assert!(!ok, "`%` on dec was accepted — it must be refused");
+    assert!(!ok, "`%` on dec was accepted - it must be refused");
     assert!(
         both.contains('%'),
         "dec `%` refusal message is unclear\n{both}"
@@ -217,7 +217,7 @@ fn decimal_division_by_zero_is_loud() {
     let both = format!("{stdout}\n{stderr}");
     assert!(
         !ok,
-        "dec division by zero was accepted — it must fail loudly"
+        "dec division by zero was accepted - it must fail loudly"
     );
     assert!(
         both.to_lowercase().contains("zero") || both.contains("refus"),
@@ -233,7 +233,7 @@ fn decimal_five_fraction_digits_are_refused_at_lex() {
     let both = format!("{stdout}\n{stderr}");
     assert!(
         !ok,
-        "a 5-fraction-digit dec literal was accepted — it must be refused"
+        "a 5-fraction-digit dec literal was accepted - it must be refused"
     );
     assert!(
         both.contains("refus") || both.contains('4'),

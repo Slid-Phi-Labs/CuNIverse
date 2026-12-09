@@ -1,4 +1,4 @@
-# Publish Prototype (Studio → Rider)
+# Publish Prototype (Studio -> Rider)
 
 **Status**: Working prototype
 

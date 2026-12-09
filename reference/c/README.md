@@ -1,4 +1,4 @@
-# CuNi C99 reference — ScanChunk exact-text
+# CuNi C99 reference - ScanChunk exact-text
 
 **Issue:** [cuni#17](https://github.com/ceedot-rock/cuni/issues/17)  
 **Pairing:** [Agent-Rider#17](https://github.com/ceedot-rock/Agent-Rider/issues/17) / [Agent-Rider#22](https://github.com/ceedot-rock/Agent-Rider/pull/22) (`agent-rider-c/` SoT)
@@ -12,7 +12,7 @@ CUNI ScanChunk
 key=value
 ```
 
-Banner is exact: `CUNI ScanChunk`. Same shape as Rider’s `agent-rider-c/cuni.c`.
+Banner is exact: `CUNI ScanChunk`. Same shape as Rider's `agent-rider-c/cuni.c`.
 
 ## Error enum + wire (do not collapse)
 
@@ -34,9 +34,9 @@ Spelling lock: the **enum constant** is named `CUNI_ERR_EXTRA`. The **Chamber wi
 | `hash` | yes | content / source hash |
 | `agent_id` | yes | scout / emitter agent |
 
-Any other key → **`CUNI_ERR_EXTRA`** / wire **`reject.extra`**.  
-Malformed line without `=` → same.  
-Missing `url` / `hash` / `agent_id` → **`CUNI_ERR_MISSING`** / `reject.missing`.
+Any other key -> **`CUNI_ERR_EXTRA`** / wire **`reject.extra`**.  
+Malformed line without `=` -> same.  
+Missing `url` / `hash` / `agent_id` -> **`CUNI_ERR_MISSING`** / `reject.missing`.
 
 ## Build & golden tests
 
@@ -46,11 +46,11 @@ make
 make test
 ```
 
-- `testdata/ok.chunk` → stdout `ok`, exit 0  
-- `testdata/extra.chunk` → stdout `reject.extra`, stderr `CUNI_ERR_EXTRA`, exit 1  
-- `testdata/malformed.chunk` → same as extra  
-- `testdata/missing.chunk` → stdout `reject.missing`, exit 2  
-- Enum value check: `(int)CUNI_ERR_EXTRA == 3` and `cuni_err_str` → `reject.extra`
+- `testdata/ok.chunk` -> stdout `ok`, exit 0  
+- `testdata/extra.chunk` -> stdout `reject.extra`, stderr `CUNI_ERR_EXTRA`, exit 1  
+- `testdata/malformed.chunk` -> same as extra  
+- `testdata/missing.chunk` -> stdout `reject.missing`, exit 2  
+- Enum value check: `(int)CUNI_ERR_EXTRA == 3` and `cuni_err_str` -> `reject.extra`
 
 CLI: `./cuni_scan_cli <file>`
 

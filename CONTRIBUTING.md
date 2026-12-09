@@ -22,10 +22,10 @@ cargo test
 
 ## Design rules (non-negotiable)
 
-1. **Exactness (SPEC §2):** no approximate backends. Prefer **refuse** over “close enough.”
-2. **One concept, one keyword** — no silent synonyms.
+1. **Exactness (SPEC §2):** no approximate backends. Prefer **refuse** over "close enough."
+2. **One concept, one keyword** - no silent synonyms.
 3. **User-facing errors** should include **`file:line:col`** when a span exists.
-4. Spec changes go through **SPEC.md** (and proposals when large); don’t invent dialect in codegen only.
+4. Spec changes go through **SPEC.md** (and proposals when large); don't invent dialect in codegen only.
 
 ## Project map
 
@@ -46,5 +46,5 @@ cargo test
 ## Licensing
 
 CuNi is dual-licensed (AGPL-3.0-or-later, or the Slid Phi Labs Commercial
-License — see `LICENSE`). By contributing you agree your contribution may be
+License - see `LICENSE`). By contributing you agree your contribution may be
 distributed under both.

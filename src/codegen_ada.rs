@@ -1,7 +1,7 @@
-//! Ada backend — custom core-subset native seat (seat id `ada`).
+//! Ada backend - custom core-subset native seat (seat id `ada`).
 //!
 //! GNAT-targeted Ada: `Long_Long_Integer` for ints (`/` truncates toward
-//! zero and `mod` is Python-floored natively — verified by hand for all sign
+//! zero and `mod` is Python-floored natively - verified by hand for all sign
 //! combinations), `Unbounded_String` for strings (no silent truncation or
 //! blank-padding; `&` concatenates, `To_String` renders exactly), `Boolean`
 //! for bools. Types are tracked and declarations are collected per program
@@ -11,10 +11,10 @@
 //! leading blank of `'Image`; bools print `True`/`False`).
 //!
 //! Refuses everything beyond the core subset with the same honest `Err`s as
-//! the core — including assignment to (constant `in`-mode) parameters, which
+//! the core - including assignment to (constant `in`-mode) parameters, which
 //! has no exact Ada mapping.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;
@@ -192,7 +192,7 @@ impl Emitter {
         None
     }
 
-    /// Bind `name` to a fresh local, renaming (`x__1`, …) when the name is
+    /// Bind `name` to a fresh local, renaming (`x__1`, ...) when the name is
     /// already visible or was ever declared in this unit. A binding that
     /// collides only by case is refused.
     fn bind(&mut self, name: &str, ty: Ty) -> Result<String, String> {
@@ -348,7 +348,7 @@ impl Emitter {
                 Item::Ext(_) => return Err("ext: beyond core subset; refusing".into()),
             }
         }
-        // Second pass: function bodies (any order — signatures are complete).
+        // Second pass: function bodies (any order - signatures are complete).
         // Records the actual (possibly renamed) parameter lists so the
         // forward specs carry exact signatures.
         let mut bodies: Vec<(String, Vec<(String, Ty)>, Ty, String)> = Vec::new();
@@ -685,7 +685,7 @@ impl Emitter {
 }
 
 /// Ada identifiers are case-insensitive; capitalize the first letter for
-/// idiomatic output (purely cosmetic — semantics unchanged).
+/// idiomatic output (purely cosmetic - semantics unchanged).
 fn ada_ident(name: &str) -> String {
     let mut c = name.chars();
     match c.next() {

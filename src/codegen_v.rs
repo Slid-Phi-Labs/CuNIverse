@@ -1,4 +1,4 @@
-//! V backend — custom core-subset native seat (seat id `v`).
+//! V backend - custom core-subset native seat (seat id `v`).
 //!
 //! V is statically typed with mandatory declarations, so this seat is a
 //! custom emitter rather than a [`crate::codegen_core`] spec (same precedent
@@ -16,7 +16,7 @@
 //!   natively; `&&`/`||`/`!` are the logic operators.
 //! - CuNi `mut` maps exactly to V's `mut` (reassignment of an immutable
 //!   binding is a compile error); CuNi `while` maps to V's `for <cond>`
-//!   (V has no `while` keyword — the standard V spelling of a
+//!   (V has no `while` keyword - the standard V spelling of a
 //!   condition loop).
 
 use crate::ast::*;

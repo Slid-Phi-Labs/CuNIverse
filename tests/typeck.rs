@@ -1,7 +1,7 @@
 //! Tests for `src/typeck.rs`, CuNi's real type/effect checker (SPEC.md §19).
 //! Unlike `tests/conformance.rs` (which proves valid programs behave
 //! identically across targets), these prove the checker actually *refuses*
-//! invalid ones — the other half of "compile-or-refuse" (SPEC.md §2) that
+//! invalid ones - the other half of "compile-or-refuse" (SPEC.md §2) that
 //! nothing in this codebase tested before this module existed. Each fixture
 //! in `tests/typeck_invalid/` is deliberately broken in exactly one way;
 //! `examples/typeck_valid_iface.cuni` is the positive control, proving the
@@ -55,7 +55,7 @@ fn assert_rejected(source: &str, must_contain: &str) {
         must_contain,
         err
     );
-    // Step 2: type errors must include file:line:col (byte span → location).
+    // Step 2: type errors must include file:line:col (byte span -> location).
     // e.g. cuni: tests/.../x.cuni:1:9: type error: ...
     let has_loc = err.lines().any(|l| {
         l.contains("type error")
@@ -165,7 +165,7 @@ fn struct_constructor_wrong_arity_is_rejected() {
 }
 
 /// The positive control: `Circle is Shape` with a matching `def area(c:
-/// Circle) -> float` must compile — proves `check_conformance` isn't just
+/// Circle) -> float` must compile - proves `check_conformance` isn't just
 /// rejecting everything.
 #[test]
 fn named_unknown_field_is_rejected() {
@@ -201,7 +201,7 @@ fn dec_mixed_add_is_rejected() {
     assert_rejected("tests/typeck_invalid/dec_mixed_add.cuni", "fix-it:");
 }
 
-/// Mixed dec/int *comparison* is refused too — comparisons don't get an
+/// Mixed dec/int *comparison* is refused too - comparisons don't get an
 /// implicit conversion either.
 #[test]
 fn dec_mixed_compare_is_rejected() {
@@ -220,7 +220,7 @@ fn dec_percent_is_rejected() {
     );
 }
 
-/// Positive control: the decimal proof fixture is well-typed — the checker
+/// Positive control: the decimal proof fixture is well-typed - the checker
 /// isn't just rejecting every dec program.
 #[test]
 fn valid_dec_program_is_accepted() {

@@ -1,11 +1,11 @@
-# Sepolia PoC — status
+# Sepolia PoC - status
 
 Batch over the 19 receipts in `~/workspace/gitfix/exactodds/receipts/`
 (the rule-pack exactness receipts whose repo-only existence motivated
 this build).
 
 - **Batch id:** `2026-10-22-exactodds-receipts-poc`
-- **Leaves:** 19 · **Merkle root:** `30cd774cb620fbbebfe2f55f22971e7b4a03dfe39997d839b8e6840f49452a70`
+- **Leaves:** 19 | **Merkle root:** `30cd774cb620fbbebfe2f55f22971e7b4a03dfe39997d839b8e6840f49452a70`
 - **batch.json + 19 proof files:** built and present in this directory.
 - **Anchor transaction: ANCHORED 2026-10-22.** Tx
   `0x176fb27b7fb3ec9da3a3b89988398fb22549cca6ea0d012f1f2eafee0dccc9ab`

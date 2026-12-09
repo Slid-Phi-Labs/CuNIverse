@@ -61,9 +61,9 @@ const els = {
 
 const GATE = ["py", "go", "js"];
 const EMPTY = {
-  py: "n/a — Run exactness to fill this seat",
-  go: "n/a — Run exactness to fill this seat",
-  js: "n/a — Run exactness to fill this seat",
+  py: "n/a - Run exactness to fill this seat",
+  go: "n/a - Run exactness to fill this seat",
+  js: "n/a - Run exactness to fill this seat",
   interp: "Run for instant stdout. Same answer as the gate.",
   lang: "Emit or Run exactness to fill the catalog artifact.",
   log: "Check log appears after Check or Run exactness.",
@@ -123,24 +123,24 @@ function polishFixIt(msg) {
   if (/fix-it:/i.test(s)) return s;
   const hints = [];
   if (/undefined variable/i.test(s)) {
-    hints.push("fix-it: declare it with `let name = …` or `mut name = …` before use (SPEC.md §6)");
+    hints.push("fix-it: declare it with `let name = ...` or `mut name = ...` before use (SPEC.md §6)");
   } else if (/undefined function/i.test(s)) {
-    hints.push("fix-it: define `def name(...) -> T do … end` above the call, or check spelling");
+    hints.push("fix-it: define `def name(...) -> T do ... end` above the call, or check spelling");
   } else if (/unknown type/i.test(s)) {
     hints.push("fix-it: use a known type (`int`, `str`, `bool`, `float`, `list<T>`, `map<K,V>`, `opt<T>`) or a declared `typ`/`enum`");
   } else if (/expects \d+ argument/i.test(s)) {
-    hints.push("fix-it: pass exactly the declared arity — no extra/missing args (exactness refuses silent coercion)");
+    hints.push("fix-it: pass exactly the declared arity - no extra/missing args (exactness refuses silent coercion)");
   } else if (/declares `->|ret` value has type/i.test(s)) {
     hints.push("fix-it: change the `ret` expression or the `-> T` annotation so they match");
   } else if (/fallible/i.test(s) && /\?\?/.test(s) === false && /unwrap/i.test(s)) {
-    hints.push("fix-it: unwrap with `??` or handle failure explicitly — bare fallible results are refused");
+    hints.push("fix-it: unwrap with `??` or handle failure explicitly - bare fallible results are refused");
   } else if (/fallible/i.test(s)) {
-    hints.push("fix-it: unwrap with `let x = f(…) ?? fallback` (SPEC.md §12) — bare fallible results are refused");
+    hints.push("fix-it: unwrap with `let x = f(...) ?? fallback` (SPEC.md §12) - bare fallible results are refused");
   } else if (/immutable|let`-bound|cannot assign/i.test(s)) {
     hints.push("fix-it: declare the binding `mut` if mutation is intended");
   } else if (/stdout diverged|exactness:\s*FAIL|exactness failed|catalog language/i.test(s)) {
     hints.push(
-      "fix-it: remove `ext` host differences, avoid non-portable float printing, and keep integer/`say` paths identical — CuNi has no approximate mode"
+      "fix-it: remove `ext` host differences, avoid non-portable float printing, and keep integer/`say` paths identical - CuNi has no approximate mode"
     );
   } else if (/type error/i.test(s)) {
     hints.push("fix-it: resolve the type error above; exactness never runs on a refused program");
@@ -161,7 +161,7 @@ function showError(msg) {
 
 function shortHash(h) {
   const s = (h || "").toString();
-  return s.length > 16 ? s.slice(0, 12) + "…" : s || "—";
+  return s.length > 16 ? s.slice(0, 12) + "..." : s || "-";
 }
 
 function hexHash(buf) {
@@ -179,7 +179,7 @@ async function sha256(text) {
 function renderHash(h, kind) {
   liveHash = h || liveHash;
   if (els.sourceHash) {
-    els.sourceHash.textContent = h || "—";
+    els.sourceHash.textContent = h || "-";
     els.sourceHash.title = h || "";
   }
   if (els.hashKind) {
@@ -191,7 +191,7 @@ function renderHash(h, kind) {
 async function refreshLiveHash() {
   const h = await sha256(els.source.value || "");
   if (!h) {
-    renderHash("—", "live");
+    renderHash("-", "live");
     return;
   }
   const kind =
@@ -235,15 +235,15 @@ function renderContracts(reg, health) {
   if (countEl) countEl.textContent = `(${count})`;
   if (!count || contracts.length === 0) {
     listEl.innerHTML =
-      `<div class="book-empty">No registered contracts. Run exactness → <strong>Publish</strong> to register into Rider (local stub always; remote when healthy).</div>`;
+      `<div class="book-empty">No registered contracts. Run exactness -> <strong>Publish</strong> to register into Rider (local stub always; remote when healthy).</div>`;
     return;
   }
   const recent = contracts.slice(0, 8);
   listEl.innerHTML = recent
     .map((c) => {
-      const id = (c && c.id) || "—";
+      const id = (c && c.id) || "-";
       const hash = shortHash(c && c.sourceHash);
-      const when = (c && c.registeredAt) || "—";
+      const when = (c && c.registeredAt) || "-";
       const st = (c && c.status) || "registered";
       return (
         `<div class="contract-row" title="${esc(hash)}">` +
@@ -273,7 +273,7 @@ function fillLangPick(langs) {
   for (const row of rows) {
     const o = document.createElement("option");
     o.value = row.file;
-    const gate = gateIds.has(row.id) ? " · gate" : "";
+    const gate = gateIds.has(row.id) ? " | gate" : "";
     o.textContent = `${row.name} (${row.id})${gate}`;
     pick.appendChild(o);
   }
@@ -534,7 +534,7 @@ async function loadHealth() {
       }
     }
     if (!j.ok) {
-      els.health.textContent = `toolchain: cuni missing — ${j.error || "build with cargo"}`;
+      els.health.textContent = `toolchain: cuni missing - ${j.error || "build with cargo"}`;
       renderContracts(reg || { count: 0, contracts: [] }, j);
       return;
     }
@@ -559,7 +559,7 @@ async function loadHealth() {
     else if (j.rider) parts.push(`rider: ${j.rider.register ? "ok" : "off"}`);
     if (remoteBit) parts.push(remoteBit);
     parts.push(`langs: ${j.lang_count ?? 53}`);
-    els.health.textContent = parts.join(" · ");
+    els.health.textContent = parts.join(" | ");
     if (els.riderLink) {
       els.riderLink.href = riderBase;
     }
@@ -577,7 +577,7 @@ async function loadExamples() {
   els.example.innerHTML = "";
   const blank = document.createElement("option");
   blank.value = "";
-  blank.textContent = "— starter —";
+  blank.textContent = "- starter -";
   els.example.appendChild(blank);
   for (const ex of examples) {
     const o = document.createElement("option");
@@ -599,7 +599,7 @@ async function loadExamples() {
 
 function applyVerdict(data) {
   const phase = data.phase;
-  const hashBit = data.source_hash ? ` · ${shortHash(data.source_hash)}` : "";
+  const hashBit = data.source_hash ? ` | ${shortHash(data.source_hash)}` : "";
 
   if (phase === "emit" && data.ok) {
     setStamp("pass", "EMIT", "catalog");
@@ -616,7 +616,7 @@ function applyVerdict(data) {
       showError("");
       setSummary(
         (data.summary || "run: ok (interpreter, same stdout)") +
-          " — not a substitute for exactness" +
+          " - not a substitute for exactness" +
           hashBit,
         "run"
       );
@@ -667,8 +667,8 @@ async function invoke(path, label) {
   actionButtons().forEach((b) => {
     b.disabled = true;
   });
-  setStatus("run", `${label}…`);
-  setStamp("run", "…", label);
+  setStatus("run", `${label}...`);
+  setStamp("run", "...", label);
   showError("");
   setSummary("");
   if (path === "/api/run" || path === "/api/check") {
@@ -738,8 +738,8 @@ async function bankPaste() {
     b.disabled = true;
   });
   if (els.bankPaste) els.bankPaste.disabled = true;
-  setStatus("run", "bank…");
-  setStamp("run", "…", "bank");
+  setStatus("run", "bank...");
+  setStamp("run", "...", "bank");
   showError("");
   try {
     const r = await fetch("/api/bank", {
@@ -788,7 +788,7 @@ async function loadAgentSkills() {
     for (const s of j.skills || []) {
       const o = document.createElement("option");
       o.value = s.id;
-      o.textContent = `${s.id} — ${s.description || s.entry}`;
+      o.textContent = `${s.id} - ${s.description || s.entry}`;
       els.agentSkill.appendChild(o);
     }
   } catch (e) {
@@ -800,8 +800,8 @@ async function agentRun() {
   if (running) return;
   running = true;
   els.agentRun.disabled = true;
-  setStatus("run", "agent…");
-  setStamp("run", "…", "agent");
+  setStatus("run", "agent...");
+  setStamp("run", "...", "agent");
   showError("");
   try {
     const r = await fetch("/api/agent/run", {
@@ -843,11 +843,11 @@ async function agentRun() {
       {
         const raw = data.error || data.summary || "agent refused";
         const hint = /busy|concurrent/i.test(String(raw))
-          ? " — server busy (soft limit: max concurrent runs); retry shortly"
+          ? " - server busy (soft limit: max concurrent runs); retry shortly"
           : /timeout/i.test(String(raw))
-            ? " — timed out; try a shorter speech or retry"
+            ? " - timed out; try a shorter speech or retry"
             : /exactness|FAIL/i.test(String(raw))
-              ? " — exactness gate refused the generated law"
+              ? " - exactness gate refused the generated law"
               : "";
         showError(String(raw) + hint);
       }
@@ -869,8 +869,8 @@ async function agentRun() {
 async function agentPropose() {
   if (running) return;
   running = true;
-  setStatus("run", "propose…");
-  setStamp("run", "…", "propose");
+  setStatus("run", "propose...");
+  setStamp("run", "...", "propose");
   showError("");
   lastProposeSource = els.source.value;
   try {
@@ -894,13 +894,13 @@ async function agentPropose() {
       setStamp("pass", "PASS", "propose");
       setStatus("pass", "propose PASS");
       setSummary(
-        `quarantine ${data.quarantine_id} — exactness PASS (adopt optional)`,
+        `quarantine ${data.quarantine_id} - exactness PASS (adopt optional)`,
         "pass"
       );
     } else {
       setStamp("fail", "FAIL", "propose");
       setStatus("fail", "propose FAIL");
-      showError(data.error || data.summary || "exactness FAIL — not a citizen");
+      showError(data.error || data.summary || "exactness FAIL - not a citizen");
       setSummary(data.summary || "refuse", "fail");
       selectBook("critic");
     }
@@ -921,7 +921,7 @@ async function agentAdopt() {
   const name = prompt("Adopt skill name (alnum/_):", "my_skill");
   if (!name) return;
   running = true;
-  setStatus("run", "adopt…");
+  setStatus("run", "adopt...");
   try {
     const r = await fetch("/api/agent/adopt", {
       method: "POST",
@@ -933,11 +933,11 @@ async function agentAdopt() {
     if (data.adopted) {
       setStamp("pass", "PASS", "adopted");
       setStatus("pass", "adopted");
-      setSummary(`adopted ${data.meta?.name} — citizen`, "pass");
+      setSummary(`adopted ${data.meta?.name} - citizen`, "pass");
     } else {
       setStamp("fail", "FAIL", "not adopted");
       setStatus("fail", "not adopted");
-      showError(data.error || "exactness FAIL — refuse adopt");
+      showError(data.error || "exactness FAIL - refuse adopt");
       setSummary(data.error || "refuse adopt", "fail");
     }
   } catch (e) {
@@ -975,7 +975,7 @@ async function publishToRider() {
     b.disabled = true;
   });
   setStatus("run", "publishing");
-  setStamp("run", "…", "publish");
+  setStamp("run", "...", "publish");
   showError("");
   try {
     const r = await fetch("/api/publish", {
@@ -1000,10 +1000,10 @@ async function publishToRider() {
     }
     const reg = data.registration || {};
     const regBit = reg.id
-      ? ` · registered ${reg.id}${reg.idempotent ? " (idempotent)" : ""}`
+      ? ` | registered ${reg.id}${reg.idempotent ? " (idempotent)" : ""}`
       : "";
     setSummary(
-      `publish OK · ${shortHash(h)} · ${data.stored || "meta"}${regBit} · download started`,
+      `publish OK | ${shortHash(h)} | ${data.stored || "meta"}${regBit} | download started`,
       "pass"
     );
     showError("");
@@ -1015,7 +1015,7 @@ async function publishToRider() {
       els.out.stdout.textContent =
         (h ? `source_hash ${h}\n` : "") +
         (reg.id
-          ? `rider stub registered id=${reg.id} — GET /api/rider/registered`
+          ? `rider stub registered id=${reg.id} - GET /api/rider/registered`
           : data.next || "publish metadata downloaded");
     }
     selectTab("lang");
@@ -1098,7 +1098,7 @@ function wire() {
   if (els.hashCopy) {
     els.hashCopy.addEventListener("click", async () => {
       const h = liveHash || (els.sourceHash && els.sourceHash.textContent) || "";
-      if (!h || h === "—") return;
+      if (!h || h === "-") return;
       try {
         await navigator.clipboard.writeText(h);
         els.hashCopy.textContent = "Copied";
@@ -1106,7 +1106,7 @@ function wire() {
           els.hashCopy.textContent = "Copy";
         }, 1200);
       } catch (_) {
-        els.hashCopy.textContent = "—";
+        els.hashCopy.textContent = "-";
       }
     });
   }

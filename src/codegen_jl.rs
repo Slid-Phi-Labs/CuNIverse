@@ -1,4 +1,4 @@
-//! Julia backend — core-subset native seat over [`crate::codegen_core`].
+//! Julia backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Emits plain Julia (runs under `julia script.jl` with no packages):
 //! `println`, `function`/`end`, `if`/`end`, `while`/`end`, and `*` for
@@ -20,7 +20,7 @@
 //! - `$` is escaped in string literals (Julia interpolates `$`).
 //!
 //! Honest caveat: Julia ints are `Int64`, so values are exact only within
-//! ±2^63 (wraparound beyond); that is Julia's own arithmetic, not a CuNi lie.
+//! +/-2^63 (wraparound beyond); that is Julia's own arithmetic, not a CuNi lie.
 //!
 //! Refuses everything beyond the core subset (see codegen_core docs).
 

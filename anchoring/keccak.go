@@ -5,7 +5,7 @@ import (
 	"math/bits"
 )
 
-// Keccak-256 (original Keccak padding, domain byte 0x01 — NOT FIPS SHA3-256,
+// Keccak-256 (original Keccak padding, domain byte 0x01 - NOT FIPS SHA3-256,
 // which uses 0x06). Implemented from the Keccak reference: Keccak-f[1600]
 // permutation, rate 1088 bits (136 bytes), capacity 512 bits, 32-byte output.
 // Ethereum transaction hashes, addresses, and calldata conventions all use

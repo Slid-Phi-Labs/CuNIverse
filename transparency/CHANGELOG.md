@@ -16,29 +16,29 @@ log for CuNi v0.10.0 Ed25519-signed exactness receipts.
 
 ### Added
 
-- `crates/ctlog/` — Merkle tree implementation and root computation
+- `crates/ctlog/` - Merkle tree implementation and root computation
   (builder A).
-- `crates/publisher/` — hourly publisher: validates submissions,
+- `crates/publisher/` - hourly publisher: validates submissions,
   verifies Ed25519 signatures, dedupes, appends valid receipts,
   publishes hourly Merkle roots (builder B; roots are git-committed,
   not separately signed in v0.1.0).
-- `log/` — the append-only receipt store.
-- `submissions/pending/` — public submission inbox (PR or local).
-- `keys/` — log signing keys; ships with the **bootstrap TEST key**
+- `log/` - the append-only receipt store.
+- `submissions/pending/` - public submission inbox (PR or local).
+- `keys/` - log signing keys; ships with the **bootstrap TEST key**
   only. The production root key ceremony has not happened.
-- `verify.sh` — verifies a receipt's signature and its Merkle
+- `verify.sh` - verifies a receipt's signature and its Merkle
   inclusion proof against published roots. No account required.
-- `fixtures/` — example receipt and related fixtures.
+- `fixtures/` - example receipt and related fixtures.
 - `.github/` workflows for the publisher (builder B).
 - Documentation (builder C, this release):
-  - `README.md` — including the mandatory honest-boundaries section
-    ("What the log proves — and what it does NOT").
-  - `docs/KEY-ROTATION.md` — rotation policy; spec v0.1,
+  - `README.md` - including the mandatory honest-boundaries section
+    ("What the log proves - and what it does NOT").
+  - `docs/KEY-ROTATION.md` - rotation policy; spec v0.1,
     implementation deferred (rotation entries currently rejected by
     the publisher).
-  - `docs/RELEASE-SIGNING.md` — cosign/Sigstore keyless release
+  - `docs/RELEASE-SIGNING.md` - cosign/Sigstore keyless release
     signing plan for CuNi; planned, not yet applied.
-  - `.github/workflows/cosign-template.yml` — reusable workflow
+  - `.github/workflows/cosign-template.yml` - reusable workflow
     template, install target `ceedot-rock/cuni`, not active here.
   - `SECURITY.md`, `LICENSE` (Apache-2.0, Corey Tasz / Slid Phi Labs),
     this CHANGELOG.

@@ -1,4 +1,4 @@
-//! Cairo contract backend — Starknet Cairo writer.
+//! Cairo contract backend - Starknet Cairo writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -7,16 +7,16 @@
 //! storage, ABI) that wraps it.
 //!
 //! Two artifacts, one law:
-//! - `logic_core` — the pure logic in Cairo: free `fn` definitions, one per
+//! - `logic_core` - the pure logic in Cairo: free `fn` definitions, one per
 //!   CuNi `def` (underscore-prefixed so they never collide with the ABI
 //!   method names in the shell). There is deliberately NO driver here: a
 //!   contract has no stdout, so the CuNi driver (`say` lines) runs only in
 //!   the Python reference.
-//! - `generate_program` — the full contract artifact: the logic core
+//! - `generate_program` - the full contract artifact: the logic core
 //!   embedded verbatim (clearly delimited), the `#[starknet::interface]`
 //!   trait, and the `#[starknet::contract]` shell (also clearly delimited)
 //!   with `#[storage]`, one `#[abi(embed_v0)]` method per CuNi `def`.
-//! - `generate_reference` — the standalone runnable Python reference of the
+//! - `generate_reference` - the standalone runnable Python reference of the
 //!   pure logic core with a `main` driver printing the `say` outputs. This
 //!   is what the gate proves byte-identical to CuNi gold.
 //!
@@ -27,7 +27,7 @@
 //!   refuses with a clear message). Within the non-negative domain, `/`
 //!   truncates exactly like CuNi's truncated division and `%` takes the
 //!   dividend's sign (vacuously, since values are non-negative). u256
-//!   arithmetic is checked and panics on overflow — the loud refusal
+//!   arithmetic is checked and panics on overflow - the loud refusal
 //!   docs/DECIMAL.md section 7 asks for.
 //! - CuNi `dec` is a scaled u256 (scale 10^4), truncated toward zero,
 //!   canonical rendering per docs/DECIMAL.md section 6. Negative decimals
@@ -37,10 +37,10 @@
 //!   scaled by 10^4; human rendering happens in the Python reference via the
 //!   canonical `_cuni_dec_str`.
 //! - A program whose `int`/`dec` values go negative at RUNTIME will panic
-//!   on the checked subtraction — this is a loud failure, never a silent
+//!   on the checked subtraction - this is a loud failure, never a silent
 //!   wrap, and it is documented here rather than hidden.
 //! - `bool` is native; `str` is `ByteArray`. String `+` (concat) is refused
-//!   in v1 — the backend will not guess at `ByteArray` append plumbing it
+//!   in v1 - the backend will not guess at `ByteArray` append plumbing it
 //!   cannot prove. Interpolated (backtick) strings are driver-side and
 //!   refused in the contract for the same reason.
 //! - `say` inside a function body is refused in the contract artifact: a
@@ -56,7 +56,7 @@
 //!   mappings it cannot prove.
 //!
 //! Honest boundaries: the logic core is gate-proven via `generate_reference`
-//! (a Python rendering run with `python3` — no Cairo/Scarb toolchain on the
+//! (a Python rendering run with `python3` - no Cairo/Scarb toolchain on the
 //! check machine); the contract shell is NOT compiled here and nothing has
 //! executed on-chain. See `docs/ONCHAIN.md` for the full verification matrix.
 
@@ -164,7 +164,7 @@ fn kind_of_type(ty: &Type) -> CKind {
 /// The pure logic core in Cairo: free `fn` definitions, no driver.
 ///
 /// A contract has no stdout, so the CuNi driver (`say` lines) is not part of
-/// this artifact — it runs only in the Python reference.
+/// this artifact - it runs only in the Python reference.
 /// `generate_program` embeds this output verbatim.
 ///
 /// Lockstep: the reference is generated first and discarded. The contract
@@ -184,11 +184,11 @@ pub fn logic_core(program: &Program) -> Result<String, String> {
 /// proves byte-identical to CuNi gold.
 ///
 /// `dec` is replicated as scaled Python ints; truncation-toward-zero
-/// division is implemented manually (`_cuni_tdiv`) — Python's `//` floors
+/// division is implemented manually (`_cuni_tdiv`) - Python's `//` floors
 /// and is never used on a possibly-negative dividend. Canonical dec
 /// rendering (`_cuni_dec_str`) follows docs/DECIMAL.md section 6, mirroring
 /// the Vyper emitter's reference prelude plus a u256-domain guard (negative
-/// scaled values raise rather than render — the contract cannot state them).
+/// scaled values raise rather than render - the contract cannot state them).
 pub fn generate_reference(program: &Program) -> Result<String, String> {
     let mut g = Codegen::new(program);
     g.gen_reference(program)?;
@@ -264,7 +264,7 @@ impl Codegen {
         self.line(0, "//");
         self.line(
             0,
-            "// STRUCTURE — two delimited regions, one law (same logic or refuse):",
+            "// STRUCTURE - two delimited regions, one law (same logic or refuse):",
         );
         self.line(
             0,
@@ -331,7 +331,7 @@ impl Codegen {
         self.line(0, SHELL_START);
         self.line(
             0,
-            "// Requires: Cairo 2.x + Scarb. This shell is NOT compiled by `cuni check` —",
+            "// Requires: Cairo 2.x + Scarb. This shell is NOT compiled by `cuni check` -",
         );
         self.line(0, "// no Cairo toolchain on the check machine.");
         self.out.push('\n');
@@ -408,7 +408,7 @@ impl Codegen {
 
     /// One `#[abi(embed_v0)]` method per CuNi function: call the pure logic
     /// and return the computed value. Uniform by design: the shell does not
-    /// guess which functions are "validators" — it computes and returns.
+    /// guess which functions are "validators" - it computes and returns.
     fn gen_method(&mut self, f: &FnDecl) -> Result<(), String> {
         let mut params = Vec::new();
         let mut arg_names = Vec::new();
@@ -631,7 +631,7 @@ impl Codegen {
 
     /// Expression statements. In the contract, `say` is refused everywhere:
     /// a contract function cannot print, and the top-level driver is not part
-    /// of the contract artifact — `say` runs only in the Python reference.
+    /// of the contract artifact - `say` runs only in the Python reference.
     fn gen_expr_stmt(
         &mut self,
         indent: usize,
@@ -644,7 +644,7 @@ impl Codegen {
                 return Err(
                     "say has no on-chain Cairo form: a contract function cannot print; \
                      the CuNi driver (`say` lines) runs only in the Python reference \
-                     (`--emit-cairo-ref`) — refusing"
+                     (`--emit-cairo-ref`) - refusing"
                         .into(),
                 );
             }
@@ -735,7 +735,7 @@ impl Codegen {
         let lk = self.expr_kind(lhs, scope);
         let rk = self.expr_kind(rhs, scope);
         if (lk == CKind::Dec) != (rk == CKind::Dec) {
-            return Err("cannot mix `dec` and `int` — convert explicitly: \
+            return Err("cannot mix `dec` and `int` - convert explicitly: \
                         `dec_of_int(n)` or `int_of_dec(d)`; refusing"
                 .into());
         }
@@ -762,7 +762,7 @@ impl Codegen {
         }
         if lk == CKind::Str && matches!(op, BinOp::Add) {
             return Err(
-                "string `+` (concat) has no v1 Cairo-logic form — the backend will not \
+                "string `+` (concat) has no v1 Cairo-logic form - the backend will not \
                  guess at `ByteArray` append plumbing it cannot prove; refusing"
                     .into(),
             );
@@ -935,7 +935,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "Python int (scale 10^4, docs/DECIMAL.md) — truncation toward zero",
+            "Python int (scale 10^4, docs/DECIMAL.md) - truncation toward zero",
         );
         self.line(
             0,
@@ -948,7 +948,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "`_cuni_tmod`, `_cuni_dec_str`): one law, two chains — plus the",
+            "`_cuni_tmod`, `_cuni_dec_str`): one law, two chains - plus the",
         );
         self.line(
             0,
@@ -966,7 +966,7 @@ impl Codegen {
         );
         self.line(
             1,
-            "core of `dec` `*` and `/`). Python's `//` floors — it is never",
+            "core of `dec` `*` and `/`). Python's `//` floors - it is never",
         );
         self.line(1, "used here on a possibly-negative dividend.");
         self.line(1, "\"\"\"");
@@ -1339,7 +1339,7 @@ impl Codegen {
         let lk = self.expr_kind(lhs, scope);
         let rk = self.expr_kind(rhs, scope);
         if (lk == CKind::Dec) != (rk == CKind::Dec) {
-            return Err("cannot mix `dec` and `int` — convert explicitly: \
+            return Err("cannot mix `dec` and `int` - convert explicitly: \
                         `dec_of_int(n)` or `int_of_dec(d)`; refusing"
                 .into());
         }
@@ -1562,8 +1562,8 @@ say(double(21))
         assert!(core.contains("fn _fee(amount: u256) -> u256 {"));
         assert!(core.contains("fn _double(n: u256) -> u256 {"));
         // dec mul lowers to trunc(a*b/10000); literals carry _u256.
-        // (Driver `say` lines are not part of the logic core — only the pure
-        // fns are — so assert on literals inside the bodies: 100.00dec,
+        // (Driver `say` lines are not part of the logic core - only the pure
+        // fns are - so assert on literals inside the bodies: 100.00dec,
         // 0.01dec, 0.25dec.)
         assert!(core.contains("((amount * 100_u256) / 10000_u256)"));
         assert!(core.contains("1000000_u256"));

@@ -1,21 +1,21 @@
-//! Objective-C backend — custom core-subset native seat (seat id `m-objc`).
+//! Objective-C backend - custom core-subset native seat (seat id `m-objc`).
 //!
 //! Objective-C is a strict superset of C, so this seat emits plain C (no
-//! Foundation — it may not be installed) and is compiled with
+//! Foundation - it may not be installed) and is compiled with
 //! `gcc -x objective-c`; the `.m` extension plus the ObjC compiler driver is
 //! what makes it the seat. It is *not* the full `c` seat's Val runtime: that
 //! runtime's `%` truncates like C while CuNi needs Python-floored modulo, so
 //! this seat is a small dedicated emitter with a `cuni_mod` helper.
 //!
 //! Types are tracked (`Int`/`Str`/`Bool`) and declarations are collected per
-//! program unit: `long long` for ints (C `/` truncates toward zero — CuNi
+//! program unit: `long long` for ints (C `/` truncates toward zero - CuNi
 //! semantics), `const char *` for strings (`cuni_concat` builds fresh
 //! buffers; literals escape `"`/`\\`/controls), `long long` 0/1 for bools
 //! (`True`/`False` at print). `say` is type-routed at emit time.
 //! Refuses everything beyond the core subset with the same honest `Err`s as
 //! the core.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`. The Rust module is `codegen_m_objc` (the seat id
 //! `m-objc` is not a valid Rust identifier).
 
@@ -162,7 +162,7 @@ impl Emitter {
         None
     }
 
-    /// Bind `name` to a fresh local, renaming (`x__1`, …) on shadowing or on
+    /// Bind `name` to a fresh local, renaming (`x__1`, ...) on shadowing or on
     /// collision with an already-declared name (declarations hoist, so a
     /// later same-name binding would collide).
     fn bind(&mut self, name: &str, ty: Ty) -> Result<String, String> {
@@ -275,7 +275,7 @@ impl Emitter {
                 Item::Ext(_) => return Err("ext: beyond core subset; refusing".into()),
             }
         }
-        // Second pass: function bodies (any order — signatures are complete).
+        // Second pass: function bodies (any order - signatures are complete).
         let mut fns: Vec<String> = Vec::new();
         for name in self.order.clone() {
             let f = program

@@ -1,7 +1,7 @@
-//! Java backend — a real, compilable Java seat (not a lowering).
+//! Java backend - a real, compilable Java seat (not a lowering).
 //!
 //! Emits one package-private `class Main` (deliberately *not* `public`, so
-//! `javac` accepts the check harness's `<stem>_java.java` artifact filename —
+//! `javac` accepts the check harness's `<stem>_java.java` artifact filename -
 //! only `public` top-level classes must match their filename) with:
 //!
 //! - CuNi `def`s as `static` methods; top-level statements inside
@@ -21,7 +21,7 @@
 //!   - Integer `/` on two `long`s is truncated toward zero, exactly CuNi's
 //!     `_cuni_div` semantics (see codegen_py.rs); a zero divisor throws
 //!     `ArithmeticException`, crashing the seat the way Python's
-//!     `ZeroDivisionError` crashes the gold — both are run failures, never
+//!     `ZeroDivisionError` crashes the gold - both are run failures, never
 //!     silent divergence. Non-zero-mixed division is IEEE `double` division;
 //!     a zero `double` divisor throws via `cuni_div` to match Python raising
 //!     instead of producing `Infinity`.
@@ -32,18 +32,18 @@
 //!     (zero-guarded to throw like Python).
 //!   - `==`/`!=` on reference types (String, List, Map, structs, enums,
 //!     generic type variables, boxed numerics) emit
-//!     `java.util.Objects.equals` — Java's `==` would compare references.
+//!     `java.util.Objects.equals` - Java's `==` would compare references.
 //!     Primitive `long`/`double`/`boolean` keep `==` (IEEE semantics match).
 //!   - `say` prints booleans as `True`/`False` (CuNi's canonical spelling,
-//!     matching py/interp), everything else via `String.valueOf` —
+//!     matching py/interp), everything else via `String.valueOf` -
 //!     `Double.toString` is shortest-round-trip like Python's `repr`.
 //!   - `fail` inside a fallible (`?`) function becomes `return null` (the
-//!     message is unobservable — the `??` handler never sees it, on any
+//!     message is unobservable - the `??` handler never sees it, on any
 //!     seat); `fail` outside one throws `RuntimeException`, mirroring Go's
 //!     `panic` posture.
 //!   - `opt<T>` / fallible returns are plain nullable references; `??` in a
 //!     `let`/`mut` binding becomes a null check whose handler must diverge
-//!     (end in `ret`/`fail`) — anything else is refused rather than bound
+//!     (end in `ret`/`fail`) - anything else is refused rather than bound
 //!     to a half-meaningful `null`.
 //!   - `iface` is emitted as a Java `interface` but, like the py/go seats,
 //!     `typ ... is ...` conformance is *not* wired up (CuNi realizes iface
@@ -52,8 +52,8 @@
 //!     hidden.
 //!
 //! Honest refusals (Err, never wrong code): `link`, stub (`...`) bodies,
-//! `ext` without a `java:` line, `while`-free — no, `while` IS supported —
-//! integer-division-free — no, that IS supported — the actual refuse list:
+//! `ext` without a `java:` line, `while`-free - no, `while` IS supported -
+//! integer-division-free - no, that IS supported - the actual refuse list:
 //! `link` (network), `...` stubs, `ext` with no `java:` mapping, `??`
 //! outside a `let`/`mut` binding, `??` handlers that don't diverge,
 //! unknown method calls, `say` of more than one argument, indexing a
@@ -69,7 +69,7 @@ use std::collections::{HashMap, HashSet};
 enum JTy {
     Long,
     /// CuNi `dec`: fixed-point decimal, scale 10⁴, exact (docs/DECIMAL.md).
-    /// `java.math.BigInteger` — arbitrary precision, divide() truncates
+    /// `java.math.BigInteger` - arbitrary precision, divide() truncates
     /// toward zero natively. Wide seat: no range refusal.
     Dec,
     /// CuNi `time`: int64 unix epoch seconds, UTC (docs/TIME.md).
@@ -132,7 +132,7 @@ impl JTy {
 /// Map a CuNi type to its Java form. `opt<T>` and named types are reference
 /// types; everything else follows `JTy::decl`. Unknown named types are
 /// passed through as class names (they must be CuNi `typ`/`enum`s declared
-/// in the program — javac will reject anything else, which is the honest
+/// in the program - javac will reject anything else, which is the honest
 /// failure mode).
 fn jty(ty: &Type) -> Result<JTy, String> {
     match ty {
@@ -157,7 +157,7 @@ fn jty(ty: &Type) -> Result<JTy, String> {
     }
 }
 
-/// Whether a CuNi type is `opt<...>` — needs a nullable (boxed) Java type
+/// Whether a CuNi type is `opt<...>` - needs a nullable (boxed) Java type
 /// at declaration sites, even though `jty` erases `opt` to its inner type.
 fn is_opt_ty(ty: &Type) -> bool {
     matches!(ty, Type::Generic(n, _) if n == "opt")
@@ -248,7 +248,7 @@ impl Codegen {
     }
 
     /// Java string literal with escaping. CuNi strings are UTF-8; Java
-    /// string literals are UTF-16 — astral characters survive as surrogate
+    /// string literals are UTF-16 - astral characters survive as surrogate
     /// pairs through `\u` escapes only if encoded that way; emitting the raw
     /// chars and writing the file as UTF-8 (javac's default here) keeps them
     /// intact, so only ASCII-special chars are escaped.
@@ -323,7 +323,7 @@ impl Codegen {
             3,
             "OUT.println(((Boolean) x).booleanValue() ? \"True\" : \"False\");",
         );
-        // A `dec` is a scaled BigInteger (docs/DECIMAL.md) — it must render
+        // A `dec` is a scaled BigInteger (docs/DECIMAL.md) - it must render
         // canonically, not as its raw scaled integer. No other CuNi value
         // is a BigInteger, so this changes nothing else.
         self.line(2, "} else if (x instanceof java.math.BigInteger) {");
@@ -421,7 +421,7 @@ impl Codegen {
         );
         self.line(
             2,
-            "String bad = \"cuni: parse_time: bad ISO-8601 UTC timestamp — refused\";",
+            "String bad = \"cuni: parse_time: bad ISO-8601 UTC timestamp - refused\";",
         );
         self.line(
             2,
@@ -471,7 +471,7 @@ impl Codegen {
         self.line(1, "static long cuni_add_seconds(long t, long s) {");
         self.line(
             2,
-            "// Math.addExact throws ArithmeticException on overflow — the loud refusal.",
+            "// Math.addExact throws ArithmeticException on overflow - the loud refusal.",
         );
         self.line(2, "return Math.addExact(t, s);");
         self.line(1, "}");
@@ -588,7 +588,7 @@ impl Codegen {
         self.line(2, "bd = bd.stripTrailingZeros();");
         self.line(
             2,
-            "if (bd.scale() > 0) throw cuniErr(\"json.parse: number is not an integer in ±(2^53−1)\");",
+            "if (bd.scale() > 0) throw cuniErr(\"json.parse: number is not an integer in +/-(2^53-1)\");",
         );
         self.line(
             2,
@@ -596,7 +596,7 @@ impl Codegen {
         );
         self.line(
             3,
-            "throw cuniErr(\"json.parse: number is not an integer in ±(2^53−1)\");",
+            "throw cuniErr(\"json.parse: number is not an integer in +/-(2^53-1)\");",
         );
         self.line(2, "return bd.longValueExact();");
         self.line(1, "}");
@@ -1071,7 +1071,7 @@ impl Codegen {
         self.line(1, "}");
         self.line(
             1,
-            "// ASCII whitespace only (docs/STDLIB.md §3.3) — not String.strip().",
+            "// ASCII whitespace only (docs/STDLIB.md §3.3) - not String.strip().",
         );
         self.line(1, "static String cuniTrim(Object s) {");
         self.line(
@@ -1191,7 +1191,7 @@ impl Codegen {
                     self.line(3, &format!("this.{0} = {0};", fname));
                 }
                 self.line(2, "}");
-                // toString: `Point(x=3, y=4)` — booleans need the
+                // toString: `Point(x=3, y=4)` - booleans need the
                 // True/False spelling, so route every field through cuni_str.
                 let parts = t
                     .fields
@@ -1211,7 +1211,7 @@ impl Codegen {
                     self.line(
                         1,
                         &format!(
-                            "// note: `{} is {}` conformance is checked by CuNi typeck, not via `implements` — CuNi realizes iface methods as free functions, see codegen_java.rs docs",
+                            "// note: `{} is {}` conformance is checked by CuNi typeck, not via `implements` - CuNi realizes iface methods as free functions, see codegen_java.rs docs",
                             t.name, base
                         ),
                     );
@@ -1261,7 +1261,7 @@ impl Codegen {
     fn gen_def(&mut self, f: &FnDecl) -> Result<(), String> {
         if f.is_link {
             return Err(format!(
-                "`link {}` is a network binding; the Java seat has no HTTP runtime — refusing",
+                "`link {}` is a network binding; the Java seat has no HTTP runtime - refusing",
                 f.name
             ));
         }
@@ -1318,7 +1318,7 @@ impl Codegen {
         let mut r = Ok(());
         if f.body.is_empty() {
             r = Err(format!(
-                "def `{}` has an empty body; the Java seat needs a real body — refusing",
+                "def `{}` has an empty body; the Java seat needs a real body - refusing",
                 f.name
             ));
         } else {
@@ -1441,7 +1441,7 @@ impl Codegen {
                                 return Err("`say` takes exactly one argument; refusing".into());
                             }
                             let v = self.gen_expr(args[0].expr())?;
-                            // A `time` is a `long` at runtime (docs/TIME.md) —
+                            // A `time` is a `long` at runtime (docs/TIME.md) -
                             // it must render as ISO-8601, not as its raw
                             // epoch. The codegen knows the static type, so
                             // route here (like dec's BigInteger branch below).
@@ -1456,7 +1456,7 @@ impl Codegen {
                 }
                 // `.push(x)` as a statement: Java's `add` returns a boolean
                 // (unlike py's `append` returning None), so in *expression*
-                // position it would be a different value — refused there
+                // position it would be a different value - refused there
                 // (see gen_expr); as a statement the value is discarded on
                 // every seat, so `.add(x);` is exact.
                 if let ExprKind::Call { callee, args } = &e.kind {
@@ -1480,7 +1480,7 @@ impl Codegen {
                 Ok(())
             }
             StmtKind::Todo => Err(
-                "stub (`...`) bodies have no Java mapping — refusing (write the body or drop the def)"
+                "stub (`...`) bodies have no Java mapping - refusing (write the body or drop the def)"
                     .into(),
             ),
         }
@@ -1526,7 +1526,7 @@ impl Codegen {
             self.gen_block(indent + 1, handler)?;
             self.line(indent, "}");
             // Definite assignment: the null path diverged (ret/fail), so
-            // reaching here means non-null — exactly the py seat's
+            // reaching here means non-null - exactly the py seat's
             // `else: name = _unwrapped` shape.
             self.line(indent, &format!("{} {} = {};", decl_ty, name, tmp));
             self.scope
@@ -1537,7 +1537,7 @@ impl Codegen {
         let jt = match ty {
             Some(t) => {
                 let base = jty(t)?;
-                // `let x: list<int> = [...]` — declared type wins; the
+                // `let x: list<int> = [...]` - declared type wins; the
                 // value must already agree (typeck checked it).
                 base
             }
@@ -1604,7 +1604,7 @@ impl Codegen {
         let cur = match &self.cur_fn {
             None => {
                 // Top-level `ret`: main() returns void. The value is pure
-                // (CuNi has no side-effecting expressions — `say`/`.push`
+                // (CuNi has no side-effecting expressions - `say`/`.push`
                 // are statements), so it is discarded entirely, matching
                 // the go seat's `_ = expr` without emitting a non-statement
                 // like `(-1L);`, which javac would reject.
@@ -1633,7 +1633,7 @@ impl Codegen {
                 let zero = jty(&cur.0)?.zero();
                 self.line(
                     indent,
-                    &format!("return {}; // bare `ret` — zero value filled in", zero),
+                    &format!("return {}; // bare `ret` - zero value filled in", zero),
                 );
                 Ok(())
             }
@@ -1666,7 +1666,7 @@ impl Codegen {
         match b {
             Some(b) => match &it.ty {
                 JTy::List(_) => {
-                    // `for i, x in xs` — index + value, like py's enumerate.
+                    // `for i, x in xs` - index + value, like py's enumerate.
                     // The counter is `long` (CuNi ints are i64); the
                     // `.get` cast is exact for any real list length.
                     self.line(
@@ -1810,7 +1810,7 @@ impl Codegen {
                 ty: JTy::Str,
             }),
             ExprKind::InterpStr(parts) => {
-                // `"" + cuni_str(a) + "text" + ...` — cuni_str gives every
+                // `"" + cuni_str(a) + "text" + ...` - cuni_str gives every
                 // value (bool -> True/False included) its `say` spelling.
                 let mut out = String::from("\"\"");
                 for p in parts {
@@ -1954,7 +1954,7 @@ impl Codegen {
                     }),
                     JTy::Str => Ok(JExpr {
                         // py's `"abc"[1]` is `"b"` (a 1-char str), not a
-                        // char — wrap charAt so the type stays String.
+                        // char - wrap charAt so the type stays String.
                         code: format!("String.valueOf({}.charAt((int) ({})))", b.code, ix.code),
                         ty: JTy::Str,
                     }),
@@ -1999,7 +1999,7 @@ impl Codegen {
                                 ty: JTy::Dec,
                             })
                         } else if matches!(v.ty, JTy::Time) {
-                            // Math.negateExact throws on overflow — the loud refusal.
+                            // Math.negateExact throws on overflow - the loud refusal.
                             Ok(JExpr {
                                 code: format!("(Math.negateExact({}))", v.code),
                                 ty: JTy::Time,
@@ -2101,7 +2101,7 @@ impl Codegen {
                 // `say` is a statement, never a value (py's `say` returns
                 // None and no passing program observes it). Statement
                 // position is handled in gen_stmt's ExprStmt arm.
-                return Err("`say` used as an expression has no Java value; refusing — use it as a statement".into());
+                return Err("`say` used as an expression has no Java value; refusing - use it as a statement".into());
             }
             if let Some(m) = mapped {
                 let av: Vec<String> = args
@@ -2255,11 +2255,11 @@ impl Codegen {
                 }
                 "push" => {
                     // `.push` as an *expression* would be Java's boolean
-                    // `add` return vs py's `None` — a different value, so
+                    // `add` return vs py's `None` - a different value, so
                     // this seat refuses it here; statement position is
                     // rewritten in gen_stmt instead.
                     return Err(
-                        "`.push` used as an expression has no honest Java value (Java `add` returns boolean, py returns None); refusing — use it as a statement"
+                        "`.push` used as an expression has no honest Java value (Java `add` returns boolean, py returns None); refusing - use it as a statement"
                             .into(),
                     );
                 }
@@ -2338,8 +2338,8 @@ impl Codegen {
     fn gen_binary(&mut self, op: BinOp, lhs: &Expr, rhs: &Expr) -> Result<JExpr, String> {
         let l = self.gen_expr(lhs)?;
         let r = self.gen_expr(rhs)?;
-        // `time` is a closed world (docs/TIME.md §3–5): the typeck proved the
-        // valid shapes (`time ± int`, `time − time`, `time` comparisons);
+        // `time` is a closed world (docs/TIME.md §3-5): the typeck proved the
+        // valid shapes (`time +/- int`, `time - time`, `time` comparisons);
         // anything else is a loud refusal. `Math.addExact`/`subtractExact`/
         // `negateExact` throw ArithmeticException on overflow (narrow-seat
         // envelope); `/` truncates toward zero natively.
@@ -2379,21 +2379,21 @@ impl Codegen {
                 }
                 _ => {
                     return Err(
-                        "time binary op shape rejected by codegen — the typeck should have refused it first; refusing"
+                        "time binary op shape rejected by codegen - the typeck should have refused it first; refusing"
                             .into(),
                     )
                 }
             };
             return Ok(JExpr { code, ty });
         }
-        // `dec` is a closed world (docs/DECIMAL.md §3–5): both operands dec,
+        // `dec` is a closed world (docs/DECIMAL.md §3-5): both operands dec,
         // or a loud refusal. The typeck already rejected mixes; this is
         // defense in depth. BigInteger ops are exact; divide() truncates
         // toward zero natively.
         if matches!(l.ty, JTy::Dec) || matches!(r.ty, JTy::Dec) {
             if !matches!(l.ty, JTy::Dec) || !matches!(r.ty, JTy::Dec) {
                 return Err(
-                    "cannot mix dec and non-dec — convert explicitly (`dec_of_int` / `int_of_dec`)"
+                    "cannot mix dec and non-dec - convert explicitly (`dec_of_int` / `int_of_dec`)"
                         .into(),
                 );
             }
@@ -2465,7 +2465,7 @@ impl Codegen {
                         ty: JTy::Double,
                     })
                 } else {
-                    // long/long: truncated toward zero — exactly CuNi's
+                    // long/long: truncated toward zero - exactly CuNi's
                     // `_cuni_div`; zero divisor throws on both seats.
                     Ok(JExpr {
                         code: format!("({} / {})", l.code, r.code),
@@ -2488,11 +2488,11 @@ impl Codegen {
                 // Reference types (incl. type variables and boxed numerics)
                 // must not use `==`: it compares references in Java.
                 let code = if l.ty.is_primitive() && r.ty.is_primitive() {
-                    // Both primitive — but mixed long/double is fine with
+                    // Both primitive - but mixed long/double is fine with
                     // ==; bool/bool fine. A primitive vs its boxed form
                     // can't happen here (unboxing handled by javac when one
                     // side is primitive... actually if l is long and r is
-                    // Long, `l == r` unboxes r — exact). Keep ==.
+                    // Long, `l == r` unboxes r - exact). Keep ==.
                     if neg {
                         format!("({} != {})", l.code, r.code)
                     } else {

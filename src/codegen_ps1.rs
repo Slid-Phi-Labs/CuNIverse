@@ -1,4 +1,4 @@
-//! PowerShell backend — core-subset native seat, hand-written (not over
+//! PowerShell backend - core-subset native seat, hand-written (not over
 //! [`crate::codegen_core`]).
 //!
 //! Core's `LangSpec` cannot express PowerShell: it hard-codes `==`/`&&`
@@ -10,10 +10,10 @@
 //! Runs with `pwsh -File script.ps1`.
 //!
 //! Semantic choices:
-//! - PowerShell `/` always promotes to double (`7 / 2` → `3.5`), so CuNi's
+//! - PowerShell `/` always promotes to double (`7 / 2` -> `3.5`), so CuNi's
 //!   truncating-toward-zero int division goes through
 //!   `cuni_div(a, b) = [long][Math]::Truncate(a / b)` (verified: -3).
-//! - PowerShell `%` follows the dividend (C-like; verified `-7 % 2` → -1),
+//! - PowerShell `%` follows the dividend (C-like; verified `-7 % 2` -> -1),
 //!   so CuNi's Python-floored `%` goes through
 //!   `cuni_mod(a, b) = ((a % b) + b) % b`.
 //! - String comparisons use the case-SENSITIVE `-ceq`/`-cne`/`-clt`/`-cgt`/
@@ -29,7 +29,7 @@
 //!   sneak in.
 //!
 //! Honest caveat: division goes through a double (`[Math]::Truncate`), so
-//! operands beyond ±2^53 may lose precision; that is PowerShell's own
+//! operands beyond +/-2^53 may lose precision; that is PowerShell's own
 //! arithmetic, not a CuNi lie.
 //!
 //! Refuses everything beyond the core subset (same list as codegen_core).

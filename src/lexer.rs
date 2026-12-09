@@ -8,7 +8,7 @@ pub struct Lexer<'a> {
     /// for the `do` that starts its body (there's no other `do` possible in
     /// an `ext` header, so this is unambiguous).
     after_ext_header: bool,
-    /// True while scanning inside `ext ... do <here> end` — target lines are
+    /// True while scanning inside `ext ... do <here> end` - target lines are
     /// read as raw text, never tokenized as CuNi (see `ExtTarget`).
     in_ext_body: bool,
 }
@@ -180,7 +180,7 @@ impl<'a> Lexer<'a> {
             Some(oddity::refuse(
                 oddity::MACROS,
                 &format!("preprocessor-shaped `#{}` is not in the portable CuNi core", word),
-                "remove macros / `#define` / `#include` from portable `.cuni`; put foreign metaprogramming only inside an explicit `ext … do … end` body (leave-core), never as catalog 1-for-1",
+                "remove macros / `#define` / `#include` from portable `.cuni`; put foreign metaprogramming only inside an explicit `ext ... do ... end` body (leave-core), never as catalog 1-for-1",
             ))
         } else {
             None
@@ -206,7 +206,7 @@ impl<'a> Lexer<'a> {
     /// Reads one full UTF-8 character (not just one byte) and advances past
     /// it. `self.src` came from a `&str`, and `self.pos` is always at a char
     /// boundary as long as every advance elsewhere is either an ASCII byte
-    /// (1 byte == 1 char) or a full multi-byte char via this method — so the
+    /// (1 byte == 1 char) or a full multi-byte char via this method - so the
     /// slice from `pos` onward is always valid UTF-8.
     fn bump_char(&mut self) -> char {
         let rest = std::str::from_utf8(&self.src[self.pos..])
@@ -263,7 +263,7 @@ impl<'a> Lexer<'a> {
                     self.pos += 1;
                     Ok(Token::NotEq)
                 } else {
-                    Err(self.err("'!' must be followed by '=' — CuNi has no unary '!', use 'not'"))
+                    Err(self.err("'!' must be followed by '=' - CuNi has no unary '!', use 'not'"))
                 }
             }
             b'<' => {
@@ -297,12 +297,12 @@ impl<'a> Lexer<'a> {
             b'&' => Err(self.err(&oddity::refuse(
                 oddity::POINTERS,
                 "raw `&` / address-of is not in the portable CuNi core",
-                "do not take addresses; use values, `list`/`map` indices, or closed `typ` fields — CuNi refuses pointer provenance across seats",
+                "do not take addresses; use values, `list`/`map` indices, or closed `typ` fields - CuNi refuses pointer provenance across seats",
             ))),
             b'\'' => Err(self.err(&oddity::refuse(
                 oddity::OWNERSHIP,
                 "lifetime / borrow marker `'` is not in the portable CuNi core",
-                "use `let` / `mut` and the shared Val model only — seat-specific move/drop/lifetime syntax hard-fails (no approximate borrow-check)",
+                "use `let` / `mut` and the shared Val model only - seat-specific move/drop/lifetime syntax hard-fails (no approximate borrow-check)",
             ))),
             other => Err(self.err(&format!("unexpected character '{}'", other as char))),
         }
@@ -364,7 +364,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// Plain `"..."` string — no interpolation, so it's read verbatim
+    /// Plain `"..."` string - no interpolation, so it's read verbatim
     /// (with the usual backslash escapes) into a single Str token.
     fn lex_plain_string(&mut self) -> LexResult<Token> {
         let mut s = String::new();
@@ -397,7 +397,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// Skips over a `"..."` string body (escapes included) without
-    /// interpreting it — used while scanning past a `${...}` expression so a
+    /// interpreting it - used while scanning past a `${...}` expression so a
     /// `}` inside a nested string literal doesn't end the interpolation early.
     fn skip_over_plain_string_body(&mut self) -> LexResult<()> {
         loop {
@@ -413,7 +413,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// Same idea as `skip_over_plain_string_body` but for a backtick string —
+    /// Same idea as `skip_over_plain_string_body` but for a backtick string -
     /// doesn't attempt to track further nested `${...}` inside it (a rare
     /// edge case beyond this toy lexer's scope), just avoids treating its
     /// `}`/`{` as interpolation braces.

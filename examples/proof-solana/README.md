@@ -1,4 +1,4 @@
-# proof-solana — the Solana program profile
+# proof-solana - the Solana program profile
 
 "Trust Provable, in all things."
 
@@ -8,15 +8,15 @@ CuNi proves) plus the program shell (entrypoint, accounts struct, program id).
 
 The gate (`cargo test --test proof_solana`) proves:
 
-1. **Behavioral exactness** — `cuni check --only rs,go,py` emits the fixture
+1. **Behavioral exactness** - `cuni check --only rs,go,py` emits the fixture
    and runs each artifact with that target's own toolchain (`rustc`, `go run`,
    `python3`), requiring byte-identical stdout and `exactness: PASS` on exit 0.
    The six driver verdicts are pinned: `0, 25, 1, 2, 3, 0`.
-2. **Program shape** — `--emit-solana` emits a real Anchor-shaped program:
+2. **Program shape** - `--emit-solana` emits a real Anchor-shaped program:
    `declare_id!`, `#[program]`, `#[derive(Accounts)]` accounts struct, one
    instruction per CuNi function, and the two delimited regions
    (`CUNI-LOGIC-CORE-*` / `CUNI-SOLANA-SHELL-*`).
-3. **Logic-core chain** — the delimited logic module is extracted from the
+3. **Logic-core chain** - the delimited logic module is extracted from the
    emitted program, compiled standalone with `rustc` (no dependencies), run,
    and its stdout is asserted byte-identical to the pinned verdicts. The exact
    code that would ship inside the on-chain program is the code the gate ran.

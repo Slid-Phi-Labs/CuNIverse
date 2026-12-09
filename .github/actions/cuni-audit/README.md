@@ -20,9 +20,9 @@ cent never merges.
 
 | input     | required | default | description                                              |
 |-----------|----------|---------|----------------------------------------------------------|
-| `law`     | yes      | —       | Path to the `.cuni` law file                             |
-| `against` | yes      | —       | Implementation to audit (`.py`, `.go`, `.rs`, `.java`, `.sql`) |
+| `law`     | yes      | -       | Path to the `.cuni` law file                             |
+| `against` | yes      | -       | Implementation to audit (`.py`, `.go`, `.rs`, `.java`, `.sql`) |
 | `version` | no       | `0.9.0` | `cuni` version to install from crates.io                 |
 
-Exit 0 on PASS, nonzero on REFUSE — a REFUSE still emits its signed
+Exit 0 on PASS, nonzero on REFUSE - a REFUSE still emits its signed
 receipt. See `docs/FINANCIAL.md` for the full audit story.

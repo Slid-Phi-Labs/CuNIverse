@@ -1,8 +1,8 @@
-//! M1 parser fidelity — oddity-matrix hard-fail fixtures.
+//! M1 parser fidelity - oddity-matrix hard-fail fixtures.
 //!
 //! Proves labeled refuse diagnostics (category + fix-it + file:line:col) for
 //! matrix rows that previously fell through as generic lex/parse errors or
-//! silent `#` trivia. Measured gaps only — not a completeness claim.
+//! silent `#` trivia. Measured gaps only - not a completeness claim.
 //! Honesty: 53 catalog / 45 native / 5 lowering + 3 onchain profiles; IR not done.
 
 use std::path::PathBuf;
@@ -55,7 +55,7 @@ fn assert_oddity_hardfail(source: &str, category: &str) {
         source,
         err
     );
-    // Span → file:line:col on lex or parse error line.
+    // Span -> file:line:col on lex or parse error line.
     let has_loc = err.lines().any(|l| {
         (l.contains("lex error") || l.contains("parse error"))
             && l.contains(".cuni:")

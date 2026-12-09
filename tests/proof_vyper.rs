@@ -3,24 +3,24 @@
 //! `examples/onchain/vyper/demo.cuni` states a small int/dec/bool/str law
 //! once; this suite gates it the way the profile promises:
 //!
-//! 1. **Contract shape** — `cuni compile --emit-vyper` emits a genuine Vyper
+//! 1. **Contract shape** - `cuni compile --emit-vyper` emits a genuine Vyper
 //!    contract: `@internal @pure` logic functions (underscore-prefixed, the
 //!    Vyper docs' own pattern), one `@external @pure` wrapper per CuNi
 //!    `def`, and the two delimited regions (`CUNI-LOGIC-CORE-*` /
 //!    `CUNI-VYPER-SHELL-*`).
-//! 2. **Golden snapshot** — the FULL emitted program is pinned in
+//! 2. **Golden snapshot** - the FULL emitted program is pinned in
 //!    `tests/snapshots/vyper_demo.vy`; any unexpected change fails loudly.
-//! 3. **Logic-core gate** — `--emit-vyper-ref` emits a standalone Python
+//! 3. **Logic-core gate** - `--emit-vyper-ref` emits a standalone Python
 //!    reference of the pure logic core plus the `say` driver; it is run with
 //!    the machine's OWN `python3` and its stdout is asserted byte-identical
 //!    to `cuni run` on the same fixture. The driver verdicts are pinned.
-//! 4. **Money bridge** — `examples/finance/fee_schedule.cuni` (the tiered
+//! 4. **Money bridge** - `examples/finance/fee_schedule.cuni` (the tiered
 //!    fee law on `dec`, six driver lines) goes through the same gate: the
 //!    same financial law, proven exact, on EVM. Expected outputs are pinned.
-//! 5. **Honest refusals** — float programs refuse; unsupported constructs
+//! 5. **Honest refusals** - float programs refuse; unsupported constructs
 //!    (lists, `??`, structs, `time`, string concat, `say` inside functions)
 //!    refuse with clear messages.
-//! 6. **Toolchain check** — `python3` is verified present before the gate is
+//! 6. **Toolchain check** - `python3` is verified present before the gate is
 //!    claimed; the Vyper toolchain is probed (`which vyper`) and, absent as
 //!    expected, the suite asserts shape + snapshot only.
 //!
@@ -158,7 +158,7 @@ fn vyper_contract_shape() {
     ] {
         assert!(src.contains(marker), "contract shape missing `{marker}`");
     }
-    // dec lowers to scaled int256 with truncation toward zero — never the
+    // dec lowers to scaled int256 with truncation toward zero - never the
     // native `decimal` type (the header comment *names* it to explain why).
     for bad in [": decimal", "-> decimal", "decimal("] {
         assert!(
@@ -191,7 +191,7 @@ fn vyper_golden_snapshot() {
     assert_eq!(
         src, GOLDEN_PROGRAM,
         "emitted Vyper program drifted from the golden snapshot \
-         (tests/snapshots/vyper_demo.vy) — inspect the diff; if the change is \
+         (tests/snapshots/vyper_demo.vy) - inspect the diff; if the change is \
          intended, re-pin the snapshot deliberately"
     );
     std::fs::remove_dir_all(&dir).expect("failed to clean up temp work dir");
@@ -205,7 +205,7 @@ fn vyper_logic_core_gate() {
     assert!(ok, "cuni run failed\nstdout:\n{gold}\nstderr:\n{stderr}");
     assert_eq!(
         gold, EXPECTED_DEMO,
-        "demo verdicts drifted — the law changed without the gate catching it"
+        "demo verdicts drifted - the law changed without the gate catching it"
     );
 
     // The Python reference of the pure logic core must print byte-identical
@@ -226,7 +226,7 @@ fn vyper_logic_core_gate() {
     );
     assert_eq!(
         stdout, gold,
-        "Vyper reference stdout diverged from CuNi gold — the gate refuses"
+        "Vyper reference stdout diverged from CuNi gold - the gate refuses"
     );
     std::fs::remove_dir_all(&dir).expect("failed to clean up temp work dir");
 }
@@ -240,7 +240,7 @@ fn vyper_money_bridge_fee_schedule() {
     assert!(ok, "cuni run failed\nstdout:\n{gold}\nstderr:\n{stderr}");
     assert_eq!(
         gold, EXPECTED_FEES,
-        "fee verdicts drifted — the money law changed without the gate catching it"
+        "fee verdicts drifted - the money law changed without the gate catching it"
     );
 
     let dir = workdir();
@@ -277,7 +277,7 @@ fn vyper_money_bridge_fee_schedule() {
     );
     assert_eq!(
         stdout, gold,
-        "Vyper fee reference stdout diverged from CuNi gold — the money bridge refuses"
+        "Vyper fee reference stdout diverged from CuNi gold - the money bridge refuses"
     );
     std::fs::remove_dir_all(&dir).expect("failed to clean up temp work dir");
 }
@@ -338,7 +338,7 @@ fn vyper_refusals_are_honest() {
 
 #[test]
 fn vyper_toolchain_check() {
-    // Gate precondition: the machine's OWN python3 must exist and run —
+    // Gate precondition: the machine's OWN python3 must exist and run -
     // without it no stdout comparison can be claimed.
     let output = Command::new("python3")
         .arg("--version")
@@ -347,7 +347,7 @@ fn vyper_toolchain_check() {
         .expect("failed to probe python3");
     assert!(
         output.status.success(),
-        "python3 is not runnable — the logic-core gate cannot be claimed on this machine"
+        "python3 is not runnable - the logic-core gate cannot be claimed on this machine"
     );
     eprintln!(
         "python3: {}",
@@ -355,8 +355,8 @@ fn vyper_toolchain_check() {
     );
 
     // The Vyper toolchain is probed, never installed. Absent (the expected
-    // case), the suite asserts shape + snapshot only — the report states
-    // "contract shell not compiled here — no toolchain".
+    // case), the suite asserts shape + snapshot only - the report states
+    // "contract shell not compiled here - no toolchain".
     let probe = Command::new("which")
         .arg("vyper")
         .env("PATH", toolchain_path())
@@ -364,11 +364,11 @@ fn vyper_toolchain_check() {
         .expect("failed to probe for vyper");
     if probe.status.success() {
         eprintln!(
-            "vyper toolchain PRESENT at {} — shape + snapshot still asserted; \
+            "vyper toolchain PRESENT at {} - shape + snapshot still asserted; \
              compilation left to a machine with the toolchain",
             String::from_utf8_lossy(&probe.stdout).trim()
         );
     } else {
-        eprintln!("vyper toolchain absent — contract shell not compiled here, as documented");
+        eprintln!("vyper toolchain absent - contract shell not compiled here, as documented");
     }
 }

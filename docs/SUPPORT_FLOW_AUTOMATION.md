@@ -1,4 +1,4 @@
-# Support-Flow Automation Sketch ($199 → onboarding)
+# Support-Flow Automation Sketch ($199 -> onboarding)
 
 **Target product**: SlidPhi / Lab commercial surface (also reusable pattern for CuNi private workspace later).
 
@@ -12,14 +12,14 @@ When a customer pays the $199 support / private-access tier via Stripe, automati
 
 ```
 Stripe Checkout / Payment Link ($199)
-        ↓
+        
 Stripe Webhook (checkout.session.completed or invoice.paid)
-        ↓
+        
 Server handler (Vercel / Fly / Cloudflare Worker)
-        ↓
-  ├─ Send email (Resend / Gmail API / Postmark)
-  ├─ Write Notion page or Google Drive note
-  └─ Log event (for freemium conversion dashboard)
+        
+   Send email (Resend / Gmail API / Postmark)
+   Write Notion page or Google Drive note
+   Log event (for freemium conversion dashboard)
 ```
 
 ## Stripe side
@@ -43,7 +43,7 @@ if (event.type === 'checkout.session.completed') {
       supportNote: 'Private channel + priority response within 24h'
     })
     await createNotionOnboardingPage({
-      title: `Support · ${email}`,
+      title: `Support | ${email}`,
       properties: { Status: 'New', Amount: 199 }
     })
   }
@@ -51,7 +51,7 @@ if (event.type === 'checkout.session.completed') {
 ```
 
 ## Onboarding email content (template)
-Subject: Welcome — Slid Phi Labs Support Access
+Subject: Welcome - Slid Phi Labs Support Access
 
 Body:
 - Thank you
@@ -69,7 +69,7 @@ Body:
 2. Stand up a minimal webhook receiver (can live under Agent-Rider or a small Worker).
 3. Wire Resend (or existing Gmail connected tool) for the email.
 4. Create the Notion database or page template.
-5. Test with Stripe test mode → real $0.00 then live.
+5. Test with Stripe test mode -> real $0.00 then live.
 
 ## Measurement
 - Log every successful onboarding into the freemium conversion note (Step 10).

@@ -9,7 +9,7 @@ For fallible `fail` / `??` error envelopes (fail-closed, not soft defaults), see
 ## 1. Platform-specific output (classic refuse)
 
 ```cuni
-# This will FAIL exactness — stdout differs by host
+# This will FAIL exactness - stdout differs by host
 ext host_name() -> str do
   py: ret "python"
   go: ret "go"
@@ -44,29 +44,29 @@ This is the Studio default (`spend-control`). You should see **exactness PASS** 
 
 ## Teaching point
 
-Exactness is not “mostly the same.” It is byte-identical behavior on every supported target — or the program is refused. That is the citizenship gate for Agent-Rider.
+Exactness is not "mostly the same." It is byte-identical behavior on every supported target - or the program is refused. That is the citizenship gate for Agent-Rider.
 
 ## Fix-it polish (v0.1.9 / Studio)
 
-Type and exactness refusals now append a concrete **fix-it** line. Exactness stays sacred — there is still **no approximate mode**.
+Type and exactness refusals now append a concrete **fix-it** line. Exactness stays sacred - there is still **no approximate mode**.
 
 ### Before
 
 ```text
 tests/typeck_invalid/undefined_var.cuni:1:9: type error: undefined variable `y`
-exactness: FAIL — stdout diverged vs py for: go, js
+exactness: FAIL - stdout diverged vs py for: go, js
 ```
 
 ### After
 
 ```text
-tests/typeck_invalid/undefined_var.cuni:1:9: type error: undefined variable `y` — fix-it: declare it with `let y = …` or `mut y = …` before use (SPEC.md §6)
+tests/typeck_invalid/undefined_var.cuni:1:9: type error: undefined variable `y` - fix-it: declare it with `let y = ...` or `mut y = ...` before use (SPEC.md §6)
 
-exactness: FAIL — stdout diverged vs py for: go, js
-fix-it: remove `ext` host differences, avoid non-portable float printing, keep integer/`say` paths identical — CuNi has no approximate mode
+exactness: FAIL - stdout diverged vs py for: go, js
+fix-it: remove `ext` host differences, avoid non-portable float printing, keep integer/`say` paths identical - CuNi has no approximate mode
 ```
 
-Studio’s error banner runs the same fix-it mapping client-side for hosted try sessions.
+Studio's error banner runs the same fix-it mapping client-side for hosted try sessions.
 
 ## Studio hosted gate vs full catalog
 

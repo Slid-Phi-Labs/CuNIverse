@@ -228,7 +228,7 @@ func parseHexInt64(s string) (int64, error) {
 
 func parseHexBig(s string) (*big.Int, error) {
 	// JSON-RPC quantities are 0x-prefixed with no leading zeros, so a value
-	// like "0x0" has an odd nibble count — left-pad before decoding.
+	// like "0x0" has an odd nibble count - left-pad before decoding.
 	t := s
 	if len(t) >= 2 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X') {
 		t = t[2:]

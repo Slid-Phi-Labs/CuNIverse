@@ -1,7 +1,7 @@
 //! Conformance suite: the operational definition of "exact" for CuNi (SPEC.md
 //! §2, §18). Each case compiles a `.cuni` example to Python, Go, and JS via
 //! the built `cuni` binary, actually runs each output with that target's own
-//! toolchain, and asserts all three produce byte-identical stdout — not just
+//! toolchain, and asserts all three produce byte-identical stdout - not just
 //! that the generated code superficially looks right per target. This is
 //! deliberately black-box (shells out to `python3`/`node`/`go run`) rather
 //! than unit-testing codegen internals, since exactness is a claim about
@@ -86,7 +86,7 @@ fn sanitize(s: &str) -> String {
 
 #[test]
 fn emit_all_writes_every_catalog_language() {
-    // NOTE: uses the int-only dice example, not full.cuni — full.cuni uses
+    // NOTE: uses the int-only dice example, not full.cuni - full.cuni uses
     // floats, which the sol seat honestly refuses (Solidity has no float
     // type; see check_*_sol_honest_refusal). --emit-all is all-or-nothing by
     // design, so the fixture here must be emittable on every seat.
@@ -179,14 +179,14 @@ fn emit_top50_writes_first_fifty_catalog_languages() {
 
 #[test]
 fn full_example_is_exact_across_targets() {
-    // parse("42") succeeds → 42; Circle(2.0).area → ~12.56636; then names.push + say
+    // parse("42") succeeds -> 42; Circle(2.0).area -> ~12.56636; then names.push + say
     assert_exact("examples/full.cuni", "12.56636\nfound at 3, n is 42\n");
 }
 
 #[test]
 fn enums_example_is_exact_across_targets() {
     // `ret 0` inside the top-level `??` handler exits implicit main, so
-    // the following `say(n)` never runs — intentional §7 semantics.
+    // the following `say(n)` never runs - intentional §7 semantics.
     assert_exact("examples/enums.cuni", "4\ngo\nparse failed as expected\n");
 }
 
@@ -224,11 +224,11 @@ fn compute_range_stdlib_is_exact() {
 }
 
 /// `examples/ext-collision.cuni` deliberately names its `ext` binding `fetch`
-/// while its `js:` body also calls the global `fetch` — the compiler must
+/// while its `js:` body also calls the global `fetch` - the compiler must
 /// YEET it for JS (refuse-and-discard, src/checks.rs) rather than emit
 /// self-recursive JS. This is the one example that isn't a
-/// same-output-everywhere case: Python/Go still compile (their own gaps —
-/// undefined `requests`/`httpGet` — are a separate, unrelated,
+/// same-output-everywhere case: Python/Go still compile (their own gaps -
+/// undefined `requests`/`httpGet` - are a separate, unrelated,
 /// already-documented limitation of `ext` bodies assuming dependencies the
 /// toy backends never resolve).
 #[test]
@@ -260,7 +260,7 @@ fn ext_collision_fixture_yeeted_for_js() {
 /// This is the actual point of `link` (SPEC.md §19): not that the same
 /// program's Python/Go/JS outputs behave alike, but that a program compiled
 /// to ONE target can be called at runtime, over a real socket, by a program
-/// compiled to a DIFFERENT target — proving cross-language interop, not just
+/// compiled to a DIFFERENT target - proving cross-language interop, not just
 /// cross-language self-consistency. Compiles `examples/link.cuni` to Go
 /// (server) and Python (client), starts the Go binary as a real child
 /// process listening on a test port, and asserts a Python-compiled client
@@ -276,7 +276,7 @@ fn link_interop_go_server_python_client() {
     emit("examples/link.cuni", "py", &py_src).expect("py emit should succeed for link.cuni");
 
     // The generated `func main() {}` is always exactly this empty shape when
-    // the source has no top-level statements (true for link.cuni) — replace
+    // the source has no top-level statements (true for link.cuni) - replace
     // it with a hand-written driver that starts a real HTTP server, the same
     // way a real CuNi user would wire up the generated handler themselves.
     let go_code = std::fs::read_to_string(&go_src).unwrap();
@@ -286,7 +286,7 @@ fn link_interop_go_server_python_client() {
     );
     assert!(
         go_code.contains("127.0.0.1:8947"),
-        "replacement of the generated empty main() didn't match — codegen output shape changed"
+        "replacement of the generated empty main() didn't match - codegen output shape changed"
     );
     std::fs::write(&go_src, go_code).unwrap();
 
@@ -324,7 +324,7 @@ fn link_interop_go_server_python_client() {
         .spawn()
         .expect("failed to start go server binary");
     // No readiness signal from the server itself (it's a hand-written driver,
-    // not part of the generated contract) — poll for the port.
+    // not part of the generated contract) - poll for the port.
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
         if std::net::TcpStream::connect("127.0.0.1:8947").is_ok() {

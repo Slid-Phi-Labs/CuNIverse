@@ -1,4 +1,4 @@
-//! `ctlog` — Merkle transparency-log core for CuNi signed receipts.
+//! `ctlog` - Merkle transparency-log core for CuNi signed receipts.
 //!
 //! Leaves are the exact bytes of CuNi signed receipt JSON files as produced
 //! by `cuni check --sign` (CuNi v0.10.0). The tree hashes follow
@@ -11,7 +11,7 @@
 //!
 //! Receipt signatures follow the CuNi rule: CuNi signs the exact UTF-8 of its
 //! receipt with the two trailing fields (`signer_pubkey`, `signature`)
-//! absent. Reconstruction is a pure TEXT operation — the trailing signature
+//! absent. Reconstruction is a pure TEXT operation - the trailing signature
 //! block is stripped without re-serializing any JSON, so byte fidelity is
 //! preserved.
 
@@ -67,8 +67,8 @@ pub fn compute_root(leaves: &[Vec<u8>]) -> [u8; 32] {
 ///
 /// Sibling convention: `siblings[k]` is the hash at tree level `k` (level 0
 /// is the leaf level) that must be combined with the running hash to move up
-/// one level. When the proven node has no sibling at a level — it was the odd
-/// node out and got promoted unchanged — its own hash is recorded as the
+/// one level. When the proven node has no sibling at a level - it was the odd
+/// node out and got promoted unchanged - its own hash is recorded as the
 /// sibling; [`verify_inclusion`] treats `sibling == current` as a promotion.
 /// (A genuine sibling hash colliding with the current hash would require a
 /// SHA-256 collision and is treated as impossible.)
@@ -132,7 +132,7 @@ pub fn prove(leaves: &[Vec<u8>], index: u64) -> Result<InclusionProof, String> {
 /// running hash goes on the left or right according to the index parity at
 /// that level.
 ///
-/// Returns `false` — never panics — on any mismatch: wrong leaf bytes,
+/// Returns `false` - never panics - on any mismatch: wrong leaf bytes,
 /// swapped or altered siblings, a proof whose length or metadata does not
 /// fit `leaf_count`, an out-of-range index, or a root that does not match
 /// the recomputed one.
@@ -255,7 +255,7 @@ fn check_sig_hex(s: &str) -> Result<(), String> {
 
 /// Verify an Ed25519 signature over unsigned receipt bytes.
 ///
-/// Returns `false` — never panics — when either hex string is malformed, the
+/// Returns `false` - never panics - when either hex string is malformed, the
 /// decoded key or signature has the wrong length, the key is not a valid
 /// curve point, or the signature does not verify.
 pub fn verify_receipt_signature(unsigned: &[u8], pubkey_hex: &str, sig_hex: &str) -> bool {

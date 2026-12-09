@@ -35,7 +35,7 @@ type BuiltTx struct {
 }
 
 // BuildBatchAnchorTx assembles and signs the anchor transaction for a batch
-// using live chain data (nonce, base fee, priority fee, gas estimate) —
+// using live chain data (nonce, base fee, priority fee, gas estimate) -
 // without broadcasting it. Used by AnchorBatch and by dry runs.
 func BuildBatchAnchorTx(client *RPCClient, key PrivateKey, batch *Batch) (*BuiltTx, error) {
 	root, err := HexDecode32(batch.MerkleRoot)
@@ -86,7 +86,7 @@ func BuildBatchAnchorTx(client *RPCClient, key PrivateKey, batch *Batch) (*Built
 
 // AnchorBatch sends the batch's anchor transaction and records the result
 // (tx hash, block number, block timestamp read back from the chain) into
-// the batch record. The signing key is supplied by the caller — the library
+// the batch record. The signing key is supplied by the caller - the library
 // never reads key material from disk, environment, or source.
 func AnchorBatch(client *RPCClient, key PrivateKey, batch *Batch) (*AnchorInfo, error) {
 	from := key.Address()
@@ -95,7 +95,7 @@ func AnchorBatch(client *RPCClient, key PrivateKey, batch *Batch) (*AnchorInfo, 
 		return nil, fmt.Errorf("anchor: balance: %w", err)
 	}
 	if balance.Sign() <= 0 {
-		return nil, fmt.Errorf("anchor: signer %s has zero balance — fund it before anchoring", from)
+		return nil, fmt.Errorf("anchor: signer %s has zero balance - fund it before anchoring", from)
 	}
 	built, err := BuildBatchAnchorTx(client, key, batch)
 	if err != nil {

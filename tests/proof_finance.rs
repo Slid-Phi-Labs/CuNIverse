@@ -1,23 +1,23 @@
 //! Financial Division proof profile ("Trust Provable, in all things").
 //!
-//! `examples/finance/` states three money laws once each — tiered fees,
-//! interest accrual (`dec` x `time`), marginal withholding — and this suite
+//! `examples/finance/` states three money laws once each - tiered fees,
+//! interest accrual (`dec` x `time`), marginal withholding - and this suite
 //! gates them the way the division promises:
 //!
-//! 1. **Behavioral exactness** — `cuni check --only py,rs,go,java,sql` emits
+//! 1. **Behavioral exactness** - `cuni check --only py,rs,go,java,sql` emits
 //!    each fixture and runs every artifact with that target's OWN toolchain,
 //!    requiring byte-identical stdout and `exactness: PASS`. (The `tsql`
-//!    seat shares the `.sql` extension filter, so it runs too — six seats
+//!    seat shares the `.sql` extension filter, so it runs too - six seats
 //!    total, all byte-identical.)
-//! 2. **Pinned verdicts** — every driver output is asserted exactly, so a
+//! 2. **Pinned verdicts** - every driver output is asserted exactly, so a
 //!    money law can't silently change under the gate.
-//! 3. **`cuni audit`** — the core product: key generation, a PASS receipt
+//! 3. **`cuni audit`** - the core product: key generation, a PASS receipt
 //!    against hand-written foreign impls (py, java, rs, sql runners all
 //!    exercised), signature re-verification via `cuni::audit::verify_receipt`,
-//!    then a one-byte tamper → REFUSE, and a failed gold gate → REFUSE.
+//!    then a one-byte tamper -> REFUSE, and a failed gold gate -> REFUSE.
 //!
 //! No mocked toolchains, no skipped asserts. Everything asserted here
-//! really runs. Throwaway keys live in temp dirs only — never in the repo.
+//! really runs. Throwaway keys live in temp dirs only - never in the repo.
 
 use cuni::audit::{sha256_hex, verify_receipt};
 use std::path::{Path, PathBuf};
@@ -27,7 +27,7 @@ const FEE: &str = "examples/finance/fee_schedule.cuni";
 const INTEREST: &str = "examples/finance/interest_accrual.cuni";
 const WITHHOLD: &str = "examples/finance/withholding.cuni";
 
-/// Pinned driver outputs — the money laws, byte for byte.
+/// Pinned driver outputs - the money laws, byte for byte.
 const FEE_VERDICTS: &str = "1.2499\n1.25\n5.25\n2.75\n0.25\n2500.25\n";
 const INTEREST_VERDICTS: &str = "500.0\n249.315\n2\n2.7397\n";
 const WITHHOLD_VERDICTS: &str = "0.0\n0.0\n0.001\n400.0\n400.002\n600.0\n";
@@ -100,7 +100,7 @@ fn is_hex64(s: &str) -> bool {
 }
 
 fn is_iso8601_utc(s: &str) -> bool {
-    // YYYY-MM-DDTHH:MM:SSZ — exactly 20 chars.
+    // YYYY-MM-DDTHH:MM:SSZ - exactly 20 chars.
     s.len() == 20
         && s.as_bytes()[4] == b'-'
         && s.as_bytes()[7] == b'-'
@@ -164,7 +164,7 @@ fn pinned_verdicts(fixture: &str, expected: &str) {
     );
     assert_eq!(
         stdout, expected,
-        "verdicts drifted for {fixture} — the law changed without the gate catching it"
+        "verdicts drifted for {fixture} - the law changed without the gate catching it"
     );
 }
 
@@ -184,7 +184,7 @@ fn withholding_verdicts_are_pinned() {
 }
 
 // ---------------------------------------------------------------------------
-// 3. `cuni audit` — keygen, PASS receipts, signatures, REFUSE paths.
+// 3. `cuni audit` - keygen, PASS receipts, signatures, REFUSE paths.
 // ---------------------------------------------------------------------------
 
 #[test]
@@ -214,7 +214,7 @@ fn audit_gen_key_writes_guarded_keypair() {
     let (ok2, _, stderr2) = run_cuni(&["audit", "--gen-key", "testauditor"], Some(&dir));
     assert!(
         !ok2,
-        "gen-key overwrote existing key files — it must refuse"
+        "gen-key overwrote existing key files - it must refuse"
     );
     assert!(
         stderr2.contains("refusing to overwrite"),
@@ -377,7 +377,7 @@ fn audit_pass_rs_impl() {
 #[test]
 fn audit_pass_sql_impl_unsigned() {
     // Exercises the sqlite3 foreign-impl runner; unsigned receipts verify
-    // as Ok(false) — the hashes stand on their own.
+    // as Ok(false) - the hashes stand on their own.
     let dir = scratch_dir("audit_sql");
     let law = law_path(FEE);
     let (ok, v, json_text) = run_audit(&dir, &law, "bank_fee.sql", FEE_SQL_IMPL, None);
@@ -432,7 +432,7 @@ fn audit_tampered_impl_refuses() {
 #[test]
 fn audit_failed_gold_gate_refuses() {
     // A law the front-end refuses: the gold gate fails, so the receipt is
-    // REFUSE — never a pass — with no gold stdout to hash.
+    // REFUSE - never a pass - with no gold stdout to hash.
     let dir = scratch_dir("audit_badgate");
     let bad_law = dir.join("badlaw.cuni");
     write(&bad_law, "say(1.5dec + 1)\n");
@@ -478,7 +478,7 @@ fn audit_unknown_impl_extension_is_refused() {
 #[test]
 fn verify_receipt_rejects_tampering() {
     // Unit-level: flip one hex char of a signed receipt's verdict and the
-    // signature must fail — the receipt is tamper-evident.
+    // signature must fail - the receipt is tamper-evident.
     let dir = scratch_dir("verify_tamper");
     let (key, _) = gen_key_in(&dir, "auditor");
     let law = law_path(FEE);

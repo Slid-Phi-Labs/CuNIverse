@@ -1,12 +1,12 @@
-//! Elixir backend — handwritten native seat.
+//! Elixir backend - handwritten native seat.
 //!
 //! Emits real Elixir (a `CuniProg` module run as a script): `def` defs,
-//! `cuni_say` helper (bool → `True`/`False`), `div/2` for truncating int
+//! `cuni_say` helper (bool -> `True`/`False`), `div/2` for truncating int
 //! division (CuNi), `Integer.mod/2` (already Python-floored) for `%`.
 //! Elixir integers are arbitrary precision, matching CuNi. `mut`
 //! rebinding maps directly onto Elixir rebinding; `while` + mutated state
 //! becomes a self-recursive anonymous function threading the mutated
-//! variables as parameters — an exact desugar, not approximation. Early
+//! variables as parameters - an exact desugar, not approximation. Early
 //! `ret` inside a `while` body cannot be threaded through the loop
 //! honestly, so it is refused. Refuses everything else beyond the core
 //! subset (see `crate::codegen_core` docs).
@@ -76,7 +76,7 @@ fn var(name: &str) -> String {
     }
 }
 
-/// Normalized owned statement — same shape as the Clojure seat: `conv`
+/// Normalized owned statement - same shape as the Clojure seat: `conv`
 /// validates the core subset, rejects `ret` inside `while` / outside
 /// `def`, and `norm` hoists trailing code after an if-with-early-return
 /// into the non-returning branch (exact).

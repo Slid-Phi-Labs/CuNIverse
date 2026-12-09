@@ -9,7 +9,7 @@ Always lead with Studio. Repo second. Install third.
 
 ## Show HN
 
-**Title:** Show HN: CuNi Studio – exact Python/Go/JS from one source (try in browser)
+**Title:** Show HN: CuNi Studio - exact Python/Go/JS from one source (try in browser)
 
 **Body:**
 ```
@@ -30,18 +30,18 @@ Repo: https://github.com/ceedot-rock/cuni
 ## X / Twitter
 
 ```
-CuNi Studio is live — free playground for exact multi-target compile.
+CuNi Studio is live - free playground for exact multi-target compile.
 
-One source → Python + Go + JS with identical stdout, or refuse.
+One source -> Python + Go + JS with identical stdout, or refuse.
 Notelog + Critic Book. No install.
 
 https://spl-cuni-studio.fly.dev/
 ```
 
 ```
-Tired of “transpile and pray”?
+Tired of "transpile and pray"?
 
-CuNi’s exactness gate: emit py/go/js, run all three, require the same stdout —
+CuNi's exactness gate: emit py/go/js, run all three, require the same stdout -
 or the compiler refuses.
 
 Try it in the browser: https://spl-cuni-studio.fly.dev/
@@ -51,11 +51,11 @@ Try it in the browser: https://spl-cuni-studio.fly.dev/
 
 ## Reddit r/ProgrammingLanguages
 
-**Title:** CuNi Studio — hosted playground for exact multi-target compile (py/go/js)
+**Title:** CuNi Studio - hosted playground for exact multi-target compile (py/go/js)
 
 **Body:**
 ```
-CuNi is a small open-source language with an “exactness” contract: portable
+CuNi is a small open-source language with an "exactness" contract: portable
 programs must behave identically on Python, Go, and JavaScript or the compiler
 refuses to emit.
 
@@ -73,7 +73,7 @@ Happy to take design criticism on the exactness boundary.
 
 ## Reddit r/rust
 
-**Title:** CuNi 0.1.6 + hosted Studio — Rust-written multi-target exactness compiler
+**Title:** CuNi 0.1.6 + hosted Studio - Rust-written multi-target exactness compiler
 
 **Body:**
 ```
@@ -90,32 +90,32 @@ Repo: https://github.com/ceedot-rock/cuni
 ## Discord / Slack one-liner
 
 ```
-CuNi Studio (free): write once → exact Python/Go/JS or refuse — https://spl-cuni-studio.fly.dev/
+CuNi Studio (free): write once -> exact Python/Go/JS or refuse - https://spl-cuni-studio.fly.dev/
 ```
 
 ---
 
 ## Product Hunt blurb (when video ready)
 
-**Tagline:** Exact multi-target compile — try in the browser  
+**Tagline:** Exact multi-target compile - try in the browser  
 **Description:** CuNi compiles one source to Python, Go, and JavaScript under an exactness contract. Studio runs emit + cuni check online with Notelog and Critic Book.  
-**Links:** https://spl-cuni-studio.fly.dev/ · https://github.com/ceedot-rock/cuni
+**Links:** https://spl-cuni-studio.fly.dev/ | https://github.com/ceedot-rock/cuni
 
 ---
 
 ## Email tip (newsletters)
 
-**Subject:** CuNi Studio — try exact py/go/js compile in the browser
+**Subject:** CuNi Studio - try exact py/go/js compile in the browser
 
 ```
 Quick tip for polyglot / agent tooling folks:
 
 CuNi Studio is a free playground for a small language that enforces
-“exactness”: one source → identical Python, Go, and JavaScript behavior,
+"exactness": one source -> identical Python, Go, and JavaScript behavior,
 or the compiler refuses.
 
 https://spl-cuni-studio.fly.dev/
 Open source: https://github.com/ceedot-rock/cuni (v0.1.6)
 
-— Corey
+- Corey
 ```

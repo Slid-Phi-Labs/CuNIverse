@@ -1,4 +1,4 @@
-//! R backend — core-subset native seat over [`crate::codegen_core`].
+//! R backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Emits plain R (runs under `Rscript` with no packages): `<-` bindings,
 //! `name <- function(a, b) { ... return(expr) }`, `if (cond) { } else { }`,

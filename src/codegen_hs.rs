@@ -1,4 +1,4 @@
-//! Haskell backend — handwritten native seat (runghc).
+//! Haskell backend - handwritten native seat (runghc).
 //!
 //! Emits real Haskell: every `def` becomes a function returning `IO`
 //! (so `say` inside bodies is honest), `main :: IO ()`, explicit
@@ -8,7 +8,7 @@
 //! print as `True`/`False` via `cuniSayBool`. Single-assignment is
 //! handled by honest SSA (fresh `v<n>` per binding); `while` + mutated
 //! state becomes a tail-recursive local `loop` threading the mutated
-//! variables as parameters — an exact desugar, not approximation. A
+//! variables as parameters - an exact desugar, not approximation. A
 //! `while` condition with effectful calls is evaluated inside the loop
 //! (its call preludes run per iteration). Early `ret` inside a `while`
 //! body cannot be threaded through the loop honestly, so it is refused.
@@ -59,7 +59,7 @@ fn hs_str(s: &str) -> String {
     r
 }
 
-/// Normalized owned statement — same shape as the other seats.
+/// Normalized owned statement - same shape as the other seats.
 #[derive(Clone)]
 enum S<'a> {
     Let {
@@ -284,7 +284,7 @@ impl Gen {
         }
     }
 
-    /// Expression → (call preludes, pure expression, type). Calls are IO
+    /// Expression -> (call preludes, pure expression, type). Calls are IO
     /// actions, so each binds a fresh temp in the prelude, left to right.
     fn expr(&mut self, e: &Expr, env: &Env) -> Result<(Vec<String>, String, Ty), String> {
         match &e.kind {

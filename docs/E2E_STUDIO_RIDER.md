@@ -1,17 +1,17 @@
-# E2E: Studio exactness → Publish → Agent^Rider
+# E2E: Studio exactness -> Publish -> Agent^Rider
 
 **Status:** cutover live; Studio contracts UI shipped 2026-09-11 (v0.1.9)  
-**Apps:** https://spl-cuni-studio.fly.dev/ · https://agentrider.fly.dev/ (Fly-only; Vercel 402 is a historical dead door)
+**Apps:** https://spl-cuni-studio.fly.dev/ | https://agentrider.fly.dev/ (Fly-only; Vercel 402 is a historical dead door)
 
 ## Flow
 
 1. **Write / open** a CuNi source in Studio.
-2. **Exactness** — Studio runs emit + `cuni check` across py/go/js.
-3. **PASS only** — if exactness fails, `/api/publish` returns 400 and refuses.
-4. **Publish** — `POST /api/publish` with `{ "source": "..." }`:
+2. **Exactness** - Studio runs emit + `cuni check` across py/go/js.
+3. **PASS only** - if exactness fails, `/api/publish` returns 400 and refuses.
+4. **Publish** - `POST /api/publish` with `{ "source": "..." }`:
    - Builds metadata (`sourceHash`, exactness, publisher `studio`)
    - Registers local stub (fallback)
-   - When `CUNI_RIDER_URL` is set, calls `register_remote(meta)` →  
+   - When `CUNI_RIDER_URL` is set, calls `register_remote(meta)` ->  
      `POST https://agentrider.fly.dev/api/v0/contracts`
 5. **Verify** contracts:
 
@@ -26,14 +26,14 @@ curl -s https://spl-cuni-studio.fly.dev/api/health | jq .rider
 curl -s https://agentrider.fly.dev/api/v0/contracts | jq .
 ```
 
-## Studio UI surface (shipped — Step 2)
+## Studio UI surface (shipped - Step 2)
 
 Registered contracts are visible in Studio without leaving the page:
 
-1. **Contracts panel** — count + recent rows (`id`, `sourceHash`, `registeredAt`, `status`); empty state when `count=0`
-2. **Health strip** — `registered: N` · `rider remote: on/off` · `langs: 53`
-3. **Rider link** — prefers `health.rider.remote_url`, falls back to https://agentrider.fly.dev
-4. **Docs** — this file + [`STATUS.md`](STATUS.md) + [`RIDER_CUTOVER.md`](RIDER_CUTOVER.md)
+1. **Contracts panel** - count + recent rows (`id`, `sourceHash`, `registeredAt`, `status`); empty state when `count=0`
+2. **Health strip** - `registered: N` | `rider remote: on/off` | `langs: 53`
+3. **Rider link** - prefers `health.rider.remote_url`, falls back to https://agentrider.fly.dev
+4. **Docs** - this file + [`STATUS.md`](STATUS.md) + [`RIDER_CUTOVER.md`](RIDER_CUTOVER.md)
 
 Implementation notes:
 - Prefer local stub count for the primary badge (always works).
@@ -73,7 +73,7 @@ curl -s -X POST https://spl-cuni-studio.fly.dev/api/publish \
 ## Citizen receipt cutover (2026-09-24)
 
 - **Publish push:** `/api/publish` POSTs `{ meta, citizen_receipt, studio: "called" }` to Rider `POST /api/v0/contracts` when `CUNI_RIDER_URL` is set (PASS only).
-- **Rider pre-execute verify:** `POST /api/pass` (alias `/api/citizen/pass`) — same py/go/js exactness gate; returns citizen_receipt or REFUSE. Does not fund.
+- **Rider pre-execute verify:** `POST /api/pass` (alias `/api/citizen/pass`) - same py/go/js exactness gate; returns citizen_receipt or REFUSE. Does not fund.
 - Docs: [`PASS_GATE.md`](PASS_GATE.md). Fund remains Rider settle / XPay (not PCC).
 - Honesty: until this PR is merged + Studio redeployed, live Fly may still be meta-only register.
 

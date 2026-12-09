@@ -1,6 +1,6 @@
 # CuNi Package Registry (design sketch)
 
-**Status:** design only — not shipped. Product step toward shared `use` modules and `link` contracts across teams.
+**Status:** design only - not shipped. Product step toward shared `use` modules and `link` contracts across teams.
 
 ## Problem
 
@@ -57,9 +57,9 @@ cuni check .                    # exactness over project + deps
 
 ## Trust
 
-- Every published version runs **Exactness** (same gate as this repo’s CI).
+- Every published version runs **Exactness** (same gate as this repo's CI).
 - Optional: signed releases (TUF-lite) later.
-- Malicious `ext` bodies are **not** portable — packages that require `ext` are marked **target-bound** and excluded from the default exactness badge.
+- Malicious `ext` bodies are **not** portable - packages that require `ext` are marked **target-bound** and excluded from the default exactness badge.
 
 ## Hosting options
 
@@ -73,5 +73,5 @@ cuni check .                    # exactness over project + deps
 
 ## Relation to Studio
 
-**Hosted Studio:** https://spl-cuni-studio.fly.dev/ — loads **local** `examples/*.cuni` only.  
-A later mode can “Open from registry” once publish exists.
+**Hosted Studio:** https://spl-cuni-studio.fly.dev/ - loads **local** `examples/*.cuni` only.  
+A later mode can "Open from registry" once publish exists.

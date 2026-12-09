@@ -1,7 +1,7 @@
 //! Proof profile: ML inference parity (examples/proof-mlparity/kernel.cuni).
 //!
 //! The kernel is a 4x4 integer matrix multiply followed by an argmax over
-//! row 0 — the shape of an inference scoring step (logits layer + top-1
+//! row 0 - the shape of an inference scoring step (logits layer + top-1
 //! selection). Integer arithmetic only: cross-language float exactness
 //! cannot be guaranteed, so a float kernel is refused rather than faked.
 //! See examples/proof-mlparity/README.md for the plain-English version.
@@ -14,7 +14,7 @@ fn cuni_bin() -> PathBuf {
 }
 
 /// The rust seat shells out to `rustc`, which lives in the rustup toolchain
-/// dir — not on the default PATH in this environment. Every child command
+/// dir - not on the default PATH in this environment. Every child command
 /// gets a PATH that includes it.
 fn path_with_rustc() -> String {
     let rustup_bin = std::path::PathBuf::from(env!("HOME"))
@@ -56,13 +56,13 @@ fn mlparity_exactness_gate_passes_py_rs_c() {
         stdout
     );
     // cuni check cleans its own work dir (cuni_check_<pid> under the temp
-    // dir) unless --keep, which we did not pass — nothing to clean up here.
+    // dir) unless --keep, which we did not pass - nothing to clean up here.
 }
 
 #[test]
 fn mlparity_kernel_computes_expected_scores_and_argmax() {
     // `cuni run` evaluates the kernel; its stdout must equal the gold
-    // values computed independently above — including argmax=2.
+    // values computed independently above - including argmax=2.
     let output = Command::new(cuni_bin())
         .args(["run", "examples/proof-mlparity/kernel.cuni"])
         .env("PATH", path_with_rustc())

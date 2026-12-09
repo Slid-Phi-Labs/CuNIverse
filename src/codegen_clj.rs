@@ -1,12 +1,12 @@
-//! Clojure backend — handwritten native seat.
+//! Clojure backend - handwritten native seat.
 //!
-//! Emits real Clojure: `defn` defs, `cuni-say` helper (bool → `True`/`False`),
+//! Emits real Clojure: `defn` defs, `cuni-say` helper (bool -> `True`/`False`),
 //! `quot` for truncating int division (CuNi), Clojure's `mod` (already
 //! Python-floored) for `%`, `+'`/`-'`/`*'` so integer arithmetic
 //! auto-promotes instead of wrapping. `mut` rebinding is honest SSA (fresh
 //! `v<n>` per binding, nested `let`); `while` + mutated state becomes a
 //! tail-recursive `loop`/`recur` threading the mutated variables as loop
-//! bindings — an exact desugar, not approximation. Early `ret` inside a
+//! bindings - an exact desugar, not approximation. Early `ret` inside a
 //! `while` body cannot be threaded through the loop honestly, so it is
 //! refused. Refuses everything else beyond the core subset (see
 //! `crate::codegen_core` docs).

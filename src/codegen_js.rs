@@ -4,20 +4,20 @@ use std::collections::HashMap;
 /// A toy, best-effort JavaScript emitter for the CuNi AST, following the same
 /// spirit as codegen_py.rs: it proves the parse -> emit pipeline for the
 /// constructs SPEC.md has fully defined, and is NOT the "compile-or-refuse"
-/// compiler SPEC.md describes — it never rejects a program, it does its best
+/// compiler SPEC.md describes - it never rejects a program, it does its best
 /// and leaves a marker/comment where the mapping is genuinely undefined.
 ///
 /// JS-specific design calls / known gaps:
 /// - `let` (CuNi immutable) -> JS `const`; `mut` (CuNi mutable) -> JS `let`.
 ///   The keyword *names* collide confusingly across the two languages (CuNi
-///   `let` is not JS `let`) but the semantics — immutable vs. reassignable
-///   binding — map correctly.
+///   `let` is not JS `let`) but the semantics - immutable vs. reassignable
+///   binding - map correctly.
 /// - `list<T>` -> a plain JS Array. `map<K,V>` -> a JS `Map`, not a plain
 ///   object, since CuNi map keys aren't restricted to strings; `Map` is the
 ///   honest mapping. Map literals emit as `new Map([[k, v], ...])`.
 /// - `opt<T>`'s `none` -> JS `null`.
 /// - `fail expr` (signaling failure from a fallible function body) emits
-///   `throw new CuNiError(expr)` — `CuNiError` is emitted once per program
+///   `throw new CuNiError(expr)` - `CuNiError` is emitted once per program
 ///   (see gen_program), matching the shape `??`'s existing try/catch already
 ///   expects (its `catch` clause is untyped, so it catches any thrown value).
 ///   A still-`...` stub body emits a plain `throw new Error("not
@@ -28,11 +28,11 @@ use std::collections::HashMap;
 ///   so far. Elsewhere it emits a `null /* UNSUPPORTED */` marker.
 ///   Fallible-call unwraps become try/catch; opt-value unwraps become an
 ///   `=== null` check. Each unwrap gets a uniquely-numbered temp
-///   (`_u0`, `_u1`, ...) — unlike Python, JS's `const`/`let` throw a
+///   (`_u0`, `_u1`, ...) - unlike Python, JS's `const`/`let` throw a
 ///   SyntaxError on redeclaration in the same scope, so reusing one fixed
 ///   temp name (as a dynamically-scoped language could) isn't an option here.
 /// - `iface` has no JS equivalent (no interfaces/ABCs) and this backend
-///   doesn't force-fit one (e.g. via duck-typing checks or mixins) — an
+///   doesn't force-fit one (e.g. via duck-typing checks or mixins) - an
 ///   `iface` block emits only a comment naming it and its method
 ///   signatures; conformance (`typ X is Shape`) is likewise just a comment
 ///   on the generated class, entirely unenforced at runtime. This is a
@@ -43,7 +43,7 @@ use std::collections::HashMap;
 /// - `enum` (payload-free) -> `const Name = Object.freeze({Variant:
 ///   "Variant", ...})`. String tags (not integers) are used since JS has no
 ///   `iota` and strings read better in ad-hoc debugging/logging. `Name.Variant`
-///   needs no special-casing in `Field` codegen — it already matches CuNi's
+///   needs no special-casing in `Field` codegen - it already matches CuNi's
 ///   own `EnumName.Variant` access syntax verbatim, unlike Go (see
 ///   codegen_go.rs), where enum constants aren't nested under their type.
 /// - Backtick/`${}` interpolation -> JS template literals almost 1:1; text
@@ -53,7 +53,7 @@ use std::collections::HashMap;
 ///   rewrites it to `.append`): JS arrays already have a native `.push`, so
 ///   the generic call-codegen path handles it as-is.
 /// - CuNi type annotations (`int`, `str`, `list<T>`, `map<K,V>`, `opt<T>`,
-///   ...) are dropped entirely in emitted JS — vanilla JS has no static type
+///   ...) are dropped entirely in emitted JS - vanilla JS has no static type
 ///   syntax. Only the runtime-relevant "is this a list or a map" shape is
 ///   still tracked internally (same scope-tracked guess codegen_py.rs uses),
 ///   purely to decide `for`-loop desugaring.
@@ -63,11 +63,11 @@ use std::collections::HashMap;
 ///   lightweight scope-tracked guess codegen_py.rs uses, not real type
 ///   inference.
 /// - Equality (`==`/`!=`) emits JS's strict operators (`===`/`!==`) rather
-///   than the loose ones — idiomatic JS avoids `==`'s coercion surprises, and
+///   than the loose ones - idiomatic JS avoids `==`'s coercion surprises, and
 ///   nothing in CuNi's semantics depends on coercion.
 /// - `ext` target bodies for `js:` are spliced in raw. If the raw text
 ///   contains `await`, the wrapper function is emitted as `async` (a
-///   best-effort heuristic, not real analysis) — this mirrors the spec's own
+///   best-effort heuristic, not real analysis) - this mirrors the spec's own
 ///   `ext fetch` example, whose `js:` line uses `await fetch(...)`. That same
 ///   example (examples/ext-collision.cuni) originally surfaced a real gap when
 ///   actually run: an `ext` binding named `fetch` whose `js:` body also calls
@@ -77,22 +77,22 @@ use std::collections::HashMap;
 ///   shadows the global of the same name. This is now caught *before*
 ///   reaching this backend at all: `src/checks.rs::find_ext_collision`
 ///   refuses to compile (see `main.rs`) whenever an `ext` name matches a
-///   small, hand-picked list of JS globals it plausibly shadows — this
+///   small, hand-picked list of JS globals it plausibly shadows - this
 ///   backend itself still does no detection of its own, by design (see
 ///   module docs elsewhere: none of the toy backends do real refusal logic).
 ///   The Python backend has an analogous latent risk (e.g. `ext len` calling
 ///   Python's own `len` would hit the same self-recursion, just surfacing as
-///   `RecursionError` rather than a silent stack overflow) — `checks.rs`
+///   `RecursionError` rather than a silent stack overflow) - `checks.rs`
 ///   covers Python too. Go has no ambient globals of this kind, so nothing to
 ///   check there. This is orthogonal to `use math` (and any other imports an
 ///   `ext` body assumes) never actually being resolved by either toy
-///   backend — `ext` bindings are spliced as raw text, not analyzed, and
+///   backend - `ext` bindings are spliced as raw text, not analyzed, and
 ///   remain the CuNi author's responsibility per §9.
 /// - Top-level statements: CuNi allows top-level `ret` (e.g. inside a `??`
 ///   handler on a top-level `let`), which has no defined target. Like
 ///   codegen_py.rs, every top-level statement is collected and wrapped in an
 ///   implicit `function main() { ... }` called at the bottom (a plain named
-///   function + call, not an IIFE — mirrors codegen_py.rs's `main()` 1:1 and
+///   function + call, not an IIFE - mirrors codegen_py.rs's `main()` 1:1 and
 ///   gives a named frame in stack traces instead of `<anonymous>`).
 /// - `Index` (`base[index]`) does not distinguish map- from list-typed
 ///   bases the way `for`-loop desugaring does, so indexing into a `map<K,V>`
@@ -109,9 +109,9 @@ pub fn generate(program: &Program) -> String {
 enum VarKind {
     List,
     Map,
-    /// A `dec` value (BigInt, scaled 10⁴) — see docs/DECIMAL.md.
+    /// A `dec` value (BigInt, scaled 10⁴) - see docs/DECIMAL.md.
     Dec,
-    /// A `time` value (BigInt, unix epoch seconds, UTC) — see docs/TIME.md.
+    /// A `time` value (BigInt, unix epoch seconds, UTC) - see docs/TIME.md.
     /// A distinct tag from `Dec`: both are BigInt at runtime, so `say` and
     /// interpolation must be routed by the codegen, never by `typeof`.
     Time,
@@ -120,20 +120,20 @@ enum VarKind {
 
 struct FnInfo {
     fallible: bool,
-    /// True only for a `link`'s generated `<name>_remote` client stub — it's
+    /// True only for a `link`'s generated `<name>_remote` client stub - it's
     /// `async` (it `await`s `fetch`), so any direct caller needs `await` too
     /// (see `gen_binding`'s fallible-call branch) and must itself become
-    /// `async` (see `fn_needs_async`). Multi-hop propagation — a `def` that
-    /// calls another `def` that calls `<name>_remote` — is NOT handled; see
+    /// `async` (see `fn_needs_async`). Multi-hop propagation - a `def` that
+    /// calls another `def` that calls `<name>_remote` - is NOT handled; see
     /// module docs.
     is_async: bool,
 }
 
 struct Codegen {
     fn_info: HashMap<String, FnInfo>,
-    /// Declared `typ` names — constructors must emit `new T(...)` in JS.
+    /// Declared `typ` names - constructors must emit `new T(...)` in JS.
     typ_names: std::collections::HashSet<String>,
-    /// Field order per typ — for named-arg constructor reordering.
+    /// Field order per typ - for named-arg constructor reordering.
     typ_fields: HashMap<String, Vec<String>>,
     /// `def`s declared `-> dec`: calls to them are dec expressions.
     fn_dec_rets: std::collections::HashSet<String>,
@@ -169,7 +169,7 @@ impl Codegen {
                     if f.is_link {
                         // Always fallible (a network call can fail even when the
                         // local body can't) and always async (it awaits
-                        // `fetch`) — see FnInfo's docs.
+                        // `fetch`) - see FnInfo's docs.
                         fn_info.insert(
                             format!("{}_remote", f.name),
                             FnInfo {
@@ -202,7 +202,7 @@ impl Codegen {
 
     /// Whether `stmts` directly contains a `??`-unwrap of a call to an
     /// `is_async` function (only checked at the shallow statement-list level
-    /// matching where `??` is already supported, per module docs — recurses
+    /// matching where `??` is already supported, per module docs - recurses
     /// into `if`/`for`/`whl` bodies but not into nested function items).
     /// Determines whether the *enclosing* function/`main()` must itself be
     /// declared `async function` to legally use the `await` `gen_binding`
@@ -258,15 +258,15 @@ impl Codegen {
         // `String(x)`, not a bare `console.log(x)`: Node's console.log
         // colorizes non-string values (numbers, booleans, ...) with ANSI
         // codes whenever color output is enabled (a real-terminal stdout, or
-        // FORCE_COLOR set in the environment) — genuinely discovered via
+        // FORCE_COLOR set in the environment) - genuinely discovered via
         // tests/conformance.rs, whose `say(4)` output diverged from Python's
         // `print(4)`/Go's `fmt.Println(4)` specifically under FORCE_COLOR.
         // `String(x)` forces plain-text output unconditionally, matching
         // Python's `str()`- and Go's `%v`-driven `say` output on every value
-        // shape this backend emits — except booleans: CuNi's canonical bool
+        // shape this backend emits - except booleans: CuNi's canonical bool
         // spelling is Python's `True`/`False` (py/c/rs backends and the
         // interp all print that), so booleans are normalized here instead
-        // of JS's native `true`/`false` — and except BigInts: a `dec` is a
+        // of JS's native `true`/`false` - and except BigInts: a `dec` is a
         // scaled BigInt (docs/DECIMAL.md), so it renders via `_cuni_dec_str`
         // instead of `String(x)`, which would print the raw scaled integer.
         // No other CuNi value is a BigInt, so this changes nothing else.
@@ -326,7 +326,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "// A plain JS number is NOT exact (f64) — dec never touches Number.",
+            "// A plain JS number is NOT exact (f64) - dec never touches Number.",
         );
         self.line(0, "function _cuni_dec_str(v) {");
         self.line(1, "const neg = v < 0n;");
@@ -374,7 +374,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "// A plain JS number is NOT exact past 2^53 — time never touches Number,",
+            "// A plain JS number is NOT exact past 2^53 - time never touches Number,",
         );
         self.line(
             0,
@@ -421,8 +421,8 @@ impl Codegen {
             1,
             "// Strict ISO-8601 UTC -> BigInt epoch (docs/TIME.md §2, §5).",
         );
-        self.line(1, "// Bad input throws loudly — never a silent value.");
-        self.line(1, "const bad = () => { throw new Error(\"cuni: parse_time: bad ISO-8601 UTC timestamp — refused\"); };");
+        self.line(1, "// Bad input throws loudly - never a silent value.");
+        self.line(1, "const bad = () => { throw new Error(\"cuni: parse_time: bad ISO-8601 UTC timestamp - refused\"); };");
         self.line(1, "if (typeof s !== \"string\" || s.length !== 20) bad();");
         self.line(1, "if (s[4] !== \"-\" || s[7] !== \"-\" || s[10] !== \"T\" || s[13] !== \":\" || s[16] !== \":\" || s[19] !== \"Z\") bad();");
         self.line(1, "const dig = (i) => { const c = s.charCodeAt(i); if (c < 48 || c > 57) bad(); return BigInt(c - 48); };");
@@ -479,11 +479,11 @@ impl Codegen {
         );
         self.line(
             0,
-            "// arithmetic) BEFORE JSON.parse sees them — JSON.parse would",
+            "// arithmetic) BEFORE JSON.parse sees them - JSON.parse would",
         );
         self.line(0, "// silently round 9007199254740993 to 9007199254740992.");
         self.line(0, "function _cuni_json_int_value(tok) {");
-        self.line(1, "const bad = () => { throw new CuNiError(\"json.parse: number is not an integer in ±(2^53−1)\"); };");
+        self.line(1, "const bad = () => { throw new CuNiError(\"json.parse: number is not an integer in +/-(2^53-1)\"); };");
         self.line(1, "let t = tok, neg = false;");
         self.line(1, "if (t[0] === \"-\") { neg = true; t = t.slice(1); }");
         self.line(1, "let mant = t, exp = 0;");
@@ -543,7 +543,7 @@ impl Codegen {
         );
         self.line(
             1,
-            "// NOTE: no regex literals containing quotes here — the ingest",
+            "// NOTE: no regex literals containing quotes here - the ingest",
         );
         self.line(1, "// extractor is quote-aware but not regex-aware.");
         self.line(
@@ -576,7 +576,7 @@ impl Codegen {
         self.out.push('\n');
         self.line(0, "function _cuni_json_walk(v) {");
         self.line(1, "if (typeof v === \"number\") {");
-        self.line(2, "if (!Number.isInteger(v) || Math.abs(v) > 9007199254740991) throw new CuNiError(\"json.parse: number is not an integer in ±(2^53−1)\");");
+        self.line(2, "if (!Number.isInteger(v) || Math.abs(v) > 9007199254740991) throw new CuNiError(\"json.parse: number is not an integer in +/-(2^53-1)\");");
         self.line(2, "return v;");
         self.line(1, "}");
         self.line(
@@ -768,7 +768,7 @@ impl Codegen {
         self.out.push('\n');
         self.line(
             0,
-            "// Raised by `fail` — CuNi's explicit failure-signaling statement.",
+            "// Raised by `fail` - CuNi's explicit failure-signaling statement.",
         );
         self.line(0, "class CuNiError extends Error {}");
         self.out.push('\n');
@@ -777,7 +777,7 @@ impl Codegen {
         // has no enclosing function in CuNi's source, but `return` is a
         // syntax error outside a function in JS too. So every top-level
         // statement is collected and wrapped in an implicit `main()`, called
-        // at the bottom — see module docs.
+        // at the bottom - see module docs.
         let mut script_stmts: Vec<&Stmt> = Vec::new();
         let mut top_scope: HashMap<String, VarKind> = HashMap::new();
         for item in &program.items {
@@ -815,7 +815,7 @@ impl Codegen {
                 self.line(
                     0,
                     &format!(
-                        "// use {} — portable CuNi module, not resolved by this toy backend",
+                        "// use {} - portable CuNi module, not resolved by this toy backend",
                         u.name
                     ),
                 );
@@ -849,7 +849,7 @@ impl Codegen {
                 let impl_comment = t
                     .implements
                     .clone()
-                    .map(|b| format!("  // implements {} (unenforced in JS — see iface handling in codegen_js.rs)", b))
+                    .map(|b| format!("  // implements {} (unenforced in JS - see iface handling in codegen_js.rs)", b))
                     .unwrap_or_default();
                 self.line(0, &format!("class {} {{{}", t.name, impl_comment));
                 if t.fields.is_empty() {
@@ -870,7 +870,7 @@ impl Codegen {
                 self.line(0, "}");
             }
             Item::Iface(i) => {
-                self.line(0, &format!("// iface {} — JS has no interfaces/ABCs; conformance is structural/unenforced here", i.name));
+                self.line(0, &format!("// iface {} - JS has no interfaces/ABCs; conformance is structural/unenforced here", i.name));
                 for m in &i.methods {
                     let params = m
                         .params
@@ -934,7 +934,7 @@ impl Codegen {
     }
 
     /// `link Name(...) -> T [?] do ... end` (SPEC.md §19) additionally emits
-    /// a Node `http`-shaped handler `(req, res) => {...}` — mount it
+    /// a Node `http`-shaped handler `(req, res) => {...}` - mount it
     /// yourself (e.g. by checking `req.url`/`req.method` in your own
     /// `http.createServer` callback), per the ratified "codegen-only, no
     /// bundled runtime" decision (INTEROP_PROPOSAL.md item 6). Any error
@@ -978,8 +978,8 @@ impl Codegen {
     }
 
     /// The client side of the same `link`: always `async` (it awaits
-    /// `fetch`) and always effectively fallible — a network call can fail
-    /// even when the local logic can't — reusing `CuNiError`/`??` rather
+    /// `fetch`) and always effectively fallible - a network call can fail
+    /// even when the local logic can't - reusing `CuNiError`/`??` rather
     /// than inventing a second error channel for network failures
     /// specifically (see `FnInfo::is_async`'s docs for the async-coloring
     /// caveat this creates for direct callers).
@@ -1135,7 +1135,7 @@ impl Codegen {
             StmtKind::Todo => {
                 self.line(
                     indent,
-                    "throw new Error(\"...\"); // CuNi stub body (`...`) — not yet written",
+                    "throw new Error(\"...\"); // CuNi stub body (`...`) - not yet written",
                 );
             }
         }
@@ -1149,7 +1149,7 @@ impl Codegen {
 
     /// `let name = expr ?? do handler end` (or `mut`) is the only Unwrap
     /// position this toy backend supports (see module docs). `name` is only
-    /// bound on the success path — the handler is expected to diverge
+    /// bound on the success path - the handler is expected to diverge
     /// (`ret`), matching every example program written against the spec so
     /// far. `keyword` is `"const"` for `let` and `"let"` for `mut`.
     fn gen_binding(
@@ -1164,7 +1164,7 @@ impl Codegen {
             let is_fallible_call = matches!(&expr.kind, ExprKind::Call { callee, .. } if matches!(&callee.kind, ExprKind::Ident(fname) if self.fn_info.get(fname).map_or(false, |i| i.fallible))
             );
             // A `link`'s `<name>_remote` is always async (see FnInfo::is_async's
-            // docs) — needs `await` here, and the enclosing function/`main()`
+            // docs) - needs `await` here, and the enclosing function/`main()`
             // must itself be declared `async` (handled separately, at each
             // function's own declaration site, by `stmts_need_async`).
             let is_async_call = matches!(&expr.kind, ExprKind::Call { callee, .. } if matches!(&callee.kind, ExprKind::Ident(fname) if self.fn_info.get(fname).map_or(false, |i| i.is_async))
@@ -1203,10 +1203,10 @@ impl Codegen {
     fn gen_expr(&self, expr: &Expr, scope: &HashMap<String, VarKind>) -> String {
         match &expr.kind {
             ExprKind::Int(n) => n.to_string(),
-            // Scaled BigInt literal — the `n` suffix IS the dec tag, so no
+            // Scaled BigInt literal - the `n` suffix IS the dec tag, so no
             // f64 `Number` ever touches a dec (docs/DECIMAL.md §7).
             ExprKind::Dec(s) => format!("{s}n"),
-            // Epoch BigInt literal — the `n` suffix keeps it off f64 too
+            // Epoch BigInt literal - the `n` suffix keeps it off f64 too
             // (docs/TIME.md §7); `say`/interpolation route via _cuni_time_str.
             ExprKind::Time(e) => format!("{e}n"),
             ExprKind::Float(f) => f.to_string(),
@@ -1261,9 +1261,9 @@ impl Codegen {
                     .join(", ")
             ),
             ExprKind::Call { callee, args } => {
-                // A `time` must render canonically via `_cuni_time_str` —
+                // A `time` must render canonically via `_cuni_time_str` -
                 // never as its raw epoch BigInt, and never through `say`'s
-                // BigInt→dec branch (docs/TIME.md §4).
+                // BigInt->dec branch (docs/TIME.md §4).
                 if let ExprKind::Ident(n) = &callee.kind {
                     if n == "say"
                         && args.len() == 1
@@ -1304,7 +1304,7 @@ impl Codegen {
                     }
                 }
                 // `.len()` is a method call in CuNi but a property in JS
-                // (`.length`, no parens) — needs its own rewrite, unlike
+                // (`.length`, no parens) - needs its own rewrite, unlike
                 // `.push`, which already matches JS's own method shape.
                 if let ExprKind::Field { base, name } = &callee.kind {
                     // Wave-1 stdlib namespaces (docs/STDLIB.md).
@@ -1366,10 +1366,10 @@ impl Codegen {
                     }
                 }
                 // Named typ args: object literal style if we had that; JS classes use
-                // positional constructors — reorder is typeck's job only for
+                // positional constructors - reorder is typeck's job only for
                 // validation; here emit `new T({field: val, ...})` only if
                 // the class is generated to accept a bag. Our codegen uses
-                // positional fields, so map named → positional declaration order
+                // positional fields, so map named -> positional declaration order
                 // when we know field names from typ_fields if present.
                 let arg_list = if args.iter().all(|a| a.is_named()) && !args.is_empty() {
                     // Keep declaration order if typ_fields known; else name order
@@ -1405,7 +1405,7 @@ impl Codegen {
                         .collect::<Vec<_>>()
                         .join(", ")
                 };
-                // JS class constructors require `new` — bare `Circle(1.5)` throws.
+                // JS class constructors require `new` - bare `Circle(1.5)` throws.
                 if let ExprKind::Ident(tname) = &callee.kind {
                     if self.typ_names.contains(tname) {
                         return format!("new {}({})", tname, arg_list);
@@ -1437,9 +1437,9 @@ impl Codegen {
                     }
                 }
                 // `time` arithmetic (docs/TIME.md §3): epoch BigInts; the int
-                // (duration) side is lifted with BigInt() — a raw Number would
+                // (duration) side is lifted with BigInt() - a raw Number would
                 // throw on mixed BigInt/Number ops. The typeck proved the
-                // valid shapes (time±int, time−time, time comparisons).
+                // valid shapes (time+/-int, time-time, time comparisons).
                 if is_time_expr(lhs, scope, &self.fn_time_rets)
                     || is_time_expr(rhs, scope, &self.fn_time_rets)
                 {
@@ -1550,8 +1550,8 @@ fn is_dec_expr(
 }
 
 /// Best-effort `time` tracking for the JS backend: the int (duration) side
-/// of `time ± int` must be lifted with `BigInt()` (a raw Number would throw
-/// on mixed BigInt/Number ops), `time − time` must be wrapped in `Number()`
+/// of `time +/- int` must be lifted with `BigInt()` (a raw Number would throw
+/// on mixed BigInt/Number ops), `time - time` must be wrapped in `Number()`
 /// to come back as a CuNi int, and `say`/interpolation must route through
 /// `_cuni_time_str` (the prelude's `typeof bigint` branch is dec's). The
 /// typeck already proved time-ness; this just re-derives it from literals,
@@ -1595,13 +1595,13 @@ fn escape_template_text(t: &str) -> String {
 }
 
 /// `link`'s wire codec (SPEC.md §19): an `int` field is wire-encoded as a
-/// JSON *string*, not a number — see `codegen_py.rs`'s `py_wire_encode` docs
+/// JSON *string*, not a number - see `codegen_py.rs`'s `py_wire_encode` docs
 /// for the full rationale (JSON has no arbitrary-precision integer type).
 /// Decoding it back with `Number(...)` is the one place this specific
 /// concern bites hardest: JS's own `Number` is a float64 and silently loses
 /// precision above 2^53, so a `link` int field wider than that round-trips
 /// losslessly onto the wire (as a string) but NOT back into a JS `Number`
-/// here. This is a real, disclosed limitation, not a solved problem — using
+/// here. This is a real, disclosed limitation, not a solved problem - using
 /// `BigInt` instead would fix it but would make `link`-decoded ints a
 /// different runtime representation than every other CuNi `int` in this
 /// backend (which are plain `Number`s throughout), and BigInt/Number cannot

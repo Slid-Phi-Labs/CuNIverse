@@ -1,4 +1,4 @@
-//! Pascal backend — custom core-subset native seat (seat id `pas`).
+//! Pascal backend - custom core-subset native seat (seat id `pas`).
 //!
 //! Pascal is statically typed with mandatory declarations, so this seat is a
 //! custom emitter rather than a [`crate::codegen_core`] spec: it tracks every
@@ -43,35 +43,35 @@
 //! ```
 //!
 //! Semantics notes:
-//! - Integer `/` maps to Pascal's `div`, which truncates toward zero — CuNi
+//! - Integer `/` maps to Pascal's `div`, which truncates toward zero - CuNi
 //!   semantics, no helper needed. `%` maps to `cuni_mod(a, b) =
 //!   ((a mod b) + b) mod b`: Pascal's `mod` truncates like C, and the double
 //!   application yields Python-floor semantics (verified by hand for all sign
 //!   combinations).
-//! - Strings are `AnsiString` (dynamic length, exact — *not* `ShortString`,
+//! - Strings are `AnsiString` (dynamic length, exact - *not* `ShortString`,
 //!   which would silently truncate at 255 chars in FPC's default mode).
 //!   Concatenation is `+`. Literals escape `'` as `''`; control characters
 //!   become `#nn` (`'a'#10'b'`).
 //! - `say` is type-routed at emit time to `cuni_say_int` / `cuni_say_str` /
 //!   `cuni_say_bool` (`writeln` procedures). Booleans print `True`/`False`
 //!   (native `writeln(True)` would print `TRUE`).
-//! - Function results are assigned to the function name (`add := expr`) — the
+//! - Function results are assigned to the function name (`add := expr`) - the
 //!   portable convention that works in every Pascal mode (`Result` needs
 //!   Delphi/objfpc mode). Every `ret` is followed by `exit;`: without it, a
 //!   `ret` inside a branch would fall through to later statements.
 //! - Pascal value parameters are copies by default, so rebinding a parameter
-//!   never touches the caller — no Fortran-style refusal needed.
+//!   never touches the caller - no Fortran-style refusal needed.
 //! - A `forward;` declaration is emitted for every user function, so forward
 //!   references and mutual recursion compile.
 //! - Then/else bodies are always wrapped in `begin`/`end` (no dangling else,
 //!   and no semicolon is ever emitted between `end` and `else`).
 //! - Block-scoped rebinding (`let` of an already-visible name) is renamed
-//!   (`x__1`, …) so shadowing cannot collide in Pascal's flat scopes.
+//!   (`x__1`, ...) so shadowing cannot collide in Pascal's flat scopes.
 //! - `def main` is refused (case-insensitive clash with `program Main`), as is
 //!   any `def` starting with `cuni_` (helper collision). A top-level or bare
-//!   `ret` is refused — the main program block has no return slot.
+//!   `ret` is refused - the main program block has no return slot.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;
@@ -244,7 +244,7 @@ impl Emitter {
     /// Bind `name` to a fresh local. If the name is already visible *or* was
     /// ever declared in this unit (declarations hoist to the unit's `var`
     /// section, so a later same-name binding would collide), the emitted name
-    /// is renamed (`x__1`). A binding that collides only by case is refused —
+    /// is renamed (`x__1`). A binding that collides only by case is refused -
     /// Pascal would silently alias it.
     fn bind(&mut self, name: &str, ty: Ty) -> Result<String, String> {
         let reuse = self.lookup(name).is_some() || self.unit.declared.contains(name);
@@ -275,7 +275,7 @@ impl Emitter {
     }
 
     /// Bind a parameter: enters the scope (with rename on collision, e.g.
-    /// against the function name) but adds no local declaration — the
+    /// against the function name) but adds no local declaration - the
     /// parameter is declared in the function signature.
     fn bind_param(&mut self, name: &str, ty: Ty) -> Result<String, String> {
         let emitted = match self.lookup(name) {
@@ -395,7 +395,7 @@ impl Emitter {
                 Item::Ext(_) => return Err("ext: beyond core subset; refusing".into()),
             }
         }
-        // Second pass: function bodies (any order — signatures are complete).
+        // Second pass: function bodies (any order - signatures are complete).
         // The actual (possibly renamed) parameter lists are recorded so the
         // forward declarations carry exact signatures.
         let mut bodies: Vec<(String, Vec<(String, Ty)>, Ty, String)> = Vec::new();

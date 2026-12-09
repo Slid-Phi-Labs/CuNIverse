@@ -6,7 +6,7 @@
 //! `check_expr` never carried the ambient function context into the
 //! handler block. The checker now threads `fn_ctx` through, so `fail` in
 //! a handler is accepted exactly when the enclosing function is fallible
-//! (still refused at top level and in non-fallible functions — see
+//! (still refused at top level and in non-fallible functions - see
 //! `tests/typeck.rs`).
 //!
 //! Runtime semantics (SPEC.md §12): a `fail` in the handler propagates on

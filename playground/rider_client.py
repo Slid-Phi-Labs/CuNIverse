@@ -1,10 +1,10 @@
-"""Real Agent-Rider registration client (Studio → Rider cutover).
+"""Real Agent-Rider registration client (Studio -> Rider cutover).
 
 When CUNI_RIDER_URL is set (e.g. https://agentrider.fly.dev), publish will
 POST exactness-gated metadata **and** an explicit citizen_receipt to
 POST /api/v0/contracts on that host.
 
-Body shape (PASS only — refuse never pushes):
+Body shape (PASS only - refuse never pushes):
   {
     "meta": { ...publish meta... },
     "citizen_receipt": {
@@ -15,7 +15,7 @@ Body shape (PASS only — refuse never pushes):
   }
 
 Falls back gracefully if the remote is unreachable (local stub still runs).
-Fund path remains Rider settle / XPay — Studio/PCC never funds.
+Fund path remains Rider settle / XPay - Studio/PCC never funds.
 Never log ar_ / JWT values.
 """
 
@@ -83,7 +83,7 @@ def register_remote(
         # after Studio exactness gate, but guard anyway.
         return {
             "ok": False,
-            "error": "citizen_receipt_missing_or_not_pass — refuse remote push",
+            "error": "citizen_receipt_missing_or_not_pass - refuse remote push",
             "_url": f"{base}/api/v0/contracts",
         }
 

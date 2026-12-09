@@ -17,7 +17,7 @@ Content-Type: application/json
 Body: publish metadata (or `{ "meta": { ... } }`).
 
 Rules:
-- `exactness.passed` **must** be `true` → otherwise 400
+- `exactness.passed` **must** be `true` -> otherwise 400
 - Idempotent on `sourceHash`
 - Stores under Studio data volume `registered/`
 

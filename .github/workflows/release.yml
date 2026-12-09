@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # CuNi release matrix: on tag push v*, build the four release binaries,
-# package each as cuni-{version}-{target}.tar.gz (binary at archive root —
+# package each as cuni-{version}-{target}.tar.gz (binary at archive root -
 # this must match [package.metadata.binstall] pkg-url/bin-dir/pkg-fmt in
 # Cargo.toml), checksum, and attach everything to the GitHub release.
 name: release

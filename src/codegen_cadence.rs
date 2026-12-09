@@ -1,4 +1,4 @@
-//! Cadence contract backend — Flow Cadence writer.
+//! Cadence contract backend - Flow Cadence writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -7,10 +7,10 @@
 //! contract, public functions) that wraps it.
 //!
 //! Two artifacts, one law:
-//! - `generate_reference` — the standalone logic-core reference: Python,
+//! - `generate_reference` - the standalone logic-core reference: Python,
 //!   run with `python3`; its `main` driver prints the `say` outputs. This is
 //!   what the gate proves byte-identical to CuNi gold.
-//! - `generate_program` — the full Cadence contract: the pure logic as
+//! - `generate_program` - the full Cadence contract: the pure logic as
 //!   `access(self)` helpers (clearly delimited, nested inside the contract),
 //!   plus the `access(all)` public surface (also clearly delimited) that
 //!   requires the Flow/Cadence toolchain.
@@ -18,22 +18,22 @@
 //! Exactness notes:
 //! - CuNi `int` is Cadence `Int256`. Cadence integer `/` and `%` truncate
 //!   toward zero like CuNi's (re-verify on the Cadence toolchain before
-//!   deployment — see honest boundaries); division or modulo by zero is a
-//!   loud runtime error — never a value, never silent.
+//!   deployment - see honest boundaries); division or modulo by zero is a
+//!   loud runtime error - never a value, never silent.
 //! - CuNi `dec` is a scaled `Int256` (scale 10^4, docs/DECIMAL.md). This is
 //!   deliberately NOT Cadence's native `Fix64` (scale 10^8): CuNi proves the
 //!   semantics it was given, and a different fixed-point scale would be a
 //!   different proof. `a + b` / `a - b` on the scaled integers;
 //!   `a * b` lowers to `((a * b) / 10000)`; `a / b` lowers to
-//!   `((a * 10000) / b)` — truncation toward zero throughout; `%` on `dec`
+//!   `((a * 10000) / b)` - truncation toward zero throughout; `%` on `dec`
 //!   is refused (docs/DECIMAL.md §3). `dec_of_int` / `int_of_dec` lower to
 //!   `(n * 10000)` / `(d / 10000)`.
-//! - `say` becomes `log(...)` — the on-chain log. For `dec`, `log` shows the
+//! - `say` becomes `log(...)` - the on-chain log. For `dec`, `log` shows the
 //!   exact *scaled* integer (12499 for 1.2499); the canonical `1.2499`
 //!   rendering (docs/DECIMAL.md §6) is proven in the Python reference the
 //!   gate runs, not in the contract.
 //! - CuNi `snake_case` function names become Cadence `camelCase`
-//!   (`transfer_fee` → `transferFee`, logic helper `transferFeeImpl`);
+//!   (`transfer_fee` -> `transferFee`, logic helper `transferFeeImpl`);
 //!   collisions after conversion are refused rather than guessed.
 //! - v1 statements: `def`, `let`, `if`/`els`, `ret`, and `say` (plus bare
 //!   calls) as statements. `mut`, `=`, `for`, `whl`, `fail`, `...` are
@@ -44,7 +44,7 @@
 //!   mappings it cannot prove.
 //!
 //! Honest boundaries: the logic core is gate-proven via `generate_reference`
-//! (a Python rendering run with `python3` — no Cadence/Flow toolchain on the
+//! (a Python rendering run with `python3` - no Cadence/Flow toolchain on the
 //! check machine); the contract shell is NOT compiled here and nothing has
 //! executed on-chain. See `docs/ONCHAIN.md` for the full verification matrix.
 
@@ -91,7 +91,7 @@ const CADENCE_BUILTINS: &[&str] = &[
 /// Public entry point replaying the top-level `say` statements.
 const DRIVER_NAME: &str = "cuniDriver";
 
-/// `transfer_fee` → `transferFee` (Cadence convention is camelCase).
+/// `transfer_fee` -> `transferFee` (Cadence convention is camelCase).
 /// The first character of each `_`-separated part is case-normalized by
 /// position; the rest of each part keeps its case, so `transferFee` (one
 /// part) still maps to `transferFee` and collides honestly with
@@ -120,7 +120,7 @@ fn camel(name: &str) -> String {
     }
 }
 
-/// `cuni_demo` → `CuniDemo` (Cadence convention is PascalCase contracts).
+/// `cuni_demo` -> `CuniDemo` (Cadence convention is PascalCase contracts).
 fn pascal(name: &str) -> String {
     let c = camel(name);
     let mut chars = c.chars();
@@ -136,7 +136,7 @@ fn pascal(name: &str) -> String {
 
 // Cadence words a user identifier must not shadow: `self` (used for helper
 // calls), `log` (used for `say`), literals, and keywords. A colliding name
-// gets a `cuni` prefix (`self` → `cuniSelf`), applied uniformly at binding,
+// gets a `cuni` prefix (`self` -> `cuniSelf`), applied uniformly at binding,
 // use, and call-label sites.
 const CADENCE_RESERVED: &[&str] = &[
     "self", "log", "true", "false", "nil", "fun", "let", "var", "if", "else", "return", "contract",
@@ -192,7 +192,7 @@ pub fn generate_reference(program: &Program) -> Result<String, String> {
 /// toolchain.
 ///
 /// `mod_name` is the `cuni_<stem>` module name from the CLI; the Cadence
-/// contract is its PascalCase form (`cuni_demo` → `CuniDemo`).
+/// contract is its PascalCase form (`cuni_demo` -> `CuniDemo`).
 pub fn generate_program(program: &Program, mod_name: &str) -> Result<String, String> {
     let mut g = Codegen::new(program)?;
     g.gen_program(program, mod_name)?;
@@ -339,7 +339,7 @@ impl Codegen {
         self.line(0, "///");
         self.line(
             0,
-            "/// STRUCTURE — two delimited regions, one law (same logic or refuse):",
+            "/// STRUCTURE - two delimited regions, one law (same logic or refuse):",
         );
         self.line(
             0,
@@ -351,7 +351,7 @@ impl Codegen {
         );
         self.line(
             0,
-            "///   `Int256` scaled by 10^4 — deliberately NOT Cadence's native",
+            "///   `Int256` scaled by 10^4 - deliberately NOT Cadence's native",
         );
         self.line(
             0,
@@ -619,7 +619,7 @@ impl Codegen {
         }
     }
 
-    /// `say(x)` → `log(x);`; a bare call → `call;`. Anything else refuses.
+    /// `say(x)` -> `log(x);`; a bare call -> `call;`. Anything else refuses.
     fn effect_expr(&mut self, e: &Expr, scope: &HashMap<String, Kind>) -> Result<String, String> {
         if let ExprKind::Call { callee, args } = &e.kind {
             if matches!(&callee.kind, ExprKind::Ident(n) if n == "say") {
@@ -831,9 +831,9 @@ impl Codegen {
                     (Kind::Dec, Kind::Dec) => match op {
                         BinOp::Add => Ok(format!("({l} + {r})")),
                         BinOp::Sub => Ok(format!("({l} - {r})")),
-                        // docs/DECIMAL.md §3: trunc(a·b/10000) toward zero.
+                        // docs/DECIMAL.md §3: trunc(a|b/10000) toward zero.
                         BinOp::Mul => Ok(format!("(({l} * {r}) / {DEC_SCALE})")),
-                        // docs/DECIMAL.md §3: trunc(a·10000/b) toward zero.
+                        // docs/DECIMAL.md §3: trunc(a|10000/b) toward zero.
                         BinOp::Div => Ok(format!("(({l} * {DEC_SCALE}) / {r})")),
                         BinOp::Mod => {
                             Err("`%` is not defined on `dec` (docs/DECIMAL.md §3); refusing".into())
@@ -1263,7 +1263,7 @@ def int_of_dec(d):
         }
     }
 
-    /// `say(x)` → `print` with canonical rendering; a bare call → the call.
+    /// `say(x)` -> `print` with canonical rendering; a bare call -> the call.
     fn gen_effect(
         &mut self,
         indent: usize,

@@ -6,7 +6,7 @@
 //!     print byte-identical stdout equal to the golden decision trace.
 //!
 //! (b) NEGATIVE: run `promote.sh` on `refuse-me.cuni` (a front-end type
-//!     error — `cuni check` genuinely refuses it). Assert non-zero exit and
+//!     error - `cuni check` genuinely refuses it). Assert non-zero exit and
 //!     assert `released/` was NOT created.
 //!
 //! Both halves use a temp copy of the directory so `examples/` is never
@@ -75,7 +75,7 @@ fn promote(work: &WorkDir, source: &str) -> std::process::Output {
     // transient kernel ETXTBSY ("Text file busy") on tmpfs, because the
     // close() inside std::fs::copy defers its write-access release. Going
     // through bash execs /usr/bin/bash (never written) and only opens the
-    // script read-only. The script still runs for real — no mocked gate.
+    // script read-only. The script still runs for real - no mocked gate.
     Command::new("bash")
         .arg(work.path.join("promote.sh"))
         .arg(work.path.join(source))

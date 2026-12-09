@@ -1,4 +1,4 @@
-# CuNi Bank 0.1.0 — release notes
+# CuNi Bank 0.1.0 - release notes
 
 Arm of CuNi. Paste N, get X. Exactness or refuse.
 
@@ -9,7 +9,7 @@ Arm of CuNi. Paste N, get X. Exactness or refuse.
 PASS on ten catalog ids:
 
 py, go, js, ts, c, cpp, rs (native)
-rb, php, pl (catalog lowerings, python3 — same as `cuni check`)
+rb, php, pl (catalog lowerings, python3 - same as `cuni check`)
 
 `source_hash=bd4067ac5fd8b550`
 

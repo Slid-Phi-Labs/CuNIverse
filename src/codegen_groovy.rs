@@ -1,22 +1,22 @@
-//! Groovy backend — core-subset native seat over [`crate::codegen_core`].
+//! Groovy backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Emits a Groovy script: top-level statements run directly, `def` helpers
-//! (`cuni_say` with bool → `True`/`False`, `cuni_div`, `cuni_mod`), untyped
+//! (`cuni_say` with bool -> `True`/`False`, `cuni_div`, `cuni_mod`), untyped
 //! `def name(params)` functions, `println`, `while`. Refuses everything
 //! beyond the core subset (see codegen_core docs).
 //!
 //! Semantics notes (verified against the py seat, which is the gate's gold):
 //! - Groovy `/` on ints is BigDecimal division, so integer `/` goes through
-//!   `cuni_div` (`a.intdiv(b)`, truncated toward zero — CuNi semantics).
+//!   `cuni_div` (`a.intdiv(b)`, truncated toward zero - CuNi semantics).
 //! - Groovy `%` on ints is the truncated remainder, so every `%` goes through
 //!   `cuni_mod` (Python-floored `((a % b) + b) % b`; a zero divisor throws,
 //!   crashing the seat the way Python's `ZeroDivisionError` crashes the
-//!   gold — a run failure, never silent divergence).
+//!   gold - a run failure, never silent divergence).
 //! - `==` on Strings is `.equals` in Groovy (correct); `<` on Strings is
 //!   `compareTo` (same order as the py seat for the ASCII fixtures).
 //! - String literals escape `$`: Groovy `"..."` interpolates `$x`/`${...}`.
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::Program;

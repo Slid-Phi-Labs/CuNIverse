@@ -4,7 +4,7 @@
 //! `exec_if` restored `alive` to the pre-`if` value after the branches,
 //! ignoring the `returned` accumulator that `do_return` maintains. A
 //! `ret`/`fail` inside any `if` branch therefore never suppressed the
-//! code after the `if` — guarded `say`s fired on both the taken branch
+//! code after the `if` - guarded `say`s fired on both the taken branch
 //! and the fallthrough path, while every other seat ran only the branch.
 //!
 //! These tests are black-box: emit the fixture to `sql` and `py`, run
@@ -147,7 +147,7 @@ end
 
 /// A `fail` inside an `if` branch in a fallible function aborts the
 /// rest of the function body on the sql seat too (previously it did
-/// not — the same missing `returned` fold).
+/// not - the same missing `returned` fold).
 #[test]
 fn fail_inside_if_aborts_fallible_function() {
     assert_sql_matches_py(

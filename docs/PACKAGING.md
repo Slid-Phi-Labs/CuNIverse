@@ -36,7 +36,7 @@ curl -sL https://github.com/ceedot-rock/cuni/releases/download/v0.10.0/cuni-0.10
 ```bash
 git clone https://github.com/ceedot-rock/cuni.git && cd cuni
 cargo build --release
-# → target/release/cuni
+# -> target/release/cuni
 ```
 
 Helper: [`packaging/scripts/build-release-assets.sh`](../packaging/scripts/build-release-assets.sh) `0.10.0`
@@ -68,7 +68,7 @@ Each tarball contains a single `cuni` binary at the root.
 
 ## Homebrew
 
-Formula: [`packaging/homebrew/cuni.rb`](../packaging/homebrew/cuni.rb) — points at the **v0.10.0** release tarballs, with SHA-256 values taken from the release `CHECKSUMS.txt`.
+Formula: [`packaging/homebrew/cuni.rb`](../packaging/homebrew/cuni.rb) - points at the **v0.10.0** release tarballs, with SHA-256 values taken from the release `CHECKSUMS.txt`.
 
 ```bash
 brew install --build-from-source ./packaging/homebrew/cuni.rb

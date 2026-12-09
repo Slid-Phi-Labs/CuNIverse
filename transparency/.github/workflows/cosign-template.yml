@@ -1,11 +1,11 @@
-# INSTALL TARGET: ceedot-rock/cuni/.github/workflows/ — not active here.
+# INSTALL TARGET: ceedot-rock/cuni/.github/workflows/ - not active here.
 #
 # This is a reusable workflow TEMPLATE for keyless Sigstore/cosign signing of
 # CuNi release artifacts. It belongs in the `ceedot-rock/cuni` repo, invoked
 # from that repo's release workflow. It is stored in `cuni-transparency` (this
 # repo) only so the signing plan and the template live next to each other.
 #
-# Status: PLANNED — see docs/RELEASE-SIGNING.md. Not yet installed in cuni.
+# Status: PLANNED - see docs/RELEASE-SIGNING.md. Not yet installed in cuni.
 #
 # Usage from ceedot-rock/cuni/.github/workflows/release.yml:
 #
@@ -30,7 +30,7 @@ on:
         required: true
         type: string
       tag:
-        description: 'Release tag (e.g. v0.10.0) — used only for logging'
+        description: 'Release tag (e.g. v0.10.0) - used only for logging'
         required: true
         type: string
       cosign-version:
@@ -40,7 +40,7 @@ on:
         type: string
 
 permissions:
-  id-token: write   # keyless signing via GitHub OIDC — do not remove
+  id-token: write   # keyless signing via GitHub OIDC - do not remove
   contents: write   # upload signature bundles to the release
 
 jobs:

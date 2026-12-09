@@ -36,7 +36,7 @@ refusal, not a warning.
 ## Minimal example
 
 ```cuni
-// dice.cuni — deterministic roll, same result on all 53 seats
+// dice.cuni - deterministic roll, same result on all 53 seats
 fn roll(seed: u64) -> u64 {
     let state = (seed * 1103515245 + 12345) % 2147483648;
     (state % 6) + 1
@@ -45,7 +45,7 @@ fn roll(seed: u64) -> u64 {
 
 ```bash
 cuni check dice.cuni
-# PASS on all runnable seats — or it refuses
+# PASS on all runnable seats - or it refuses
 ```
 
 ## Links

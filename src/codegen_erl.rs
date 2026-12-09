@@ -1,12 +1,12 @@
-//! Erlang backend — handwritten native seat (escript).
+//! Erlang backend - handwritten native seat (escript).
 //!
 //! Emits real Erlang: `main/1` entry plus one function per `def`,
-//! `cuni_say/2` helper (bool → `True`/`False`), `div` for truncating int
+//! `cuni_say/2` helper (bool -> `True`/`False`), `div` for truncating int
 //! division (CuNi), `cuni_mod/2` (Erlang's `rem` truncates like C; CuNi
 //! wants Python-floored `%`). Erlang integers are arbitrary precision,
 //! matching CuNi. Single-assignment is handled by honest SSA (fresh `V<n>`
 //! per binding); `while` + mutated state becomes a self-recursive `fun`
-//! threading the mutated variables as parameters — an exact desugar, not
+//! threading the mutated variables as parameters - an exact desugar, not
 //! approximation. Early `ret` inside a `while` body cannot be threaded
 //! through the loop honestly, so it is refused. The `%%!` header line is
 //! required for `escript` to accept the file in this environment. Refuses
@@ -49,7 +49,7 @@ fn erl_str(s: &str) -> String {
     r
 }
 
-/// Normalized owned statement — same shape as the Clojure/Elixir seats.
+/// Normalized owned statement - same shape as the Clojure/Elixir seats.
 #[derive(Clone)]
 enum S<'a> {
     Let {

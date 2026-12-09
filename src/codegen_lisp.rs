@@ -1,7 +1,7 @@
-//! Common Lisp seat (SBCL) — CuNi core subset via a custom emitter.
+//! Common Lisp seat (SBCL) - CuNi core subset via a custom emitter.
 //!
 //! Why custom instead of [`crate::codegen_core`]: the tempting core mapping
-//! (`let` → `(defvar x e)`, assign → `(setf x e)`) is a lie for functions.
+//! (`let` -> `(defvar x e)`, assign -> `(setf x e)`) is a lie for functions.
 //! `defvar` inside a `defun` creates a *global* special variable, so a
 //! recursive function whose locals are live across the recursive call
 //! computes the wrong answer:
@@ -9,21 +9,21 @@
 //! ```lisp
 //! ;; def f(n: int) -> int { let t = n * 10; if n <= 0 { ret t }
 //! ;;                        let r = f(n - 1); ret t + r }
-//! ;; with defvar-globals: (f 1) → t is clobbered to 0 by the inner call,
-//! ;; returns 0 instead of 10. Silent wrong stdout — refused by this seat.
+//! ;; with defvar-globals: (f 1) -> t is clobbered to 0 by the inner call,
+//! ;; returns 0 instead of 10. Silent wrong stdout - refused by this seat.
 //! ```
 //!
-//! So this backend uses real lexical scope: `let`/`mut` → `(let ((x e)) …)`
+//! So this backend uses real lexical scope: `let`/`mut` -> `(let ((x e)) ...)`
 //! wrapping the rest of the sequence (CL `let` bindings are `setf`-able, so
-//! `mut` needs nothing fancier), assignment → `(setf x e)`, `while` → the
-//! `loop` macro's `while`, and `ret` → `(return-from cuni-ret e)` inside a
-//! `(block cuni-ret …)` per `defun` (early returns propagate honestly through
-//! `if`/`loop` nesting; top-level statements run inside `(block cuni-top …)`).
+//! `mut` needs nothing fancier), assignment -> `(setf x e)`, `while` -> the
+//! `loop` macro's `while`, and `ret` -> `(return-from cuni-ret e)` inside a
+//! `(block cuni-ret ...)` per `defun` (early returns propagate honestly through
+//! `if`/`loop` nesting; top-level statements run inside `(block cuni-top ...)`).
 //!
 //! ## Arithmetic
-//! CL `/` on integers yields a ratio — CuNi `/` truncates toward zero, so it
+//! CL `/` on integers yields a ratio - CuNi `/` truncates toward zero, so it
 //! goes through `(truncate a b)`. CL `mod` *is* floored like Python
-//! (`(mod -7 2) → 1`), so `%` maps directly. `say(true)` prints `True` via
+//! (`(mod -7 2) -> 1`), so `%` maps directly. `say(true)` prints `True` via
 //! an explicit branch (`t`/`nil` are CL's booleans, not CuNi's spellings).
 //!
 //! Refuses everything beyond the core subset (see `codegen_core` docs), plus
@@ -245,12 +245,12 @@ impl Emitter {
     }
 
     /// Compile a statement list. `let`/`mut` wrap the *rest* of the sequence
-    /// in `(let ((x e)) …)` — each one opens a paren that is closed when the
+    /// in `(let ((x e)) ...)` - each one opens a paren that is closed when the
     /// sequence ends (or when a `ret` truncates it); everything else emits as
-    /// a sibling form. `block` names the enclosing `(block …)` that `ret`
+    /// a sibling form. `block` names the enclosing `(block ...)` that `ret`
     /// returns from.
     fn gen_seq(&mut self, stmts: &[&Stmt], block: &str) -> Result<(), String> {
-        // How many `(let …)` forms this call opened and must close.
+        // How many `(let ...)` forms this call opened and must close.
         let mut opened = 0usize;
         for s in stmts {
             match &s.kind {
@@ -455,12 +455,12 @@ impl Emitter {
                         format!("(* {l} {r})", l = l, r = r)
                     }
                     // CL `/` on integers yields a ratio; `truncate` truncates
-                    // toward zero — CuNi `/` semantics.
+                    // toward zero - CuNi `/` semantics.
                     BinOp::Div => {
                         self.require_ints(lt, rt, "/")?;
                         format!("(truncate {l} {r})", l = l, r = r)
                     }
-                    // CL `mod` is floored, like Python — CuNi `%` semantics.
+                    // CL `mod` is floored, like Python - CuNi `%` semantics.
                     BinOp::Mod => {
                         self.require_ints(lt, rt, "%")?;
                         format!("(mod {l} {r})", l = l, r = r)

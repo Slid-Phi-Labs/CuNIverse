@@ -1,4 +1,4 @@
-//! In-process CuNi runner. Smallest path: parse → typeck → evaluate.
+//! In-process CuNi runner. Smallest path: parse -> typeck -> evaluate.
 //! No emit, no subprocess. `cuni check` remains the exactness proof.
 
 use crate::ast::*;
@@ -8,7 +8,7 @@ use std::collections::HashMap;
 enum Val {
     Int(i64),
     Float(f64),
-    /// `dec`: scaled integer, scale 10⁴ (docs/DECIMAL.md). i128 — the
+    /// `dec`: scaled integer, scale 10⁴ (docs/DECIMAL.md). i128 - the
     /// interpreter is a wide seat; checked ops refuse on true overflow.
     Dec(i128),
     /// `time`: int64 unix epoch seconds, UTC (docs/TIME.md). The
@@ -287,11 +287,11 @@ impl<'a> Vm<'a> {
                         Val::Float(f) => Val::Float(-f),
                         Val::Dec(d) => Val::Dec(
                             d.checked_neg()
-                                .ok_or("cuni: dec negation overflow — refused")?,
+                                .ok_or("cuni: dec negation overflow - refused")?,
                         ),
                         Val::Time(t) => Val::Time(
                             t.checked_neg()
-                                .ok_or("cuni: time negation overflow — refused")?,
+                                .ok_or("cuni: time negation overflow - refused")?,
                         ),
                         _ => return Err("negation needs a number".into()),
                     },
@@ -353,7 +353,7 @@ impl<'a> Vm<'a> {
     ) -> Result<Result<Val, Flow>, String> {
         if let ExprKind::Field { base, name } = &callee.kind {
             // Wave-1 stdlib namespaces (`json`, `time`): reserved, so the
-            // base is never a variable — dispatch without evaluating it.
+            // base is never a variable - dispatch without evaluating it.
             if let ExprKind::Ident(ns) = &base.kind {
                 if ns == "json" || ns == "time" {
                     let av: Vec<Val> = args
@@ -418,7 +418,7 @@ impl<'a> Vm<'a> {
                     // Truncation toward zero (docs/DECIMAL.md §5).
                     let q = d / crate::ast::DEC_SCALE;
                     let n: i64 = q.try_into().map_err(|_| {
-                        "cuni: int_of_dec result out of int range — refused".to_string()
+                        "cuni: int_of_dec result out of int range - refused".to_string()
                     })?;
                     return Ok(Ok(Val::Int(n)));
                 }
@@ -442,7 +442,7 @@ impl<'a> Vm<'a> {
                     };
                     return match t.checked_add(s) {
                         Some(e) => Ok(Ok(Val::Time(e))),
-                        None => Err("cuni: add_seconds overflow — refused".into()),
+                        None => Err("cuni: add_seconds overflow - refused".into()),
                     };
                 }
                 "days_between" => {
@@ -454,7 +454,7 @@ impl<'a> Vm<'a> {
                     // truncates natively.
                     return match a.checked_sub(b) {
                         Some(d) => Ok(Ok(Val::Int(d / 86400))),
-                        None => Err("cuni: days_between overflow — refused".into()),
+                        None => Err("cuni: days_between overflow - refused".into()),
                     };
                 }
                 // Wave-1 stdlib (docs/STDLIB.md §4).
@@ -730,7 +730,7 @@ fn method(name: &str, b: Val, args: &[Val]) -> Result<Val, String> {
 }
 
 fn bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
-    // `dec` is a closed world (docs/DECIMAL.md §3–5): both operands dec, or
+    // `dec` is a closed world (docs/DECIMAL.md §3-5): both operands dec, or
     // neither. The typeck already refused mixes; this is defense in depth.
     if matches!(l, Val::Dec(_)) || matches!(r, Val::Dec(_)) {
         return dec_bin(op, l, r);
@@ -787,7 +787,7 @@ fn bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
 fn dec_bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
     let (Val::Dec(a), Val::Dec(b)) = (l, r) else {
         return Err(
-            "cannot mix `dec` with a non-dec value — convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`"
+            "cannot mix `dec` with a non-dec value - convert explicitly: `dec_of_int(n)` / `int_of_dec(d)`"
                 .into(),
         );
     };
@@ -795,16 +795,16 @@ fn dec_bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
     match op {
         BinOp::Add => Ok(Val::Dec(
             a.checked_add(b)
-                .ok_or("cuni: dec addition overflow — refused")?,
+                .ok_or("cuni: dec addition overflow - refused")?,
         )),
         BinOp::Sub => Ok(Val::Dec(
             a.checked_sub(b)
-                .ok_or("cuni: dec subtraction overflow — refused")?,
+                .ok_or("cuni: dec subtraction overflow - refused")?,
         )),
         BinOp::Mul => {
             let p = a
                 .checked_mul(b)
-                .ok_or("cuni: dec multiplication overflow — refused")?;
+                .ok_or("cuni: dec multiplication overflow - refused")?;
             Ok(Val::Dec(p / S))
         }
         BinOp::Div => {
@@ -813,10 +813,10 @@ fn dec_bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
             }
             let p = a
                 .checked_mul(S)
-                .ok_or("cuni: dec division intermediate overflow — refused")?;
+                .ok_or("cuni: dec division intermediate overflow - refused")?;
             Ok(Val::Dec(p / b))
         }
-        BinOp::Mod => Err("`%` is not defined on `dec` — refusing".into()),
+        BinOp::Mod => Err("`%` is not defined on `dec` - refusing".into()),
         BinOp::Eq => Ok(Val::Bool(a == b)),
         BinOp::Ne => Ok(Val::Bool(a != b)),
         BinOp::Lt => Ok(Val::Bool(a < b)),
@@ -829,35 +829,35 @@ fn dec_bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
 
 /// Exact `time` arithmetic on int64 epoch seconds (docs/TIME.md §3).
 /// `time` is a closed world like `dec`: the typeck proved the valid
-/// shapes (`time ± int`, `time - time`, `time` comparisons); anything else
-/// is a loud refusal. `duration` is plain `int` seconds — there is no
+/// shapes (`time +/- int`, `time - time`, `time` comparisons); anything else
+/// is a loud refusal. `duration` is plain `int` seconds - there is no
 /// implicit time<->int conversion.
 fn time_bin(op: BinOp, l: Val, r: Val) -> Result<Val, String> {
     let mix_err = || {
-        "cannot mix `time` with a non-`time`/`int` value — durations are plain `int` seconds; `parse_time(s)` turns an ISO-8601 string into a time (docs/TIME.md §5)"
+        "cannot mix `time` with a non-`time`/`int` value - durations are plain `int` seconds; `parse_time(s)` turns an ISO-8601 string into a time (docs/TIME.md §5)"
             .to_string()
     };
     match op {
         BinOp::Add => match (l, r) {
             (Val::Time(t), Val::Int(s)) | (Val::Int(s), Val::Time(t)) => Ok(Val::Time(
                 t.checked_add(s)
-                    .ok_or("cuni: time addition overflow — refused")?,
+                    .ok_or("cuni: time addition overflow - refused")?,
             )),
             _ => Err(mix_err()),
         },
         BinOp::Sub => match (l, r) {
             (Val::Time(t), Val::Int(s)) => Ok(Val::Time(
                 t.checked_sub(s)
-                    .ok_or("cuni: time subtraction overflow — refused")?,
+                    .ok_or("cuni: time subtraction overflow - refused")?,
             )),
             (Val::Time(a), Val::Time(b)) => Ok(Val::Int(
                 a.checked_sub(b)
-                    .ok_or("cuni: time difference overflow — refused")?,
+                    .ok_or("cuni: time difference overflow - refused")?,
             )),
             _ => Err(mix_err()),
         },
         BinOp::Mul | BinOp::Div | BinOp::Mod => Err(
-            "arithmetic `*`/`/`/`%` is not defined on `time` — refusing (docs/TIME.md §3)".into(),
+            "arithmetic `*`/`/`/`%` is not defined on `time` - refusing (docs/TIME.md §3)".into(),
         ),
         BinOp::Eq => match (l, r) {
             (Val::Time(a), Val::Time(b)) => Ok(Val::Bool(a == b)),
@@ -938,11 +938,11 @@ fn cmp(l: &Val, r: &Val) -> Result<i32, String> {
 
 // ============================================================================
 // Wave-1 stdlib (docs/STDLIB.md): JSON, time, SHA-256.
-// This interpreter is the reference seat — every native seat implements the
+// This interpreter is the reference seat - every native seat implements the
 // same algorithms, and the gate requires byte-identical stdout.
 // ============================================================================
 
-/// Largest/smallest JSON integer: ±(2^53 − 1), the safe-integer range.
+/// Largest/smallest JSON integer: +/-(2^53 - 1), the safe-integer range.
 const JSON_INT_MAX: i64 = 9_007_199_254_740_991;
 const JSON_INT_MIN: i64 = -9_007_199_254_740_991;
 
@@ -1163,7 +1163,7 @@ impl<'a> JParser<'a> {
 }
 
 /// The spec's value-based integer rule (docs/STDLIB.md §1.1): accept iff the
-/// number's exact value is an integer in ±(2^53−1).
+/// number's exact value is an integer in +/-(2^53-1).
 fn json_number(tok: &str) -> Result<i64, String> {
     let bad = || "json.parse: bad number".to_string();
     let t = tok.as_bytes();
@@ -1222,9 +1222,9 @@ fn json_number(tok: &str) -> Result<i64, String> {
     if i != t.len() {
         return Err(bad());
     }
-    let refuse = || "json.parse: number is not an integer in ±(2^53−1)".to_string();
+    let refuse = || "json.parse: number is not an integer in +/-(2^53-1)".to_string();
     // Significant digits (leading zeros stripped; all-zeros -> 0).
-    // Mantissa only — exponent digits must NOT feed `d`.
+    // Mantissa only - exponent digits must NOT feed `d`.
     let digits: Vec<u8> = t[..mant_end_before_exp]
         .iter()
         .filter(|c| c.is_ascii_digit())

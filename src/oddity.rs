@@ -1,6 +1,6 @@
 //! Oddity-matrix hard-fail diagnostics (Universal AST v0 §3).
 //!
-//! Exactness refuse is sacred — there is **no approximate mode**. These helpers
+//! Exactness refuse is sacred - there is **no approximate mode**. These helpers
 //! label refuse messages with the matrix row so Rider/Studio surfaces can cite
 //! the category instead of a generic lex/parse error.
 //!
@@ -9,7 +9,7 @@
 /// Format a labeled oddity hard-fail with a concrete fix-it.
 pub fn refuse(category: &str, detail: &str, fix_it: &str) -> String {
     format!(
-        "oddity hard-fail [{category}]: {detail} — fix-it: {fix_it} (docs/UNIVERSAL_AST_V0.md §3; no approximate mode)"
+        "oddity hard-fail [{category}]: {detail} - fix-it: {fix_it} (docs/UNIVERSAL_AST_V0.md §3; no approximate mode)"
     )
 }
 
@@ -20,7 +20,7 @@ pub const OWNERSHIP: &str = "ownership";
 pub const PROTOTYPES: &str = "prototypes";
 
 /// Portable-core idents that must hard-fail (not map) when they appear as names
-/// or expression primaries. Absence from the grammar is not enough — alien
+/// or expression primaries. Absence from the grammar is not enough - alien
 /// source can still spell them as `Ident` tokens.
 pub fn async_oddity_ident(name: &str) -> bool {
     matches!(name, "async" | "await" | "spawn")

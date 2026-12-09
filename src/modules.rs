@@ -18,12 +18,12 @@ pub struct ModuleError {
 /// each module once), then the original file's non-`use` items.
 ///
 /// v0.1 scope (SPEC.md §9): one file per module name, same-directory style
-/// lookup only — no package paths, no re-export sugar, no selective imports.
+/// lookup only - no package paths, no re-export sugar, no selective imports.
 /// Cycles are refused. Missing modules are refused (compile-or-refuse).
 pub fn resolve_uses(program: Program, source_path: &Path) -> Result<Program, ModuleError> {
     let mut seen = HashSet::new();
     // The root file itself is "seen" so a submodule can't `use` back into it
-    // under a different name pointing at the same path — we key on canonical
+    // under a different name pointing at the same path - we key on canonical
     // paths where possible, else the path as given.
     let root_key = path_key(source_path);
     seen.insert(root_key);
@@ -34,7 +34,7 @@ pub fn resolve_uses(program: Program, source_path: &Path) -> Result<Program, Mod
     for item in program.items {
         match item {
             Item::Use(u) => {
-                // Span is root-source-relative — check.rs line_cols against the root file.
+                // Span is root-source-relative - check.rs line_cols against the root file.
                 load_module(
                     &u.name,
                     Some(u.name_span),
@@ -67,12 +67,12 @@ fn load_module(
     let path = from_dir.join(format!("{}.cuni", name));
     let key = path_key(&path);
     if seen.contains(&key) {
-        // Already loaded (diamond import) — skip, don't re-merge items.
+        // Already loaded (diamond import) - skip, don't re-merge items.
         // A true cycle where A uses B uses A is also caught: A is in `seen`
         // before its body is expanded, so B's use of A hits this branch and
         // silently skips rather than looping. That's safe (A's items are
         // already being collected) but means mutual recursion across files
-        // is fine only if both files are eventually reached from the root —
+        // is fine only if both files are eventually reached from the root -
         // which they are, from whichever is used first.
         if !path.exists() && !fs::canonicalize(&path).is_ok() {
             // seen via a previous failed? shouldn't happen
@@ -82,7 +82,7 @@ fn load_module(
     if !path.is_file() {
         return Err(ModuleError {
             message: format!(
-                "cannot resolve `use {}` — expected file `{}` next to the importing source (SPEC.md §9)",
+                "cannot resolve `use {}` - expected file `{}` next to the importing source (SPEC.md §9)",
                 name,
                 path.display()
             ),

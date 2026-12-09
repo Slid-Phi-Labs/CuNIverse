@@ -66,7 +66,7 @@ This is the product: the refusal *is* the guarantee.
 ## The 53-entry catalog
 
 `cuni check` without `--only` runs the full catalog: 53 language ids.
-45 native seats — each with a real emitter run through that language's own
+45 native seats - each with a real emitter run through that language's own
 toolchain. The remaining 8 emit Python under a language-specific file
 extension and run under `python3`, so every seat's stdout can actually be
 compared. List them:
@@ -95,7 +95,7 @@ cuni hello.cuni --emit sol hello.sol
 
 Produces a real contract (`contract CuniContract`) whose `run()` function
 emits the program's output as Solidity events (`LogString`, `LogInt`).
-Compile and deploy it with `solc` like any other contract — the same
+Compile and deploy it with `solc` like any other contract - the same
 source that passes `cuni check` on every other seat.
 
 ## Toolchains you need per seat
@@ -112,12 +112,12 @@ source that passes `cuni check` on every other seat.
 | sol | `solc` (emit works without it; compiling needs it) |
 
 If a toolchain is missing, `cuni check` tells you which seat failed and
-why — use `--only` to gate just the seats you have.
+why - use `--only` to gate just the seats you have.
 
 **Windows:** native compile seats need MinGW / LLVM-MinGW `gcc` on `PATH` (MSVC `link.exe` alone is not enough). See [`WINDOWS_EXEC.md`](WINDOWS_EXEC.md).
 
 ## Next steps
 
-- `cuni run hello.cuni` — evaluate in-process (quick, but not a substitute for `check`)
-- `cuni ingest program.py -o program.cuni` — bring an existing Python/Go/JS program into CuNi, or refuse
+- `cuni run hello.cuni` - evaluate in-process (quick, but not a substitute for `check`)
+- `cuni ingest program.py -o program.cuni` - bring an existing Python/Go/JS program into CuNi, or refuse
 - Read `SPEC.md` for the full language reference

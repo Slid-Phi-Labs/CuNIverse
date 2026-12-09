@@ -1,10 +1,10 @@
-//! `cuni audit` — the Financial Division's proof-of-compliance command.
+//! `cuni audit` - the Financial Division's proof-of-compliance command.
 //!
 //! An auditor (or regulator, or bank) states a financial law once as
 //! `.cuni`. The gold gate proves the law itself is exact across the money
 //! seats; a foreign implementation (the bank's Java, the auditor's Python)
 //! then runs, and its stdout must be byte-identical to gold. Either both
-//! hold and the verdict is PASS, or the receipt says REFUSE — a failed gate
+//! hold and the verdict is PASS, or the receipt says REFUSE - a failed gate
 //! always emits a REFUSE receipt, never a pass.
 //!
 //! The receipt is a signed JSON document: hashes of law, impl, and gold
@@ -21,7 +21,7 @@ use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Seats the gold gate runs for financial laws: the money seats. `py` is
-/// mandatory — the gold stdout is defined as the py seat's stdout
+/// mandatory - the gold stdout is defined as the py seat's stdout
 /// (`check::gold_stdout`).
 pub const GOLD_SEATS: &[&str] = &["py", "rs", "go", "java", "sql"];
 
@@ -33,7 +33,7 @@ pub struct GoldGate {
 }
 
 /// A failed gold gate: why, plus the seats that did manage to run (may be
-/// empty). A failed gate still emits a REFUSE receipt — never a pass.
+/// empty). A failed gate still emits a REFUSE receipt - never a pass.
 #[derive(Debug, Clone)]
 pub struct GoldGateError {
     pub reason: String,
@@ -96,7 +96,7 @@ fn unhex(s: &str) -> Result<Vec<u8>, String> {
 }
 
 /// UTC timestamp as ISO-8601 `YYYY-MM-DDTHH:MM:SSZ`, computed from
-/// `SystemTime` with a civil-from-days conversion (Hinnant's algorithm —
+/// `SystemTime` with a civil-from-days conversion (Hinnant's algorithm -
 /// the same one the `time` seat uses to print instants). No time crate.
 pub fn utc_timestamp() -> String {
     let secs = SystemTime::now()
@@ -148,7 +148,7 @@ pub fn canonical_receipt_bytes(receipt: &Receipt) -> Vec<u8> {
 ///
 /// Writes `<name>.key` (raw 32 secret bytes, mode 600) and `<name>.pub`
 /// (64-char lowercase hex of the public key) into `dir`. Refuses to
-/// overwrite existing key files — key material is never silently replaced.
+/// overwrite existing key files - key material is never silently replaced.
 pub fn gen_keypair(name: &str, dir: &Path) -> Result<(PathBuf, PathBuf), String> {
     if name.is_empty() {
         return Err("key name must not be empty".into());
@@ -214,10 +214,10 @@ pub fn sign_receipt(receipt: &mut Receipt, signing: &SigningKey) {
 
 /// Re-verify a receipt from its JSON bytes.
 ///
-/// - `Ok(true)` — a signature is present and verifies against `signer_pubkey`.
-/// - `Ok(false)` — the receipt is unsigned (no signature fields); the
+/// - `Ok(true)` - a signature is present and verifies against `signer_pubkey`.
+/// - `Ok(false)` - the receipt is unsigned (no signature fields); the
 ///   hashes and verdict stand on their own.
-/// - `Err(_)` — a signature is present but invalid, malformed, or the
+/// - `Err(_)` - a signature is present but invalid, malformed, or the
 ///   pubkey/signature pair is inconsistent. Tampering fails here.
 pub fn verify_receipt(json: &str) -> Result<bool, String> {
     let receipt: Receipt =
@@ -245,7 +245,7 @@ pub fn verify_receipt(json: &str) -> Result<bool, String> {
             verifying
                 .verify(&canonical_receipt_bytes(&receipt), &sig)
                 .map(|()| true)
-                .map_err(|_| "signature does not verify — receipt was tampered with".to_string())
+                .map_err(|_| "signature does not verify - receipt was tampered with".to_string())
         }
     }
 }
@@ -291,7 +291,7 @@ fn run_blocking(cmd: &str, args: &[String], timeout: Duration) -> Result<Vec<u8>
 }
 
 /// Run a foreign implementation by file extension and return its raw stdout
-/// bytes. Shared by `cuni prove` and `cuni audit` — one runner, one
+/// bytes. Shared by `cuni prove` and `cuni audit` - one runner, one
 /// behavior.
 ///
 /// Supported: `.py` (python3, else python, else py -3), `.js`/`.mjs` (node), `.go` (`go run`),
@@ -395,12 +395,12 @@ fn is_java_ident(s: &str) -> bool {
 /// Run the full audit: hash both files, run the injected gold gate, run the
 /// foreign impl, compare stdout byte-for-byte.
 ///
-/// `gold_gate` is the CLI's wrapper around `check::check_file_only` — the
+/// `gold_gate` is the CLI's wrapper around `check::check_file_only` - the
 /// gate machinery is reused, not duplicated here.
 ///
 /// Returns the receipt in all non-catastrophic cases: a failed gate or a
 /// diverged/sick impl yields a REFUSE receipt, never a pass. Hard errors
-/// (unreadable files, bad signer key) are `Err` — there is nothing truthful
+/// (unreadable files, bad signer key) are `Err` - there is nothing truthful
 /// to file.
 pub fn audit_law(
     law_path: &Path,
@@ -428,7 +428,7 @@ pub fn audit_law(
     };
 
     // (a) The gold gate: the law must be exact across the money seats first.
-    // A failed gate always emits a REFUSE receipt — never a pass.
+    // A failed gate always emits a REFUSE receipt - never a pass.
     let gate = match gold_gate(law_path) {
         Ok(g) => g,
         Err(e) => {

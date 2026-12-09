@@ -1,4 +1,4 @@
-//! Crystal backend — custom core-subset native seat (seat id `cr`).
+//! Crystal backend - custom core-subset native seat (seat id `cr`).
 //!
 //! Crystal is statically typed with mandatory declarations, so this seat is
 //! a custom emitter rather than a [`crate::codegen_core`] spec (same
@@ -8,10 +8,10 @@
 //! the core. Targets Crystal 1.x (verified: `crystal run`).
 //!
 //! Semantics notes (all verified against the real toolchain):
-//! - Crystal `/` on ints is float division — the core subset's int `/` maps
+//! - Crystal `/` on ints is float division - the core subset's int `/` maps
 //!   to `cuni_div`, which corrects `//` (floored) to truncation toward zero
 //!   (CuNi). `%` is Python-floored natively (CuNi), emitted as-is.
-//! - Crystal performs NO implicit `Int32` → `Int64` conversion, so every
+//! - Crystal performs NO implicit `Int32` -> `Int64` conversion, so every
 //!   integer literal is emitted with the `_i64` suffix.
 //! - `puts` prints ints/strings natively; booleans route through
 //!   `cuni_say_bool` to print `True`/`False`.
@@ -58,7 +58,7 @@ fn cr_str(s: &str) -> String {
             // `$`, `#`, `{` are safe in double-quoted strings here: no
             // interpolation is generated, and `#{}` only interpolates when
             // written literally as `#` followed by `{`. A literal `#{` in
-            // source data would interpolate — escape it defensively.
+            // source data would interpolate - escape it defensively.
             '#' => r.push_str("\\#"),
             c if (c as u32) < 0x20 || (c as u32) == 0x7f => {
                 r.push_str(&format!("\\u{{{:X}}}", c as u32))
@@ -71,7 +71,7 @@ fn cr_str(s: &str) -> String {
 }
 
 /// Integer literals always carry `_i64`: Crystal has no implicit
-/// Int32 → Int64 conversion.
+/// Int32 -> Int64 conversion.
 fn cr_int(n: i64) -> String {
     format!("{}_i64", n)
 }

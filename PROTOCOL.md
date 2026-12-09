@@ -42,7 +42,7 @@ Arm of CuNi. Paste N, get X. Exactness or refuse. Not a second compiler.
 cuni bank paste IN --from py --to c
 ```
 
-`--from` is declared (v1: `py` or `cuni`). `--to` is a catalog id. Ingest must land in the Bank subset, emit X, prove X stdout matches CuNi gold. Else refuse. Receipt names the deposit by `source_hash` of N. 53 entries remains `cuni check` on the ingested deposit — Bank 0.1 does not add 53 ingest parsers. Law: `docs/BANK.md`.
+`--from` is declared (v1: `py` or `cuni`). `--to` is a catalog id. Ingest must land in the Bank subset, emit X, prove X stdout matches CuNi gold. Else refuse. Receipt names the deposit by `source_hash` of N. 53 entries remains `cuni check` on the ingested deposit - Bank 0.1 does not add 53 ingest parsers. Law: `docs/BANK.md`.
 
 ## 5. Money laws
 
@@ -62,7 +62,7 @@ Formulas, fills, and order. Not Combined GC. Not host xz.
 | Law | Protects |
 |-----|----------|
 | `examples/compressors/pcc-ops.cuni` | PCC1 op ids |
-| `examples/compressors/never-expand.cuni` | coded ≥ raw → keep raw |
+| `examples/compressors/never-expand.cuni` | coded >= raw -> keep raw |
 | `examples/compressors/zeros.cuni` | ZERO packed size |
 | `examples/compressors/math-arith.cuni` | MTH1 u8 ramp keep |
 | `examples/compressors/trustream.cuni` | 4 KiB tile gene order |

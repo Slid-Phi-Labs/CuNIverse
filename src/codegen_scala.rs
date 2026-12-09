@@ -1,4 +1,4 @@
-//! Scala backend — custom core-subset native seat (seat id `scala`).
+//! Scala backend - custom core-subset native seat (seat id `scala`).
 //!
 //! Scala needs typed parameter lists, so this seat is a custom emitter rather
 //! than a [`crate::codegen_core`] spec (the core spec emits untyped parameter
@@ -32,22 +32,22 @@
 //!   no helper needed). `%` truncates in Scala, so every `%` goes through
 //!   `cuni_mod` (Python-floored `((a % b) + b) % b`; a zero divisor throws
 //!   `ArithmeticException`, crashing the seat the way Python's
-//!   `ZeroDivisionError` crashes the gold — a run failure, never silent
+//!   `ZeroDivisionError` crashes the gold - a run failure, never silent
 //!   divergence).
 //! - `say` is type-routed at emit time to the `Long`/`String`/`Boolean`
 //!   overloads; booleans print `True`/`False`.
-//! - `==`/`!=` are Scala's universal equality (null-safe, structural — right
+//! - `==`/`!=` are Scala's universal equality (null-safe, structural - right
 //!   for `String`). String ordering `<`/`>`/`<=`/`>=` goes through
 //!   `compareTo`, which orders exactly like the py seat (byte order for the
 //!   ASCII fixtures) on both Scala 2 and 3, instead of relying on the `<`
 //!   operator's implicit conversions.
 //! - Function parameters are Scala `val`s, so a body that assigns to a
-//!   parameter gets a `var` copy (`var n: Long = n`) first — the same
+//!   parameter gets a `var` copy (`var n: Long = n`) first - the same
 //!   observable behavior as CuNi's parameter binding.
 //! - `def main` is refused (clash with the entry point), as is any `def`
 //!   starting with `cuni_` (helper collision).
 //!
-//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent — this file
+//! Wiring note: `emit.rs`/`main.rs` dispatch is left to the parent - this file
 //! only provides `generate`.
 
 use crate::ast::*;

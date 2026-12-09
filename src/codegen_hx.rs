@@ -1,4 +1,4 @@
-//! Haxe backend — core-subset native seat over [`crate::codegen_core`].
+//! Haxe backend - core-subset native seat over [`crate::codegen_core`].
 //!
 //! Haxe has no top-level statements, so the header opens `class Main {`
 //! (the emitted file MUST be saved as `Main.hx`), `def`s become
@@ -18,7 +18,7 @@
 //!   single-quote only), so `$` needs no escaping.
 //!
 //! Honest caveat: Haxe `Int` is 32-bit on the JS/interp targets
-//! (wraparound beyond ±2^31); that is Haxe's own arithmetic, not a CuNi lie.
+//! (wraparound beyond +/-2^31); that is Haxe's own arithmetic, not a CuNi lie.
 //!
 //! Refuses everything beyond the core subset (see codegen_core docs).
 

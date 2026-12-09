@@ -114,7 +114,7 @@ end\n";
             err.message
         );
         assert_eq!(slice(src, err.span), "Red");
-        // Second `Red` — span must not be the first occurrence.
+        // Second `Red` - span must not be the first occurrence.
         let first = src.find("Red").unwrap();
         assert!(err.span.start > first);
     }

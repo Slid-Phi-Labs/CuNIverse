@@ -1,15 +1,15 @@
 # Key Rotation Policy
 
 **Spec version:** v0.1 (key rotation entries are specified here;
-implementation in `verify.sh` and the publisher is deferred — see
+implementation in `verify.sh` and the publisher is deferred - see
 "Implementation status" below.)
 
 The log's signing key is the root of trust for the published
 tree-heads. It must be replaceable without breaking the chain, and a
 replacement must be auditable: anyone must be able to see *which* key
-replaced *which*, *when*, and *why* — all inside the log itself.
+replaced *which*, *when*, and *why* - all inside the log itself.
 
-> **Status note (v0.1.0):** tree-heads are not yet separately signed —
+> **Status note (v0.1.0):** tree-heads are not yet separately signed -
 > roots are committed to public git history, which provides the current
 > timestamping. This policy specifies the intended mechanism for when
 > tree-head signing lands; until then, rotation entries are specified
@@ -31,9 +31,9 @@ A key rotation is itself a log entry, with this exact JSON shape:
 ```
 
 `prev_signature` is an Ed25519 signature over the canonical encoding
-of the rotation statement — the JSON object above with `type`,
+of the rotation statement - the JSON object above with `type`,
 `prev_pubkey`, `next_pubkey`, `reason`, and `note` fields, serialized
-deterministically (canonical JSON: keys sorted, no whitespace), —
+deterministically (canonical JSON: keys sorted, no whitespace), -
 made with the **previous** key (`prev_pubkey`).
 
 ## Normative MUST list (implementers)
@@ -45,10 +45,10 @@ made with the **previous** key (`prev_pubkey`).
 3. The publisher MUST reject a rotation whose `next_pubkey` equals
    `prev_pubkey` (no-op rotations are meaningless).
 4. The publisher MUST append valid rotation entries to the log in the
-   same append-only stream as receipts — a rotation is a leaf like
+   same append-only stream as receipts - a rotation is a leaf like
    any other, distinguished by `"type": "key-rotation"`.
 5. `verify.sh` MUST recognize `key-rotation` entries and validate them
-   per rules 1–3 when auditing the key history.
+   per rules 1-3 when auditing the key history.
 6. After processing a rotation, the publisher MUST use `next_pubkey`
    as the active key for all subsequent tree-head signatures, and MUST
    record the rotation height (leaf index) alongside the new key in
@@ -68,7 +68,7 @@ made with the **previous** key (`prev_pubkey`).
 publisher nor `verify.sh` implements rotation-entry handling: entries
 with `"type": "key-rotation"` are **rejected by the publisher** (logged
 nowhere, flagged for operator review). Rotation support is required
-before the production root key ceremony — the ceremony's first act is
+before the production root key ceremony - the ceremony's first act is
 a rotation from the bootstrap TEST key to the production key, and it
 must validate end-to-end under this spec first.
 
@@ -79,7 +79,7 @@ must validate end-to-end under this spec first.
   machinery exercised.
 - **On compromise:** immediately, following the compromise procedure
   below.
-- **Ceremony transitions:** bootstrap TEST key → production key (the
+- **Ceremony transitions:** bootstrap TEST key -> production key (the
   first rotation), and any future ceremony-driven replacement.
 
 A rotation that is *scheduled* must be announced in the CHANGELOG and
@@ -104,7 +104,7 @@ If the active signing key is believed compromised:
    a tree-head signed during the suspect window is flagged.
 4. **Disclose:** a public incident note in the CHANGELOG describing
    what happened, what was affected, and what was done. No silent
-   rotations — ever.
+   rotations - ever.
 
 ## Key storage guidance
 

@@ -3,17 +3,17 @@
 //! `examples/proof-solana/escrow.cuni` states a transfer-validation law once;
 //! this suite gates it the way the profile promises:
 //!
-//! 1. **Behavioral exactness** — `cuni check --only rs,go,py` emits the
+//! 1. **Behavioral exactness** - `cuni check --only rs,go,py` emits the
 //!    fixture and runs each artifact with that target's OWN toolchain
 //!    (`rustc`, `go run`, `python3`), requiring byte-identical stdout and
 //!    `exactness: PASS` on exit 0. The six driver verdicts are pinned.
-//! 2. **Program shape** — `cuni --emit-solana` emits a real Anchor-shaped
+//! 2. **Program shape** - `cuni --emit-solana` emits a real Anchor-shaped
 //!    Solana program: `declare_id!`, `#[program]`, a `#[derive(Accounts)]`
 //!    accounts struct, one instruction per CuNi function, and the two
 //!    delimited regions (`CUNI-LOGIC-CORE-*` / `CUNI-SOLANA-SHELL-*`).
-//! 3. **Logic-core chain** — the delimited logic module is extracted from
+//! 3. **Logic-core chain** - the delimited logic module is extracted from
 //!    the emitted program, compiled STANDALONE with plain `rustc` (no
-//!    dependencies — the shell is excluded), run, and its stdout is asserted
+//!    dependencies - the shell is excluded), run, and its stdout is asserted
 //!    byte-identical to the pinned verdicts. The exact code that would ship
 //!    inside the on-chain program is the code the gate ran.
 //!
@@ -96,7 +96,7 @@ fn escrow_verdicts_are_pinned() {
     assert!(ok, "cuni run failed\nstdout:\n{stdout}\nstderr:\n{stderr}");
     assert_eq!(
         stdout, EXPECTED_VERDICTS,
-        "validation verdicts drifted — the law changed without the gate catching it"
+        "validation verdicts drifted - the law changed without the gate catching it"
     );
 }
 
@@ -175,7 +175,7 @@ fn escrow_solana_program_shape_and_standalone_logic_core() {
     }
 
     // 3. Extract the logic core and compile it STANDALONE with plain rustc
-    //    (no anchor-lang, no Solana toolchain — the shell is excluded by
+    //    (no anchor-lang, no Solana toolchain - the shell is excluded by
     //    construction). This is the most this machine can honestly verify.
     let core = extract_logic_core(&src);
     std::fs::write(&core_path, &core).expect("failed to write extracted logic core");

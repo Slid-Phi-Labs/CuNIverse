@@ -1,4 +1,4 @@
-//! Solana program backend — the on-chain Rust writer.
+//! Solana program backend - the on-chain Rust writer.
 //!
 //! "Trust Provable, in all things."
 //!
@@ -8,17 +8,17 @@
 //! Python lowering.
 //!
 //! Two artifacts, one law:
-//! - `logic_core` — the standalone logic core: `pub fn` definitions plus a
+//! - `logic_core` - the standalone logic core: `pub fn` definitions plus a
 //!   `fn main` driver. It compiles with plain `rustc` (no dependencies) and
 //!   its stdout is what the CuNi gate proves byte-identical across seats.
-//! - `generate_program` — the full Anchor program: the logic core embedded
+//! - `generate_program` - the full Anchor program: the logic core embedded
 //!   verbatim inside `mod logic` (clearly delimited), plus the program shell
 //!   (also clearly delimited) that requires `anchor-lang`.
 //!
 //! Exactness notes:
 //! - CuNi `int` is i64 with truncated `/` and `%` (Rust semantics). The logic
 //!   core uses i64, so integer arithmetic matches exactly with no helpers.
-//!   (On-chain convention would be u64; a u64 port is a separate proof —
+//!   (On-chain convention would be u64; a u64 port is a separate proof -
 //!   CuNi proves the i64 semantics it was given, or refuses.)
 //! - `say` becomes `println!` in the logic core (stdout is the gate's
 //!   comparison surface) and `msg!` at the program boundary.
@@ -218,7 +218,7 @@ impl Codegen {
         self.line(0, "//!");
         self.line(
             0,
-            "//! STRUCTURE — two delimited regions, one law (same logic or refuse):",
+            "//! STRUCTURE - two delimited regions, one law (same logic or refuse):",
         );
         self.line(
             0,
@@ -235,7 +235,7 @@ impl Codegen {
         self.line(0, "//!   compiles as plain Rust with no dependencies.");
         self.line(
             0,
-            "//! - Program shell (CUNI-SOLANA-SHELL markers): the Anchor wrapper —",
+            "//! - Program shell (CUNI-SOLANA-SHELL markers): the Anchor wrapper -",
         );
         self.line(
             0,
@@ -278,7 +278,7 @@ impl Codegen {
         self.line(0, "// Requires: anchor-lang = \"0.31\", solana-program.");
         self.line(
             0,
-            "// This shell is NOT compiled by `cuni check` — see docs/SOLANA.md.",
+            "// This shell is NOT compiled by `cuni check` - see docs/SOLANA.md.",
         );
         self.line(0, "use anchor_lang::prelude::*;");
         self.out.push('\n');
@@ -330,7 +330,7 @@ impl Codegen {
     /// log the result with `msg!`, return Ok.
     ///
     /// Uniform by design: the shell does not guess which functions are
-    /// "validators" — it computes and reports. Mapping result codes to
+    /// "validators" - it computes and reports. Mapping result codes to
     /// `#[error_code]` is a deployment-time decision (see docs/SOLANA.md).
     fn gen_instruction(&mut self, f: &FnDecl) -> Result<(), String> {
         let mut params = Vec::new();
@@ -607,10 +607,10 @@ impl Codegen {
             ExprKind::Int(n) => Ok(format!("{}i64", n)),
             ExprKind::Float(_) => Err("float literals have no Solana-logic form; refusing".into()),
             // `dec` literals (docs/DECIMAL.md): v1 has no scaled-decimal form in
-            // the logic core — refuse rather than fake exactness.
+            // the logic core - refuse rather than fake exactness.
             ExprKind::Dec(_) => Err("dec literals have no Solana-logic form (v1); refusing".into()),
             // `time` literals (docs/TIME.md): v1 has no time form in the
-            // logic core — refuse rather than fake exactness.
+            // logic core - refuse rather than fake exactness.
             ExprKind::Time(_) => {
                 Err("time literals have no Solana-logic form (v1); refusing".into())
             }

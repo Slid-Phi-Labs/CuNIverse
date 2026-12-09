@@ -4,7 +4,7 @@ Arm of CuNi. Paste N, get X. Exactness or refuse.
 
 **53 catalog entries is `cuni check` / `--emit-all` on the ingested `.cuni`. It is not 53 ingest parsers.** Bank v1 `--from` is `py` or `cuni` only.
 
-Bank is not a second compiler. It is ingest → emit → prove.
+Bank is not a second compiler. It is ingest -> emit -> prove.
 
 ## Law
 
@@ -12,7 +12,7 @@ Bank is not a second compiler. It is ingest → emit → prove.
 - X is a catalog id (`--to`).
 - Ingest must produce `.cuni` in the Bank subset, or refuse with the line.
 - Emit X from that `.cuni` only.
-- Prove: X’s stdout must match CuNi gold. Else refuse.
+- Prove: X's stdout must match CuNi gold. Else refuse.
 - Receipt names the deposit by `source_hash` of N, not by path.
 
 ## v1 subset for N
@@ -33,15 +33,15 @@ cuni bank paste IN --from py --to c [-o OUT]
 
 ## Fixtures
 
-`examples/bank/` — `add.py`, `hello.py`, `run10.sh`.
+`examples/bank/` - `add.py`, `hello.py`, `run10.sh`.
 
-### Cross-lang demo: Python → TypeScript
+### Cross-lang demo: Python -> TypeScript
 
-`examples/bank/py-to-ts-demo/` — fixture + saved result (`result.json`).
+`examples/bank/py-to-ts-demo/` - fixture + saved result (`result.json`).
 
 ```
 cuni bank paste examples/bank/add.py --from py --to ts -o /tmp/add.ts
-# bank: PASS — from=py to=ts …
+# bank: PASS - from=py to=ts ...
 cuni check examples/bank/py-to-ts-demo/add.cuni --only py,ts
 # exactness: PASS (2 native seats); stdout both: 5
 ```

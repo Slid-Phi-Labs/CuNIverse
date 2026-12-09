@@ -9,7 +9,7 @@
 //! ## Supported (core subset)
 //! - `say(x)` for int/str/bool (single argument)
 //! - `let`/`mut` bindings for int/str/bool
-//S- `def`/`ret` — monomorphic, int/str/bool params and returns
+//S- `def`/`ret` - monomorphic, int/str/bool params and returns
 //! - `if`/`else`, `while`
 //! - int arithmetic `+ - *`; int `/` (truncate toward zero) and `%`
 //!   (Python-floored) via per-language helpers where the native operators
@@ -42,7 +42,7 @@ pub struct LangSpec {
     pub main_close: &'static str,
     /// e.g. `"let {name} = {expr};"`, `"var {name} = {expr};"`,
     /// `"{name} = {expr}"` (Python-like), `"my ${name} = {expr};"` (PHP-ish
-    /// via var_prefix instead — see below).
+    /// via var_prefix instead - see below).
     pub let_fmt: &'static str,
     pub mut_fmt: &'static str,
     pub assign_fmt: &'static str,

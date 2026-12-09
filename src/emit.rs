@@ -2,8 +2,8 @@
 //!
 //! Native seats compile with that language's toolchain: 45 of the top 50.
 //! Five ids use the Python lowering so the 53-entry gate still emit+runs
-//! instead of skipping: m, vb (permanently blocked — proprietary / no Linux
-//! toolchain), swift, hack, st (blocked — no installable Linux toolchain).
+//! instead of skipping: m, vb (permanently blocked - proprietary / no Linux
+//! toolchain), swift, hack, st (blocked - no installable Linux toolchain).
 
 use crate::ast::Program;
 use crate::codegen_ada;
@@ -124,7 +124,7 @@ pub fn generate_exact(program: &Program, lang: &Lang) -> Result<String, String> 
         _ => {
             let mut s = String::new();
             s.push_str(&format!(
-                "# CuNi exactness artifact — {} ({})\n",
+                "# CuNi exactness artifact - {} ({})\n",
                 lang.name, lang.id
             ));
             s.push_str("# Seat pending a native toolchain. Python lowering so exactness still emit+runs.\n");

@@ -3,15 +3,15 @@
 //! `examples/stdlib-wave1/*.cuni` state the wave-1 stdlib laws once
 //! (docs/STDLIB.md); this suite gates them the way the profile promises:
 //!
-//! 1. **Behavioral exactness** — `cuni check --only <green seats>` emits
+//! 1. **Behavioral exactness** - `cuni check --only <green seats>` emits
 //!    each fixture and runs every artifact with that target's OWN toolchain,
 //!    requiring byte-identical stdout and `exactness: PASS` on exit 0.
-//! 2. **Pinned semantics** — the interpreter's stdout for each fixture is
+//! 2. **Pinned semantics** - the interpreter's stdout for each fixture is
 //!    asserted byte-for-byte, so the law can't silently change under the gate.
-//! 3. **Honest refusals** — seats that cannot host a function refuse at emit
+//! 3. **Honest refusals** - seats that cannot host a function refuse at emit
 //!    time with a documented reason (sol: all wave-1; sql: json, split,
 //!    join, time.parts, sha256).
-//! 4. **Runtime refusals** — invalid inputs (bad JSON, float JSON, empty
+//! 4. **Runtime refusals** - invalid inputs (bad JSON, float JSON, empty
 //!    separator, bad date) fail on every green seat.
 //!
 //! No mocked toolchains, no skipped asserts. Everything asserted here really runs.
@@ -93,7 +93,7 @@ fn assert_pinned(name: &str, expected: &str) {
     );
     assert_eq!(
         stdout, expected,
-        "pinned stdout drifted for {name} — the law changed without the gate catching it"
+        "pinned stdout drifted for {name} - the law changed without the gate catching it"
     );
 }
 
@@ -149,7 +149,7 @@ fn stdlib_pinned_stdout() {
 #[test]
 fn stdlib_sol_refuses_all() {
     // The sol seat refuses every wave-1 function (docs/STDLIB.md §5).
-    // `cuni check` treats an emit refusal as failure — that IS the assertion.
+    // `cuni check` treats an emit refusal as failure - that IS the assertion.
     for name in ["json", "time-epoch", "str-split", "sha"] {
         let (ok, stdout, _) =
             run_cuni(&["check", &fixture(name), "--only", "sol", "--timeout", "120"]);

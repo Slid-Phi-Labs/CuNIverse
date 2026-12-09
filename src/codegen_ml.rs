@@ -1,29 +1,29 @@
-//! OCaml seat — CuNi core subset via a custom emitter.
+//! OCaml seat - CuNi core subset via a custom emitter.
 //!
 //! Why custom instead of [`crate::codegen_core`]: the core renders every
 //! variable reference as a bare name, but an OCaml `ref` cell reads as `!x`
-//! and writes as `x := v` — a read/write asymmetry the core's uniform name
+//! and writes as `x := v` - a read/write asymmetry the core's uniform name
 //! rendering cannot express. (Making *every* binding a `ref` does not help:
 //! reads would still need `!`.) So this backend tracks mutability in its
 //! scope instead.
 //!
 //! ## Model
-//! Statements compile to one OCaml expression via `let … in` chaining
+//! Statements compile to one OCaml expression via `let ... in` chaining
 //! (`gen_seq`): `let`/`mut` extend the chain, everything else sequences with
 //! `;`. Concretely:
 //!
-//! - `let x = e` → `let x = e in …` (immutable, read as bare `x`)
-//! - `mut x = e` → `let x = ref (e) in …`, read as `!x`, `x = e` → `x := e`
-//! - `while c body` → native `while c do … done` — the condition is
+//! - `let x = e` -> `let x = e in ...` (immutable, read as bare `x`)
+//! - `mut x = e` -> `let x = ref (e) in ...`, read as `!x`, `x = e` -> `x := e`
+//! - `while c body` -> native `while c do ... done` - the condition is
 //!   re-evaluated each test, so `!x` reads see every update
-//! - early `ret` → `raise (CuniRetInt v)` (one exception per return type),
-//!   caught once per `def` by `try … with` — OCaml has no non-local `return`,
+//! - early `ret` -> `raise (CuniRetInt v)` (one exception per return type),
+//!   caught once per `def` by `try ... with` - OCaml has no non-local `return`,
 //!   and the exception propagates honestly through `if`/`while` nesting
 //! - a body that falls off the end raises `CuniFellOff` (loud, unreachable
 //!   if the type checker did its job); a top-level `ret` raises `CuniTopDone`
 //!
 //! ## Arithmetic
-//! OCaml `/` on `int` truncates toward zero — CuNi `/` semantics, no helper.
+//! OCaml `/` on `int` truncates toward zero - CuNi `/` semantics, no helper.
 //! OCaml `mod` truncates like C (`-7 mod 2 = -1`), so CuNi's Python-floored
 //! `%` goes through `cuni_mod a b = ((a mod b) + b) mod b`.
 //! `say(true)` prints `True` via the `cuni_say_*` helpers below.
@@ -225,7 +225,7 @@ impl Emitter {
             ps.push(p.name.clone());
             self.scope.insert(p.name.clone(), (pt, false));
         }
-        // A zero-parameter CuNi def becomes `let f () = …`, called as `f ()`.
+        // A zero-parameter CuNi def becomes `let f () = ...`, called as `f ()`.
         let params = if ps.is_empty() {
             "()".to_string()
         } else {
@@ -256,7 +256,7 @@ impl Emitter {
     }
 
     /// Compile a statement list to one OCaml expression. `let`/`mut` extend a
-    /// `let … in` chain; everything else sequences with `;`. `tail` is emitted
+    /// `let ... in` chain; everything else sequences with `;`. `tail` is emitted
     /// when the list is exhausted; a `ret` truncates the rest (unreachable).
     /// The indent level is restored to its entry value on every exit.
     fn gen_seq(&mut self, stmts: &[&Stmt], ret: &RetCtx, tail: &str) -> Result<(), String> {
@@ -292,7 +292,7 @@ impl Emitter {
                     };
                     match self.scope.get(&tname) {
                         // Only `mut` bindings are assignable; anything else
-                        // is a type error upstream — refuse loudly here.
+                        // is a type error upstream - refuse loudly here.
                         Some((_, true)) => {}
                         _ => {
                             return Err(format!(
