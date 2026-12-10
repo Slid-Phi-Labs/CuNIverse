@@ -1,0 +1,23 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "playground/Dockerfile",
+    "watchPatterns": [
+      "src/**",
+      "Cargo.toml",
+      "Cargo.lock",
+      "playground/**",
+      "examples/**",
+      "railway.json"
+    ]
+  },
+  "deploy": {
+    "startCommand": "sh -c 'export CUNI_PLAYGROUND_PORT=${PORT:-8787}; export CUNI_PLAYGROUND_DATA=${CUNI_PLAYGROUND_DATA:-/data}; mkdir -p \"$CUNI_PLAYGROUND_DATA\"; exec python3 playground/server.py'",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 300,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 5,
+    "numReplicas": 1
+  }
+}
