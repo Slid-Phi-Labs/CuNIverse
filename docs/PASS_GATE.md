@@ -1,11 +1,11 @@
 # CuNi Studio PASS gate — citizen receipt for Agent-Rider
 
 **Date stamp:** 2026-09-24 (America/New_York)  
-**Status:** **LIVE on Fly** — Studio→Rider citizen-receipt push + Studio `POST /api/pass` (landed [#23](https://github.com/ceedot-rock/cuni/pull/23)).  
-**Not live:** Rider→Studio Execute wire (Agent-Rider [PR #62](https://github.com/ceedot-rock/Agent-Rider/pull/62) OPEN, env-gated default **OFF** — needs Cos GREEN + Ship). Attestation 501 / sealed Nitro **PARKED**.  
+**Status:** **Live on the hosted Studio** — Studio→Rider citizen-receipt push + Studio `POST /api/pass` (landed [#23](https://github.com/ceedot-rock/cuni/pull/23)).  
+**Not live:** Rider's check with Studio before Execute is built but switched off by default (`CUNI_STUDIO_PASS_REQUIRED`). It stays off until it is approved and deployed. Host attestation (returns "not implemented") and sealed-enclave attestation are not live.  
 **Locks:** Exactness or refuse (no approximate mode) · Fund = Rider settle / XPay (never PCC) · PCC = compressor-only · Never print `ar_` / JWT keys · Do not soften refuse.
 
-Related: [`E2E_STUDIO_RIDER.md`](./E2E_STUDIO_RIDER.md) · [`RIDER_CUTOVER.md`](./RIDER_CUTOVER.md) · [`STATUS.md`](./STATUS.md) · Agent-Rider [`CUNI_CITIZEN_GATE.md`](https://github.com/ceedot-rock/Agent-Rider/blob/main/docs/CUNI_CITIZEN_GATE.md)
+Related: [`E2E_STUDIO_RIDER.md`](./E2E_STUDIO_RIDER.md) · [`RIDER_CUTOVER.md`](./RIDER_CUTOVER.md) · [`STATUS.md`](./STATUS.md)
 
 ---
 
@@ -106,9 +106,9 @@ Optional later: `sourceHash` lookup against registered contracts — **not** in 
 | Claim | Truth now |
 | --- | --- |
 | Studio publish pushes `citizen_receipt` to Rider `/api/v0/contracts` | **LIVE** when `CUNI_RIDER_URL` set and exactness PASS |
-| Studio `POST /api/pass` (REFUSE missing/broken; PASS spend-control) | **LIVE** on Fly |
-| Rider→Studio Execute calls `/api/pass` before sealed ride | **Not Fly-live required** — Agent-Rider PR #62 **OPEN**, env-gated, default **OFF** until Cos GREEN + Ship |
-| Attestation 501 / sealed Nitro | **PARKED** |
+| Studio `POST /api/pass` (REFUSE missing/broken; PASS spend-control) | **Live** on the hosted Studio |
+| Rider→Studio Execute calls `/api/pass` before sealed ride | **Not switched on for the hosted Rider** — built, off by default, until it is approved and deployed |
+| Host attestation (returns "not implemented") and sealed-enclave attestation | **On hold** — not live |
 | Studio funds hops / PCC pays | **No** — Fund = Rider settle / XPay; PCC = lossless compressor only |
 | Soften refuse / approximate mode | **Forbidden** |
 | IR M2 | Stub unfinished; emit does **not** consume IR |
@@ -145,7 +145,7 @@ curl -sS -X POST https://spl-cuni-studio.fly.dev/api/pass \
 
 ## agent^rider wire-up follow-up
 
-- Rider Execute → Studio `POST /api/pass` is **wired in Agent-Rider PR #62** (env-gated, default OFF). Ask Cos **GREEN**; do not set Fly `CUNI_STUDIO_PASS_REQUIRED=true` until then.
-- Until #62 ships, Rider may still trust pushed publish receipts / local shape gate; do not claim soft “Execute always verifies with Studio.”
+- Rider Execute can call Studio `POST /api/pass`, but that check is switched off by default. Do not turn on `CUNI_STUDIO_PASS_REQUIRED` on the hosted Rider until it is approved.
+- Until that check is deployed, Rider may still trust pushed publish receipts / local shape gate; do not claim soft “Execute always verifies with Studio.”
 - Local Rider gate (`src/lib/cuni-citizen-gate.ts`) remains validate-when-present / optional strict.
-- Coord seats exist; never print `ar_` / JWT keys into chat.
+- Never print `ar_` / JWT keys into chat or docs.
