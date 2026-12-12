@@ -1,0 +1,54 @@
+# Tollkeeper / meter pack pricing — Tier A use #2
+# Audit + Bank + Studio.
+#
+# Prepaid ARN-meter packs priced in integer cents.
+# 1 token ≈ 1 cent list. Bulk: after 10000 tokens, 0.8¢ (4/5).
+# Floor $5.00 (500 cents) per pack. Cap $10,000.00.
+# Matches the lab meter posture: integer cents, trunc toward zero.
+
+def max0(x: int) -> int do
+    if x < 0 do
+        ret 0
+    end
+    ret x
+end
+
+def list_cents(tokens: int) -> int do
+    ret max0(tokens)
+end
+
+def bulk_cents(tokens: int) -> int do
+    let t = max0(tokens)
+    if t <= 10000 do
+        ret t
+    end
+    ret 10000 + ((t - 10000) * 4) / 5
+end
+
+def pack_cents(tokens: int) -> int do
+    if tokens <= 0 do
+        ret 0
+    end
+    let u = bulk_cents(tokens)
+    if u < 500 do
+        ret 500
+    end
+    if u > 1000000 do
+        ret 1000000
+    end
+    ret u
+end
+
+# Tokens delivered for a prepaid cent amount at list (no bulk reverse).
+def tokens_for_cents(cents: int) -> int do
+    ret max0(cents)
+end
+
+say(pack_cents(0))
+say(pack_cents(100))
+say(pack_cents(500))
+say(pack_cents(10000))
+say(pack_cents(10001))
+say(pack_cents(20000))
+say(list_cents(20000))
+say(tokens_for_cents(2000))

@@ -29,7 +29,8 @@ ENV CUNI_BIN=/usr/local/bin/cuni \
     CUNI_PLAYGROUND_SANDBOX_UID=65534 \
     PATH="/usr/local/go/bin:/usr/bin:$PATH"
 
-VOLUME ["/data"]
+# /data is a mounted volume: fly.toml [mounts] on Fly, a Railway volume on
+# Railway. No VOLUME instruction: Railway rejects it at build validation.
 EXPOSE 8787
 # The server stays root only to own /data and drop privileges: every user
 # program runs as uid 65534 under prlimit with CUNI_DENY_EXT=1 (sandbox.py).

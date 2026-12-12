@@ -33,8 +33,20 @@ second compiler; it wires the same gate to another door.
 | **Transparency** | [`transparency/`](transparency) | Append-only Merkle log (RFC 6962) anchoring signed exactness receipts. Proves a receipt existed; it does not vouch for its claim. | [transparency/README.md](transparency/README.md) |
 | **Tap** | [`homebrew/`](homebrew) | The Homebrew tap: `brew install ceedot-rock/cuni/cuni` (prebuilt tarball; or `cargo install cuni` / CuNIverse tag v0.10.0). | [homebrew/README.md](homebrew/README.md) |
 
+## Uses (thirty ranked targets - not arms)
+
+Sales and build targets live in [`docs/USES.md`](docs/USES.md) and the
+`uses` array in [`arms.json`](arms.json). They map onto the seven arms
+above. They do **not** add an eighth arm.
+
+Tier A packs (ranks 1–10) ship under [`examples/uses/`](examples/uses/)
+with gold stdout and [`.github/workflows/uses.yml`](.github/workflows/uses.yml).
+Each Tier A entry in `arms.json` has a `path` to its `.cuni` law.
+
 ## What is not an arm
 
+- **Uses** - the thirty ranked cases in [`docs/USES.md`](docs/USES.md).
+  A use is a job for CuNi, not a new surface or a second compiler.
 - **[`ceedot-rock/cuni-exact`](https://github.com/ceedot-rock/cuni-exact)** — the private
   exactness workbench. It is separate TruKern material, not part of the
   public CuNi product or its catalog.

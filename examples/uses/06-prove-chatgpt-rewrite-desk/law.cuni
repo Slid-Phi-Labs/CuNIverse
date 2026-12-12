@@ -1,0 +1,26 @@
+# Prove-my-ChatGPT-rewrite desk — Tier A use #6
+# Bank + Studio.
+#
+# Gold fee law a rewrite must match byte-for-byte on money seats.
+# Foreign printers: foreign_ok.py (PASS) / foreign_bad.py (REFUSE).
+# Prove: cuni prove law.cuni --against foreign_ok.py
+
+def fee_cents(amount_cents: int) -> int do
+    if amount_cents <= 0 do
+        ret 0
+    end
+    if amount_cents <= 10000 do
+        ret (amount_cents * 1) / 100 + 25
+    end
+    if amount_cents <= 100000 do
+        ret (amount_cents * 1) / 200 + 25
+    end
+    ret (amount_cents * 1) / 400 + 25
+end
+
+say(fee_cents(0))
+say(fee_cents(9999))
+say(fee_cents(10000))
+say(fee_cents(100000))
+say(fee_cents(100001))
+say(fee_cents(100000000))

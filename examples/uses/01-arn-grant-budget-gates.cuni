@@ -1,0 +1,45 @@
+# ArN grant budget gates — Tier A use #1
+# Exactness + Audit + Studio.
+#
+# Pilot pack is 2000 cents ($20). A grant may fire only when
+# request_cents <= remaining_cents and request_cents > 0.
+# Refuse returns 0 (deny). After a grant, remaining shrinks.
+# Integer cents only — identical on every money seat.
+
+def as_int(b: bool) -> int do
+    if b do
+        ret 1
+    end
+    ret 0
+end
+
+def can_grant(remaining_cents: int, request_cents: int) -> int do
+    if request_cents <= 0 do
+        ret 0
+    end
+    ret as_int(request_cents <= remaining_cents)
+end
+
+# Returns new remaining, or -1 when the grant is refused.
+def after_grant(remaining_cents: int, request_cents: int) -> int do
+    if can_grant(remaining_cents, request_cents) == 0 do
+        ret -1
+    end
+    ret remaining_cents - request_cents
+end
+
+# Activate is the same gate as grant (pilot must still have budget).
+def can_activate(remaining_cents: int, request_cents: int) -> int do
+    ret can_grant(remaining_cents, request_cents)
+end
+
+let pilot = 2000
+say(can_grant(pilot, 500))
+say(after_grant(pilot, 500))
+say(can_grant(1500, 1500))
+say(after_grant(1500, 1500))
+say(can_grant(100, 101))
+say(after_grant(100, 101))
+say(can_grant(pilot, 0))
+say(can_activate(200, 200))
+say(can_activate(199, 200))

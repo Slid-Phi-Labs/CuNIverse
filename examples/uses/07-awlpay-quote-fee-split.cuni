@@ -1,0 +1,61 @@
+# AwLPay quote fee split — Tier A use #7
+# Onchain + Audit.
+#
+# Portable subset of WalletVerse/awlpay/spec/FeeManager.cuni
+# without `typ` (so money seats + onchain cores can share one law).
+# Free = 0.5% (amount/200). Pro under cap = 0. Overage = Free rate.
+# Net = gross - fee; refuse dust (net <= 0) as -1.
+
+def fee_cents(amount_cents: int, tier: int, volume_used_cents: int, txs_used: int) -> int do
+    if amount_cents < 0 do
+        ret -1
+    end
+    if tier == 0 do
+        ret amount_cents / 200
+    end
+    if tier == 1 do
+        if volume_used_cents + amount_cents <= 3000000 do
+            if txs_used < 500 do
+                ret 0
+            end
+        end
+        ret amount_cents / 200
+    end
+    if tier == 2 do
+        ret 0
+    end
+    ret -1
+end
+
+def net_cents(amount_cents: int, fee: int) -> int do
+    if amount_cents < 0 do
+        ret -1
+    end
+    if fee < 0 do
+        ret -1
+    end
+    let n = amount_cents - fee
+    if n <= 0 do
+        ret -1
+    end
+    ret n
+end
+
+def route_toll_cents(cost_cents: int) -> int do
+    if cost_cents < 1 do
+        ret 1
+    end
+    ret cost_cents
+end
+
+say(fee_cents(20000, 0, 0, 0))
+say(net_cents(20000, 100))
+say(fee_cents(20000, 1, 0, 0))
+say(fee_cents(20000, 1, 2980000, 499))
+say(fee_cents(20000, 1, 2980000, 500))
+say(fee_cents(100, 2, 0, 0))
+say(fee_cents(100, 9, 0, 0))
+say(net_cents(100, 100))
+say(net_cents(50, 100))
+say(route_toll_cents(0))
+say(route_toll_cents(1))

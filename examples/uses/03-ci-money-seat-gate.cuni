@@ -1,0 +1,15 @@
+# CI money-seat gate — Tier A use #3
+# Exactness + Tap.
+#
+# Canary law the composite action
+# `.github/actions/cuni-money-seat-gate` must PASS on py/go/js.
+# If this file drifts or a seat diverges, the gate refuses the PR.
+
+def money_seat_ok(a: int, b: int) -> int do
+    ret (a * 5) / 100 + b
+end
+
+say(money_seat_ok(100, 0))
+say(money_seat_ok(99, 1))
+say(money_seat_ok(0, 0))
+say(money_seat_ok(1000, 25))

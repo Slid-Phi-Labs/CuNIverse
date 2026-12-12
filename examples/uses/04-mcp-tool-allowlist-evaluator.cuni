@@ -1,0 +1,72 @@
+# MCP tool allowlist evaluator — Tier A use #4
+# Exactness + Studio.
+#
+# Tool ids are stable ints (host maps tool names → ids).
+# Allowlist is an explicit closed set. Unknown id → refuse (0).
+# Attenuation: child mask = parent AND child_request (bits 0..15).
+
+def allow_tool(tool_id: int) -> int do
+    if tool_id == 1 do
+        ret 1
+    end
+    if tool_id == 2 do
+        ret 1
+    end
+    if tool_id == 5 do
+        ret 1
+    end
+    ret 0
+end
+
+# mask bit i (value 2^i) means tool_id i is allowed. tool_id in 0..15.
+def allow_masked(tool_id: int, mask: int) -> int do
+    if tool_id < 0 do
+        ret 0
+    end
+    if tool_id > 15 do
+        ret 0
+    end
+    mut bit = 1
+    mut i = 0
+    whl i < tool_id do
+        bit = bit * 2
+        i = i + 1
+    end
+    if (mask / bit) % 2 == 1 do
+        ret 1
+    end
+    ret 0
+end
+
+# Bitwise AND without a bitwise op: walk bits 0..15.
+def mask_and(a: int, b: int) -> int do
+    mut out = 0
+    mut bit = 1
+    mut i = 0
+    whl i < 16 do
+        let abit = (a / bit) % 2
+        let bbit = (b / bit) % 2
+        if abit == 1 do
+            if bbit == 1 do
+                out = out + bit
+            end
+        end
+        bit = bit * 2
+        i = i + 1
+    end
+    ret out
+end
+
+# Default allowlist mask: tools 1,2,5 → 2+4+32 = 38
+let default_mask = 38
+say(allow_tool(1))
+say(allow_tool(2))
+say(allow_tool(5))
+say(allow_tool(3))
+say(allow_tool(0))
+say(allow_masked(1, default_mask))
+say(allow_masked(5, default_mask))
+say(allow_masked(3, default_mask))
+say(mask_and(38, 6))
+say(allow_masked(1, mask_and(38, 6)))
+say(allow_masked(5, mask_and(38, 6)))

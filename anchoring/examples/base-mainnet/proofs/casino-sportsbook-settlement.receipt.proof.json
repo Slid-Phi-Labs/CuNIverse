@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "receipt_name": "casino-sportsbook-settlement.receipt.json",
+  "receipt_digest": "03d4def33aa507b5a6df5938247a844b450b49753c7f6252d344cafb02a920ba",
+  "source_hash": "c006d146447596921541e22c96855130a8cc1bde57bbcbbda8d2d4e3482bbc43",
+  "leaf_index": 13,
+  "leaf_count": 19,
+  "merkle_path": [
+    {
+      "side": "left",
+      "hash": "116695daa1c6f6cff20d1ffec88c2743ecfae80b51daf34fbabca750c3274e7f"
+    },
+    {
+      "side": "right",
+      "hash": "70d5a19573570f0b3a23efa91adf3018d6e8ef2505180fed18bdefe519141210"
+    },
+    {
+      "side": "left",
+      "hash": "941274b7bde3e4492ba95bff66af149534f3c1450477b10fc777cc46b443eac6"
+    },
+    {
+      "side": "left",
+      "hash": "0d5882b51281d7926592dcf4f686369d7869ec997e874149a81910c4a6ed3afe"
+    },
+    {
+      "side": "right",
+      "hash": "f655509d0eb6f1c461f34265f8bd58d80f2713612787ca604fd9076fd549ec3a"
+    }
+  ],
+  "batch_id": "2026-10-22-exactodds-receipts-poc",
+  "batch_root": "30cd774cb620fbbebfe2f55f22971e7b4a03dfe39997d839b8e6840f49452a70",
+  "anchor": {
+    "chain_id": 8453,
+    "chain": "base-mainnet",
+    "tx_hash": "0xe62798594ac5a276451cf8bc1163e4f4d488e74e1856dae871342996691b14cd",
+    "from": "0x1f59fcE8DB2Cb0686691757cb1482053eEad65f7",
+    "block_number": 68757691,
+    "block_timestamp": 1796941913,
+    "gas_used": 23720
+  }
+}
