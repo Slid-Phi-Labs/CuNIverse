@@ -35,7 +35,8 @@
 - Reader: .sol ingests back to CuNi; round-trip verified against the interpreter.
 - Law: exactness or refuse — a contract that cannot be exact does not compile.
 
-## Citizen PASS gate (Agent-Rider)
+## CuNi Studio PASS endpoints (optional exactness check)
+- Optional protection for Agent Rider. You do not need CuNi to ride: Rider's require-PASS flag (`CUNI_STUDIO_PASS_REQUIRED`) is off today.
 - Verify-by-source: POST https://spl-cuni-studio.fly.dev/api/pass  {"source":"..."}
 - Alias: POST https://spl-cuni-studio.fly.dev/api/citizen/pass
 - Publish push: POST /api/publish → Rider /api/v0/contracts with citizen_receipt (when CUNI_RIDER_URL set)
