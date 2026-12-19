@@ -93,6 +93,25 @@ fn ex_usage() -> ExitCode {
     ExitCode::from(2)
 }
 
+fn wants_help(args: &[String]) -> bool {
+    args.iter().any(|a| a == "--help" || a == "-h")
+}
+
+/// Next argv token, refusing a missing value or another flag.
+fn require_value(args: &[String], i: usize, msg: &str) -> Result<String, ExitCode> {
+    match args.get(i + 1) {
+        Some(v) if !v.is_empty() && !v.starts_with('-') => Ok(v.clone()),
+        _ => {
+            eprintln!("{msg}");
+            Err(ex_usage())
+        }
+    }
+}
+
+fn known_seat(id: &str) -> bool {
+    langs::LANGS.iter().any(|l| l.id == id)
+}
+
 /// Unique-per-invocation temp dir. The old scheme (`{prefix}_{pid}`) raced
 /// when one parent spawned several `cuni` processes at once (same pid for
 /// every child): concurrent gates stomped each other's artifacts. Pid +
@@ -208,6 +227,10 @@ fn main() -> ExitCode {
         return cmd_version();
     }
 
+    if args[0] == "help" {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     if args[0] == "check" {
         return cmd_check(&args[1..]);
     }
@@ -218,6 +241,14 @@ fn main() -> ExitCode {
         return cmd_run(&args[1..]);
     }
     if args[0] == "version" {
+        if wants_help(&args[1..]) {
+            print_usage();
+            return ExitCode::SUCCESS;
+        }
+        if args.len() != 1 {
+            eprintln!("cuni version: unexpected argument `{}`", args[1]);
+            return ex_usage();
+        }
         return cmd_version();
     }
     if args[0] == "in" {
@@ -240,6 +271,10 @@ fn main() -> ExitCode {
 }
 
 fn cmd_check(args: &[String]) -> ExitCode {
+    if wants_help(args) {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     let mut paths: Vec<PathBuf> = Vec::new();
     let mut verbose = false;
     let mut keep = false;
@@ -269,10 +304,15 @@ fn cmd_check(args: &[String]) -> ExitCode {
                 i += 1;
             }
             "--sign" => {
-                sign_key = Some(args.get(i + 1).cloned().unwrap_or_else(|| {
-                    eprintln!("cuni check: --sign requires a keyfile (see `cuni audit --gen-key`)");
-                    std::process::exit(2);
-                }));
+                let v = match require_value(
+                    args,
+                    i,
+                    "cuni check: --sign requires a keyfile (see `cuni audit --gen-key`)",
+                ) {
+                    Ok(v) => v,
+                    Err(code) => return code,
+                };
+                sign_key = Some(v);
                 i += 2;
             }
             "--all" => {
@@ -280,27 +320,40 @@ fn cmd_check(args: &[String]) -> ExitCode {
                 i += 1;
             }
             "--only" => {
-                let v = args.get(i + 1).unwrap_or_else(|| {
+                let v = match require_value(args, i, "cuni check: --only requires id,id") {
+                    Ok(v) => v,
+                    Err(code) => return code,
+                };
+                let ids: Vec<String> = v
+                    .split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                if ids.is_empty() {
                     eprintln!("cuni check: --only requires id,id");
-                    std::process::exit(2);
-                });
-                only = Some(
-                    v.split(',')
-                        .map(|s| s.trim().to_string())
-                        .filter(|s| !s.is_empty())
-                        .collect(),
-                );
+                    return ex_usage();
+                }
+                for id in &ids {
+                    if !known_seat(id) {
+                        eprintln!("cuni check: unknown seat `{id}`");
+                        return ex_usage();
+                    }
+                }
+                only = Some(ids);
                 i += 2;
             }
             "--timeout" => {
-                let v = args.get(i + 1).unwrap_or_else(|| {
-                    eprintln!("cuni check: --timeout requires seconds");
-                    std::process::exit(2);
-                });
-                timeout_secs = v.parse().unwrap_or_else(|_| {
-                    eprintln!("cuni check: invalid --timeout value `{}`", v);
-                    std::process::exit(2);
-                });
+                let v = match require_value(args, i, "cuni check: --timeout requires seconds") {
+                    Ok(v) => v,
+                    Err(code) => return code,
+                };
+                timeout_secs = match v.parse::<u64>() {
+                    Ok(n) if n >= 1 => n,
+                    _ => {
+                        eprintln!("cuni check: invalid --timeout value `{v}`");
+                        return ex_usage();
+                    }
+                };
                 i += 2;
             }
             s if s.starts_with('-') => {
@@ -317,6 +370,10 @@ fn cmd_check(args: &[String]) -> ExitCode {
     if paths.is_empty() {
         eprintln!("cuni check: missing path (file.cuni or directory)");
         print_usage();
+        return ex_usage();
+    }
+    if all && only.is_some() {
+        eprintln!("cuni check: --all and --only cannot be combined");
         return ex_usage();
     }
 
@@ -440,6 +497,10 @@ fn cmd_check(args: &[String]) -> ExitCode {
 }
 
 fn cmd_run(args: &[String]) -> ExitCode {
+    if wants_help(args) {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     let mut path = None;
     let mut lang: Option<String> = None;
     let mut timeout_secs: u64 = 60;
@@ -447,21 +508,33 @@ fn cmd_run(args: &[String]) -> ExitCode {
     while i < args.len() {
         match args[i].as_str() {
             "--lang" => {
-                lang = Some(args.get(i + 1).cloned().unwrap_or_else(|| {
-                    eprintln!("cuni run: --lang requires an id (py,go,js,ts,c,cpp,rs)");
-                    std::process::exit(2);
-                }));
+                let v = match require_value(
+                    args,
+                    i,
+                    "cuni run: --lang requires an id (py,go,js,ts,c,cpp,rs)",
+                ) {
+                    Ok(v) => v,
+                    Err(code) => return code,
+                };
+                if !known_seat(&v) {
+                    eprintln!("cuni run: unknown seat `{v}`");
+                    return ex_usage();
+                }
+                lang = Some(v);
                 i += 2;
             }
             "--timeout" => {
-                let v = args.get(i + 1).unwrap_or_else(|| {
-                    eprintln!("cuni run: --timeout requires seconds");
-                    std::process::exit(2);
-                });
-                timeout_secs = v.parse().unwrap_or_else(|_| {
-                    eprintln!("cuni run: invalid --timeout value `{}`", v);
-                    std::process::exit(2);
-                });
+                let v = match require_value(args, i, "cuni run: --timeout requires seconds") {
+                    Ok(v) => v,
+                    Err(code) => return code,
+                };
+                timeout_secs = match v.parse::<u64>() {
+                    Ok(n) if n >= 1 => n,
+                    _ => {
+                        eprintln!("cuni run: invalid --timeout value `{v}`");
+                        return ex_usage();
+                    }
+                };
                 i += 2;
             }
             s if s.starts_with('-') => {
@@ -469,6 +542,10 @@ fn cmd_run(args: &[String]) -> ExitCode {
                 return ex_usage();
             }
             _ => {
+                if path.is_some() {
+                    eprintln!("cuni run: unexpected argument `{}`", args[i]);
+                    return ex_usage();
+                }
                 path = Some(args[i].clone());
                 i += 1;
             }
@@ -605,6 +682,10 @@ fn emit_profile_reference(
 }
 
 fn cmd_compile(args: &[String]) -> ExitCode {
+    if wants_help(args) {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     let mut path = None;
     let mut emit_py: Option<String> = None;
     let mut emit_rb: Option<String> = None;
@@ -648,10 +729,11 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             }));
             i += 2;
         } else if args[i] == "--emit-py" {
-            emit_py = Some(args.get(i + 1).cloned().unwrap_or_else(|| {
-                eprintln!("cuni: --emit-py requires an output path");
-                std::process::exit(2);
-            }));
+            let v = match require_value(args, i, "cuni: --emit-py requires an output path") {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            emit_py = Some(v);
             i += 2;
         } else if args[i] == "--emit-rb" {
             emit_rb = Some(args.get(i + 1).cloned().unwrap_or_else(|| {
@@ -762,14 +844,26 @@ fn cmd_compile(args: &[String]) -> ExitCode {
             }));
             i += 2;
         } else if args[i] == "--emit" {
-            let seat = args.get(i + 1).cloned().unwrap_or_else(|| {
-                eprintln!("cuni: --emit requires a seat id and an output path");
-                std::process::exit(2);
-            });
-            let out = args.get(i + 2).cloned().unwrap_or_else(|| {
-                eprintln!("cuni: --emit requires a seat id and an output path");
-                std::process::exit(2);
-            });
+            let seat = match require_value(
+                args,
+                i,
+                "cuni: --emit requires a seat id and an output path",
+            ) {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            let out = match require_value(
+                args,
+                i + 1,
+                "cuni: --emit requires a seat id and an output path",
+            ) {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            if !known_seat(&seat) {
+                eprintln!("cuni: unknown seat `{seat}`");
+                return ex_usage();
+            }
             emit_targets.push((seat, out));
             i += 3;
         } else if args[i].starts_with('-') {
@@ -1165,15 +1259,26 @@ fn cmd_compile(args: &[String]) -> ExitCode {
 }
 
 fn cmd_ingest(args: &[String]) -> ExitCode {
+    if wants_help(args) {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     let mut input = None;
     let mut output = None;
     let mut i = 0;
     while i < args.len() {
         if args[i] == "-o" || args[i] == "--output" {
-            output = args.get(i + 1).cloned();
+            let v = match require_value(args, i, "cuni ingest: -o requires a path") {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            output = Some(v);
             i += 2;
         } else if args[i].starts_with('-') {
             eprintln!("cuni ingest: unknown flag `{}`", args[i]);
+            return ex_usage();
+        } else if input.is_some() {
+            eprintln!("cuni ingest: unexpected argument `{}`", args[i]);
             return ex_usage();
         } else {
             input = Some(args[i].clone());
@@ -1235,6 +1340,10 @@ fn run_gold_gate(cuni_path: &Path, only: &[&str]) -> Result<audit::GoldGate, aud
 }
 
 fn cmd_audit(args: &[String]) -> ExitCode {
+    if wants_help(args) {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     // Key generation mode: `cuni audit --gen-key [name]`.
     if args.first().map(|s| s.as_str()) == Some("--gen-key") {
         let name = args
@@ -1271,13 +1380,25 @@ fn cmd_audit_law(args: &[String]) -> ExitCode {
     let mut i = 0;
     while i < args.len() {
         if args[i] == "--against" {
-            against = args.get(i + 1).cloned();
+            let v = match require_value(args, i, "cuni audit: --against requires an implementation path") {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            against = Some(v);
             i += 2;
         } else if args[i] == "--signer" {
-            signer = args.get(i + 1).cloned();
+            let v = match require_value(args, i, "cuni audit: --signer requires a keyfile") {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            signer = Some(v);
             i += 2;
         } else if args[i] == "--out" {
-            out = args.get(i + 1).cloned();
+            let v = match require_value(args, i, "cuni audit: --out requires a path") {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            out = Some(v);
             i += 2;
         } else if args[i].starts_with('-') {
             eprintln!("cuni audit: unknown flag `{}`", args[i]);
@@ -1342,15 +1463,26 @@ fn cmd_audit_law(args: &[String]) -> ExitCode {
 }
 
 fn cmd_prove(args: &[String]) -> ExitCode {
+    if wants_help(args) {
+        print_usage();
+        return ExitCode::SUCCESS;
+    }
     let mut cuni_path = None;
     let mut against = None;
     let mut i = 0;
     while i < args.len() {
         if args[i] == "--against" {
-            against = args.get(i + 1).cloned();
+            let v = match require_value(args, i, "cuni prove: --against requires an implementation path") {
+                Ok(v) => v,
+                Err(code) => return code,
+            };
+            against = Some(v);
             i += 2;
         } else if args[i].starts_with('-') {
             eprintln!("cuni prove: unknown flag `{}`", args[i]);
+            return ex_usage();
+        } else if cuni_path.is_some() {
+            eprintln!("cuni prove: unexpected argument `{}`", args[i]);
             return ex_usage();
         } else {
             cuni_path = Some(args[i].clone());
